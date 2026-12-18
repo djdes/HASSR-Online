@@ -4,8 +4,7 @@ import { isManagementRole } from "@/lib/user-roles";
 /**
  * Что человек видит на QR бракеража после выбора себя (п. 10 ТЗ):
  *   • член комиссии (утверждённый состав документа или организации) —
- *     список за сегодня, оценивает и подписывает, но наименование и время
- *     не меняет;
+ *     список за сегодня, оценивает и подписывает;
  *   • уполномоченный редактировать список блюд (галка в карточке или
  *     руководство — он и так правит всё на сайте) — тот же список, где
  *     наименование и время правятся, строку можно удалить;
@@ -17,6 +16,8 @@ import { isManagementRole } from "@/lib/user-roles";
 export type BrakerageQrRole = {
   /** Оценивает и подписывает строки. */
   evaluator: boolean;
+  /** A signer with dish-edit rights can correct the name without full editor access. */
+  canRenameDish?: boolean;
   /** Правит наименование и время, удаляет строки. */
   editor: boolean;
   /** Видит список без права оценки и подписи (должность комиссии вне состава). */
@@ -36,8 +37,16 @@ export function brakerageQrRole(params: {
   const evaluator =
     isCommissionMember(params.config, params.employeeId) ||
     isCommissionMember({ commissionMembers: params.orgMembers ?? [] }, params.employeeId);
-  const editor = !evaluator && (params.canEditBrakerageDishes || isManagementRole(params.role ?? ""));
-  return { evaluator, editor, viewer: !evaluator && !editor && params.commissionPosition === true };
+  const mayEdit = canEditDishNames(params);
+  const editor = !evaluator && mayEdit;
+  return {
+    evaluator, editor, viewer: !evaluator && !editor && params.commissionPosition === true,
+    ...(evaluator && mayEdit ? { canRenameDish: true } : {}),
+  };
+}
+
+export function canEditDishNames(person: { role?: string | null; canEditBrakerageDishes?: boolean }) {
+  return person.canEditBrakerageDishes === true || isManagementRole(person.role);
 }
 
 /** Какой экран открыть: список за сегодня или форму добавления. */

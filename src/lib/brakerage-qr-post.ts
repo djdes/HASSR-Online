@@ -6,8 +6,7 @@ import { brakerageCommentRequiredFor, parseBrakerageTimeDigits } from "@/lib/bra
 /**
  * Разбор формы QR-списка бракеража с правами по ролям (решение владельца):
  *   • зав. производством (редактор) — блюдо, время изготовления, выход, оценка;
- *   • член комиссии — только оценка и время бракеража, а «Допущено» /
- *     «Не допущено» (по умолчанию не выбрано) — это его подпись.
+ *   • a signer can correct the dish name only with dish-edit rights.
  * Поля, которых роль не может менять, игнорируются, даже если пришли.
  * Чистый модуль: без базы, покрыт тестами.
  */
@@ -83,9 +82,21 @@ export function parseBrakerageListPost(
 
     if (signs) {
       const entry: BrakerageSignEntry = { rowId: id };
+      if (options.isFinished && role.canRenameDish) {
+        const name = get(`name:${id}`);
+        const original = get(`original:${id}`) ?? row.name;
+        if (original !== row.name) return { editsByDoc: new Map(), signsByDoc: new Map(), error: "Строка не найдена — обновите страницу" };
+        if (name !== undefined && name !== original) {
+          entry.productName = name.replace(/\s+/g, " ").trim();
+          if (!entry.productName || entry.productName.length > 200) {
+            return { editsByDoc: new Map(), signsByDoc: new Map(), error: "Сначала внесите наименование продукции" };
+          }
+          entry.originalProductName = original;
+        }
+      }
       if (grade) entry.grade = grade;
       const note = (get(`note:${id}`) ?? "").trim().slice(0, 500);
-      if (grade && commentRequired(grade) && !note) return { editsByDoc: new Map(), signsByDoc: new Map(), error: commentError(row.name) };
+      if (grade && commentRequired(grade) && !note) return { editsByDoc: new Map(), signsByDoc: new Map(), error: commentError(entry.productName ?? row.name) };
       entry.note = note;
       const rejection = cleanTime(get(`rej:${id}`));
       if (rejection && rejection !== row.rejectionTime) entry.rejectionTime = get(`rej:${id}`);

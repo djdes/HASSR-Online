@@ -9,6 +9,7 @@ import { X } from "lucide-react";
 import { getNativeBridge, openAppSettings } from "@/lib/native-bridge";
 import type { NativeQrFormats } from "@/lib/native-qr";
 import { useNativeQrScan } from "@/lib/use-native-qr-scan";
+import { webScannerConfig } from "@/lib/web-scanner";
 
 import { haptic } from "./use-haptic";
 
@@ -85,6 +86,7 @@ export function QrCameraSheet({
     if (!open || mode !== "web") return;
 
     let stopped = false;
+    let started = false;
     // Тип берём из самой библиотеки, но только как тип: значение
     // подтягивается динамическим импортом ниже.
     let instance: import("html5-qrcode").Html5Qrcode | null = null;
@@ -94,27 +96,21 @@ export function QrCameraSheet({
 
     void (async () => {
       try {
-        const { Html5Qrcode } = await import("html5-qrcode");
+        const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
         if (stopped) return;
-        instance = new Html5Qrcode(containerId.current, { verbose: false });
+        instance = new Html5Qrcode(containerId.current, {
+          verbose: false,
+          ...(formats === "qr" ? { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] } : {}),
+        });
         await instance.start(
           { facingMode: "environment" },
-          {
-            fps: 10,
-            // Рамка от ширины кадра, а не фиксированные 240px:
-            // на узком экране жёсткий размер больше видео, и
-            // html5-qrcode падает вместо того, чтобы сканировать.
-            qrbox: (width, height) => {
-              const side = Math.floor(Math.min(width, height) * 0.7);
-              return { width: side, height: side };
-            },
-          },
+          webScannerConfig(),
           (text) => {
             // Колбэк срабатывает по многу раз в секунду, пока код в
             // кадре. Останавливаемся только когда вызывающий сказал,
             // что код ему подошёл, — иначе неизвестный QR закрывал бы
             // сканер, и человек не мог бы навести на нужный.
-            if (onResultRef.current(text)) {
+            if (!stopped && onResultRef.current(text)) {
               haptic("success");
               onCloseRef.current();
             }
@@ -123,6 +119,7 @@ export function QrCameraSheet({
             /* кадр без кода — это норма, молчим */
           },
         );
+        started = true;
         if (stopped) {
           await instance.stop().catch(() => {});
           return;
@@ -147,11 +144,10 @@ export function QrCameraSheet({
 
     return () => {
       stopped = true;
-      // stop() отвергается, если старт не успел завершиться, — глушим:
-      // отдельного сообщения человеку это не стоит.
-      instance?.stop().catch(() => {});
+      // If start is still pending, its continuation owns cleanup.
+      if (started) void instance?.stop().catch(() => {});
     };
-  }, [open, mode]);
+  }, [open, mode, formats]);
 
   // Родной сканер — поверх страницы, своего окна у сайта нет.
   if (!open || (mode !== "web" && mode !== "denied")) return null;
@@ -183,7 +179,7 @@ export function QrCameraSheet({
       </div>
 
       <div className="flex flex-1 items-center justify-center px-4 pb-10">
-        <div className="w-full max-w-[360px]">
+        <div className="w-full max-w-[min(720px,calc(56dvh-92px))] landscape:max-w-[min(720px,calc(130dvh-200px))]">
           {mode === "web" ? (
             <div
               id={containerId.current}

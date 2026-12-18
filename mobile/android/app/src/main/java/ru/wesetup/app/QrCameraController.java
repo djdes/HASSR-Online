@@ -6,12 +6,15 @@ import android.util.Size;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.OptIn;
+import androidx.camera.core.CameraControl;
 import androidx.camera.core.CameraInfo;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ExperimentalGetImage;
+import androidx.camera.core.FocusMeteringAction;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.core.TorchState;
+import androidx.camera.core.resolutionselector.AspectRatioStrategy;
 import androidx.camera.core.resolutionselector.ResolutionSelector;
 import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.view.CameraController;
@@ -29,15 +32,15 @@ import com.google.mlkit.vision.common.InputImage;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Камера родного сканера: CameraX (превью, автофокус, зум щипком и касание
  * для фокуса — их даёт {@link LifecycleCameraController}) и ML Kit со
  * встроенной моделью — распознаёт без интернета и без Google Play.
  *
- * Кадры разбираются в своём потоке, только последний (`KEEP_ONLY_LATEST`),
- * в 1280×720 — хватает для наклейки на расстоянии вытянутой руки и не грузит
- * слабый планшет. Камера привязана к жизненному циклу активности: свернули
+ * Кадры разбираются в своём потоке, только последний (`KEEP_ONLY_LATEST`).
+ * Камера привязана к жизненному циклу активности: свернули
  * приложение — камера отпущена, вернулись — работает снова.
  */
 final class QrCameraController {
@@ -66,6 +69,9 @@ final class QrCameraController {
     private ExecutorService analysis;
     private int failures;
     private boolean stopped;
+    private final Observer<PreviewView.StreamState> streamObserver = state -> {
+        if (state == PreviewView.StreamState.STREAMING) focusCenter();
+    };
     private final Observer<Integer> torchObserver = state -> {
         if (!stopped) listenerTorch(state != null && state == TorchState.ON);
     };
@@ -86,6 +92,28 @@ final class QrCameraController {
                 .build();
     }
 
+    static ResolutionSelector scanResolution() {
+        // The default 4:3 preference can outrank the requested 16:9 resolution.
+        return new ResolutionSelector.Builder()
+                .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+                .setResolutionStrategy(new ResolutionStrategy(new Size(1920, 1080),
+                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                .build();
+    }
+
+    private void focusCenter() {
+        if (stopped || controller == null || preview.getWidth() == 0 || preview.getHeight() == 0) return;
+        CameraControl control = controller.getCameraControl();
+        CameraInfo info = controller.getCameraInfo();
+        if (control == null || info == null) return;
+        // Briefly meter the label, then return to continuous AF as the user moves.
+        FocusMeteringAction action = new FocusMeteringAction.Builder(
+                preview.getMeteringPointFactory().createPoint(preview.getWidth() / 2f, preview.getHeight() / 2f),
+                FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE)
+                .setAutoCancelDuration(2, TimeUnit.SECONDS).build();
+        if (info.isFocusMeteringSupported(action)) control.startFocusAndMetering(action);
+    }
+
     void start(boolean allFormats) {
         stopped = false;
         try {
@@ -98,10 +126,8 @@ final class QrCameraController {
         controller = new LifecycleCameraController(activity);
         controller.setEnabledUseCases(CameraController.IMAGE_ANALYSIS);
         controller.setImageAnalysisBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST);
-        controller.setImageAnalysisResolutionSelector(new ResolutionSelector.Builder()
-                .setResolutionStrategy(new ResolutionStrategy(new Size(1280, 720),
-                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
-                .build());
+        controller.setPreviewResolutionSelector(scanResolution());
+        controller.setImageAnalysisResolutionSelector(scanResolution());
         controller.setImageAnalysisAnalyzer(analysis, this::analyze);
         controller.setPinchToZoomEnabled(true);
         controller.setTapToFocusEnabled(true);
@@ -122,6 +148,7 @@ final class QrCameraController {
             }
             controller.bindToLifecycle(activity);
             preview.setController(controller);
+            preview.getPreviewStreamState().observe(activity, streamObserver);
             controller.getTorchState().observe(activity, torchObserver);
             CameraInfo info = controller.getCameraInfo();
             listener.onTorchAvailable(info != null && info.hasFlashUnit());
@@ -142,6 +169,7 @@ final class QrCameraController {
 
     void stop() {
         stopped = true;
+        preview.getPreviewStreamState().removeObserver(streamObserver);
         if (controller != null) {
             try {
                 controller.getTorchState().removeObserver(torchObserver);

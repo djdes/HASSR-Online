@@ -1,0 +1,52 @@
+[brakerage-sign] refused {
+  documentId: 'doc',
+  signerId: 'u',
+  method: 'qr',
+  status: 403,
+  error: 'Недостаточно прав'
+}
+[brakerage-sign] refused {
+  documentId: 'doc',
+  signerId: 'u',
+  method: 'qr',
+  status: 404,
+  error: 'Документ не найден'
+}
+[brakerage-sign] refused {
+  documentId: 'doc',
+  signerId: 'u',
+  method: 'qr',
+  status: 409,
+  error: 'Строка не найдена — обновите страницу'
+}
+[brakerage-sign] refused {
+  documentId: 'doc',
+  signerId: 'u',
+  method: 'qr',
+  status: 400,
+  error: 'Сначала внесите наименование продукции'
+}
+[brakerage-sign] refused {
+  documentId: 'doc',
+  signerId: 'u',
+  method: 'qr',
+  status: 400,
+  error: 'Сначала внесите наименование продукции'
+}
+[brakerage-sign] signed {
+  documentId: 'doc',
+  organizationId: 'org',
+  signerId: 'u',
+  method: 'qr',
+  signedAt: '2026-12-18T14:16:12.719Z',
+  rows: [ { rowId: 'r1', journalAt: '2026-12-18 12:41' } ]
+}
+[brakerage-sign] signed {
+  documentId: 'doc',
+  organizationId: 'org',
+  signerId: 'u',
+  method: 'session',
+  signedAt: '2026-12-18T14:16:12.727Z',
+  rows: [ { rowId: 'r1', journalAt: '2026-12-18 12:41' } ]
+}
+PASS transactional signing with mocked storage: permissions, tenant, stale/empty/long input, QR and session, time, snapshots

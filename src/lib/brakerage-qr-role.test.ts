@@ -10,9 +10,11 @@ const orgMembers = [
 ];
 const base = { config, orgMembers, role: "cook", canEditBrakerageDishes: false, commissionPosition: false };
 
-test("commission membership takes precedence over management/editor rights in QR", () => {
-  const role = brakerageQrRole({ ...base, employeeId: "u-commission", role: "owner", canEditBrakerageDishes: true });
-  assert.deepEqual(role, { evaluator: true, editor: false, viewer: false });
+test("authorized commission members can rename dishes without gaining full editor access", () => {
+  for (const rights of [{ role: "owner" }, { canEditBrakerageDishes: true }]) {
+    const role = brakerageQrRole({ ...base, employeeId: "u-commission", ...rights });
+    assert.deepEqual(role, { evaluator: true, editor: false, viewer: false, canRenameDish: true });
+  }
 });
 
 test("член в копии документа — оценщик, список за сегодня", () => {

@@ -247,9 +247,11 @@ export const QR_FILL_JS = `
     var el=document.getElementById("f-"+b.getAttribute("data-fill")); if(!el) return;
     var ago=b.getAttribute("data-ago");
     if(ago===null&&el.hasAttribute("data-lines")){ var lv=b.getAttribute("data-value")||""; var cur=el.value.replace(/\\s+$/,""); el.value=cur?cur+"\\n"+lv:lv; fire(el); el.focus(); return; }
-    el.value=ago!==null?hhmm(new Date(Date.now()-Number(ago)*60000)):(b.getAttribute("data-value")||"");
+    var pick=b.getAttribute("data-value")||"";
+    var clear=ago===null&&b.classList.contains("on")&&el.value.trim().replace(",",".")===pick.replace(",",".");
+    el.value=ago!==null?hhmm(new Date(Date.now()-Number(ago)*60000)):clear?"":pick;
     var g=b.parentNode.querySelectorAll("[data-fill]");
-    for(var i=0;i<g.length;i++) g[i].classList.toggle("on",g[i]===b);
+    for(var i=0;i<g.length;i++) g[i].classList.toggle("on",!clear&&g[i]===b);
     fire(el);
   });
   var meta=window.__qrTemps||{}; var tempKey=window.__qrTempKey; var nameKey=window.__qrNameKey; var auto=false;
@@ -325,6 +327,15 @@ export const QR_FILL_JS = `
   var rd=document.querySelectorAll('.offrow input[type=radio]'); for(var ri=0;ri<rd.length;ri++) rd[ri].setAttribute("data-on",rd[ri].checked?"1":"0");
   document.addEventListener("change",function(e){ if(isMark(e.target)) marks(e.target,false); });
   document.addEventListener("click",function(e){ var t=e.target; if(isMark(t)&&t.type==="radio") marks(t,true); });
+  /* At click time the browser has already checked the radio. The label
+     still shows the previous choice until the group's change handler runs. */
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t||t.type!=="radio"||!t.closest(".seg .segb.on")) return;
+    t.checked=false;
+    fire(t);
+    t.dispatchEvent(new Event("change",{bubbles:true}));
+  });
   document.addEventListener("change",function(e){ var t=e.target; if(!t||t.type!=="radio") return; var wrap=t.closest?t.closest(".seg"):null; if(!wrap) return; var ls=wrap.querySelectorAll(".segb"); for(var i=0;i<ls.length;i++){ var inp=ls[i].querySelector("input"); ls[i].classList.toggle("on",!!(inp&&inp.checked)); } });
   /* Смена сотрудника — шторка с поиском на той же странице (без скриптов — ссылка на шаг выбора). */
   var sheet=document.getElementById("emp-sheet");
