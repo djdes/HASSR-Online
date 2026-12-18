@@ -737,6 +737,10 @@ phase_release() {
   # установки не роняет выкатку: точки возврата перед записью ИИ и
   # удалением работают и без крона.
   bash scripts/install-journal-versions-cron.sh 2>&1 | tail -3 || echo "[warn] install-journal-versions-cron failed — deploy continues"
+  echo "=== Оборудование ВИП: крон /api/cron/equipment-ops каждые 30 минут (crontab, идемпотентно) ==="
+  # Статусы СДЭК без вебхука, датчики, возврат комплекта, аренда. Сбой
+  # установки не роняет выкатку: накладные и статусы работают и по кнопкам в панели.
+  bash scripts/install-equipment-ops-cron.sh 2>&1 | tail -3 || echo "[warn] install-equipment-ops-cron failed — deploy continues"
   echo "=== Агент выката: сервер сам выкатывает master, если выкат из GitHub не дошёл (crontab, идемпотентно) ==="
   # docs/deploy-agent.md. Сбой установки — не повод ронять выкатку.
   bash scripts/install-deploy-agent-cron.sh 2>&1 | tail -3 || echo "[warn] install-deploy-agent-cron failed — deploy continues"

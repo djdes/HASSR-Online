@@ -37,6 +37,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { VipKitStrip } from "@/components/landing/vip-kit-strip";
+import { readVipKitPrices } from "@/lib/equipment-settings.server";
 import { Testimonials } from "@/components/landing/testimonials";
 import { LANDING_SECTION_CLASS, LandingSectionHeader } from "@/components/landing/landing-section";
 import { buildAggregateRating } from "@/lib/seo/aggregate-rating";
@@ -327,9 +328,10 @@ export default async function LandingPage() {
   });
   const rating = buildAggregateRating(publicReviews);
 
-  const [pricing, promotion] = await Promise.all([
+  const [pricing, promotion, kitPrices] = await Promise.all([
     readPromoPlanPricing(),
     readPromoActivePromotion().catch(() => null),
+    readVipKitPrices().catch(() => null),
   ]);
   const standardFrom = applyPromotion(planMonthlyRub(pricing.rates, "standard", "year"), promotion);
   const premiumFrom = applyPromotion(planMonthlyRub(pricing.rates, "premium", "year"), promotion);
@@ -967,6 +969,7 @@ export default async function LandingPage() {
           <VipKitStrip
             vipMonthRub={planMonthlyRub(pricing.rates, "vip", "month")}
             vipYearMonthRub={planMonthlyRub(pricing.rates, "vip", "year")}
+            addonPrices={kitPrices?.sale}
           />
         </div>
 
