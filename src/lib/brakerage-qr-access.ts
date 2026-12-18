@@ -22,7 +22,7 @@ export async function resolveBrakerageQrAccess(params: {
   const commissionFlow = isCommissionJournalCode(params.code);
   const [person, orgMembers] = await Promise.all([
     db.user.findUnique({
-      where: { id: params.employeeId },
+      where: { id: params.employeeId, organizationId: params.organizationId },
       select: { role: true, canEditBrakerageDishes: true, jobPosition: { select: { categoryKey: true } } },
     }),
     commissionFlow ? readOrgCommission(params.organizationId, params.code, params.buildingId) : Promise.resolve([] as BrakerageCommissionMember[]),

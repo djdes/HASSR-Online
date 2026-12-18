@@ -40,6 +40,8 @@ import { aggregateBrakerageAssessment, brakerageCommentRequired, brakerageCommen
 
 export type BrakerageSignEntry = {
   rowId: string;
+  productName?: string;
+  originalProductName?: string;
   /** Оценка: у готовой продукции — текст из списка, у скоропорта — код. */
   grade?: string;
   releaseAllowed?: "yes" | "no";
@@ -90,6 +92,7 @@ export async function signBrakerageRows(params: {
   signer: { id: string; name: string };
   method: "qr" | "session" | "passkey" | "kiosk_pin";
   entries: BrakerageSignEntry[];
+  canRenameDish?: boolean;
   timeZone?: string | null;
   ip?: string | null;
   userAgent?: string | null;
@@ -118,6 +121,11 @@ export async function signBrakerageRows(params: {
         const row = config.rows.find(item => item.id === entry.rowId);
         if (!row) return { result: { ok: false, error: "Строка не найдена — обновите страницу", status: 404 } };
         if (!row.productName.trim()) return { result: { ok: false, error: "Сначала сотрудник, ведущий журнал, должен внести название блюда", status: 400 } };
+        if (entry.productName !== undefined) {
+          if (!params.canRenameDish) return { result: { ok: false, error: "Недостаточно прав", status: 403 } };
+          if (entry.originalProductName !== row.productName) return { result: { ok: false, error: "Строка не найдена — обновите страницу", status: 409 } };
+          if (!entry.productName.trim() || entry.productName.length > 200) return { result: { ok: false, error: "Сначала внесите наименование продукции", status: 400 } };
+        }
         const grade = entry.grade?.trim() || row.organoleptic;
         if (!gradeOptions.includes(grade)) return { result: { ok: false, error: "Выберите оценку из списка", status: 400 } };
         if (brakerageCommentRequired(grade) && !entry.note?.trim()) return { result: { ok: false, error: `Добавьте комментарий к оценке блюда «${row.productName}»`, status: 400 } };
@@ -151,6 +159,7 @@ export async function signBrakerageRows(params: {
         });
         const next = createFinishedProductRow({
           ...row,
+          productName: entry.productName?.trim() ?? row.productName,
           organoleptic: assessment.grade,
           releaseAllowed,
           ...(entry.portionWeight !== undefined ? { portionWeight: entry.portionWeight } : {}),

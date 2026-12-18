@@ -265,7 +265,7 @@ export function FryerFillClient(props: {
                     <legend className={stepTitle}>{t("fryer.fat")}</legend>
                     <div className="flex flex-wrap gap-2">
                       {props.target.fatTypes.map((value) => (
-                        <button key={value} type="button" aria-pressed={fatType === value} className={chip(fatType === value)} onClick={() => setFatType(value)}>
+                        <button key={value} type="button" aria-pressed={fatType === value} className={chip(fatType === value)} onClick={() => setFatType(fatType === value ? "" : value)}>
                           {value}
                         </button>
                       ))}
@@ -275,7 +275,7 @@ export function FryerFillClient(props: {
                     <legend className={stepTitle}>{t("fryer.product")}</legend>
                     <div className="flex flex-wrap gap-2">
                       {props.target.productTypes.map((value) => (
-                        <button key={value} type="button" aria-pressed={productType === value} className={chip(productType === value)} onClick={() => setProductType(value)}>
+                        <button key={value} type="button" aria-pressed={productType === value} className={chip(productType === value)} onClick={() => setProductType(productType === value ? "" : value)}>
                           {value}
                         </button>
                       ))}
@@ -293,7 +293,7 @@ export function FryerFillClient(props: {
                       key={score}
                       type="button"
                       aria-pressed={quality === score}
-                      onClick={() => setQuality(score)}
+                      onClick={() => setQuality(quality === score ? null : score)}
                       className={`${chip(quality === score)} flex items-center gap-3 ${score <= 2 && quality === score ? "border-[#d2453d] bg-[#fff4f2] text-[#a13a32]" : ""}`}
                     >
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-[15px] font-semibold tabular-nums shadow-[0_0_0_1px_rgba(220,223,237,0.9)]">{score}</span>

@@ -33,6 +33,16 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class QrScannerOverlayTest {
 
+    @Test
+    public void scannerPrefersFullHdWithSmallerResolutionsAllowed() {
+        var selector = QrCameraController.scanResolution();
+        assertEquals(androidx.camera.core.AspectRatio.RATIO_16_9,
+                selector.getAspectRatioStrategy().getPreferredAspectRatio());
+        assertEquals(new android.util.Size(1920, 1080), selector.getResolutionStrategy().getBoundSize());
+        assertEquals(androidx.camera.core.resolutionselector.ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+                selector.getResolutionStrategy().getFallbackRule());
+    }
+
     private static Activity activity() {
         return Robolectric.buildActivity(Activity.class).setup().get();
     }

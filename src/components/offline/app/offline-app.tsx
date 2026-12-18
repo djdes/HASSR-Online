@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import { webScannerConfig } from "@/lib/web-scanner";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, ChevronRight, ClipboardList, CloudOff, MapPin, QrCode, RefreshCw, Thermometer, Wifi, X } from "lucide-react";
 
@@ -1272,20 +1273,14 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
   const web = mode === "web" || mode === "denied";
 
   useEffect(() => {
-    if (!web) return;
+    if (mode !== "web") return;
     let stopped = false;
     let started = false;
-    const instance = new Html5Qrcode("offline-qr-reader", { verbose: false });
+    const instance = new Html5Qrcode("offline-qr-reader", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE] });
     instance
       .start(
         { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: (width, height) => {
-            const side = Math.floor(Math.min(width, height) * 0.7);
-            return { width: side, height: side };
-          },
-        },
+        webScannerConfig(),
         (text) => {
           // The callback fires many times a second while the code is in view — take the first WeSetup code.
           if (stopped || !parseOfflineQr(text, [window.location.host]).ok) return;
@@ -1305,7 +1300,7 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
       stopped = true;
       if (started) void instance.stop().catch(() => undefined);
     };
-  }, [web]);
+  }, [mode]);
 
   // The native scanner draws over the page itself.
   if (!web) return null;
@@ -1319,7 +1314,7 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
         </button>
       </div>
       <div className="flex flex-1 items-center justify-center px-4">
-        <div id="offline-qr-reader" className="w-full max-w-md overflow-hidden rounded-3xl" />
+        <div id="offline-qr-reader" className="w-full max-w-[min(720px,calc(56dvh-92px))] overflow-hidden rounded-3xl landscape:max-w-[min(720px,calc(130dvh-200px))]" />
       </div>
       <p className="px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-center text-[14px] text-white/70">{error || mode === "denied" ? t("cameraError") : t("hint")}</p>
     </div>

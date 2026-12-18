@@ -265,7 +265,8 @@ export function CardEditSheet({
                         <button
                           key={option.value}
                           type="button"
-                          onClick={() => setValue(field.key, option.value)}
+                          aria-pressed={active}
+                          onClick={() => setValue(field.key, active ? "" : option.value)}
                           className={`min-h-[44px] flex-1 basis-[calc(50%-0.375rem)] rounded-2xl border px-3 py-2 text-[14px] font-medium transition-colors duration-150 ${
                             active
                               ? "border-[#5566f6] bg-[#eef1ff] text-[#3848c7]"

@@ -95,8 +95,7 @@ function valueField(label: string, value: string): string {
  * Список «за сегодня» (решение владельца):
  *   • зав. производством (редактор) видит и правит блюдо, время
  *     изготовления, выход и оценку;
- *   • член комиссии видит то же, правит только оценку и время бракеража и
- *     ставит «Допущено» / «Не допущено» (по умолчанию ничего) — это подпись.
+ *   • a signer may also correct the dish name with separate edit rights.
  */
 export function renderBrakerageList(params: {
   action: string;
@@ -130,8 +129,9 @@ export function renderBrakerageList(params: {
   const cards = list.rows
     .map((row) => {
       const id = row.rowId;
-      const title = role.editor
-        ? field(params.isFinished ? "Блюдо" : "Продукт", `<input class="in" name="name:${esc(id)}" value="${esc(row.name)}" maxlength="200" aria-label="Наименование">`)
+      const renameOnSign = params.isFinished && role.evaluator && role.canRenameDish;
+      const title = role.editor || renameOnSign
+        ? field(params.isFinished ? "Блюдо" : "Продукт", `<input class="in" name="name:${esc(id)}" value="${esc(row.name)}" maxlength="200" aria-label="Наименование">${renameOnSign ? `<input type="hidden" name="original:${esc(id)}" value="${esc(row.name)}">` : ""}`)
         : `<div class="bk-n" style="margin:0 2px 10px">${esc(row.name)}</div>`;
       const head = `<div class="bk-h"><div class="bk-t">${esc(formatBrakerageDateTime(row.dayKey))}</div>${signatureBadge(row, params.timeZone, params.isFinished)}</div>`;
       const production = role.editor ? field(productionLabel, timeInput(`time:${id}`, row.time, productionLabel)) : valueField(productionLabel, row.time);

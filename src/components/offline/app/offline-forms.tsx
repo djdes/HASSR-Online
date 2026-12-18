@@ -519,7 +519,7 @@ function FieldInput({ field, value, onChange }: { field: TaskFormField; value: s
           </span>
           <div className="grid gap-2 sm:grid-cols-2">
             {field.options.map((option) => (
-              <button key={option.value} type="button" role="radio" aria-checked={text === option.value} data-field={field.key} data-value={option.value} className={`${ui.item} justify-center text-[16px] font-medium ${text === option.value ? "border-[#5566f6] bg-[#eef1ff] text-[#3848c7]" : "text-[#0b1024]"}`} onClick={() => onChange(option.value)}>
+              <button key={option.value} type="button" role="radio" aria-checked={text === option.value} data-field={field.key} data-value={option.value} className={`${ui.item} justify-center text-[16px] font-medium ${text === option.value ? "border-[#5566f6] bg-[#eef1ff] text-[#3848c7]" : "text-[#0b1024]"}`} onClick={() => onChange(text === option.value ? "" : option.value)}>
                 {option.label}
               </button>
             ))}
@@ -774,12 +774,13 @@ function FryerForm({
   const [phase, setPhase] = useState<"start" | "end">(started || lists.phase === "end" ? "end" : "start");
   const [fatType, setFatType] = useState(lists.fatType);
   const [productType, setProductType] = useState(lists.productType);
-  const [quality, setQuality] = useState(5);
+  const [quality, setQuality] = useState<number | null>(5);
   const [carryover, setCarryover] = useState("");
   const [disposed, setDisposed] = useState("");
 
   async function submit() {
     setError(null);
+    if (quality === null) return setError(`${t("fryer.quality")} — ${t("form.required")}`);
     if (phase === "start") {
       if (!fatType.trim()) return setError(t("fryer.errFat"));
       if (!productType.trim()) return setError(t("fryer.errProduct"));
@@ -839,7 +840,7 @@ function FryerForm({
         <span className={ui.label}>{t("fryer.quality")}</span>
         <div className="grid grid-cols-5 gap-2">
           {[1, 2, 3, 4, 5].map((value) => (
-            <button key={value} type="button" role="radio" aria-checked={quality === value} className={`${ui.ghost} px-0 ${quality === value ? "border-[#5566f6] bg-[#eef1ff]" : ""}`} onClick={() => setQuality(value)}>
+            <button key={value} type="button" role="radio" aria-checked={quality === value} className={`${ui.ghost} px-0 ${quality === value ? "border-[#5566f6] bg-[#eef1ff]" : ""}`} onClick={() => setQuality(quality === value ? null : value)}>
               {value}
             </button>
           ))}

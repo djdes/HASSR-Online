@@ -54,6 +54,16 @@ const base = {
   deleteHref: () => "/del",
 };
 
+test("only authorized finished-product signers get the name field, without delete or production controls", () => {
+  const role = { evaluator: true, editor: false, viewer: false, canRenameDish: true };
+  const html = renderBrakerageList({ ...base, role });
+  assert.match(html, /name="name:r1" value="Суп"/);
+  assert.match(html, /name="rej:r1"/);
+  assert.doesNotMatch(html, /name="(?:w|time):r1"|href="\/del"/);
+  assert.doesNotMatch(renderBrakerageList({ ...base, role, isFinished: false }), /name="name:r1"/);
+  assert.doesNotMatch(renderBrakerageList({ ...base, role: { ...role, canRenameDish: false } }), /name="name:r1"/);
+});
+
 test("подписанная без правок строка готовой продукции — без «изменено после подписи»", () => {
   const html = renderBrakerageList({ ...base, role: { evaluator: true, editor: false, viewer: false } });
   assert.match(html, /Подписано: Иванова А\. · /);

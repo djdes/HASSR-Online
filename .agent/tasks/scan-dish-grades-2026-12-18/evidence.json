@@ -1,0 +1,12 @@
+{
+  "task": "scan-dish-grades-2026-12-18",
+  "criteria": {"AC1":"PASS","AC2":"PASS","AC3":"PASS","AC4":"PASS"},
+  "base": "67614bd4",
+  "typecheckExit": 0,
+  "targetedGate": {"passed":170,"failed":0},
+  "additionalRegressionRun": {"passed":131,"failed":0},
+  "physicalCameraTest": false,
+  "signingStorage": "in-memory mock",
+  "androidQrTests": 24,
+  "releaseTests": 14
+}

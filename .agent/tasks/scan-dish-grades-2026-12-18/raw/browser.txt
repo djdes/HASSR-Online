@@ -1,0 +1,5 @@
+PASS tap, reselect, clear, counts, comments, payload finished
+PASS tap, reselect, clear, counts, comments, payload perishable
+PASS shared QR options: preselected, clear, required, reselect, quick value
+PASS offline journal and fryer: clear, required, reselect, submit
+PASS off-center QR decoded from synthetic 1920x1080 stream

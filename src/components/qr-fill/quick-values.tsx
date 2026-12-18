@@ -28,7 +28,7 @@ export function QuickValues({
         <button
           key={item}
           type="button"
-          onClick={() => onPick(item)}
+          onClick={() => onPick(current === item ? "" : item)}
           aria-pressed={current === item}
           className={`inline-flex h-10 min-w-[56px] items-center justify-center rounded-full border px-3.5 text-[16px] font-medium tabular-nums transition-colors duration-150 ${
             current === item
