@@ -1,7 +1,7 @@
 # Evidence — iphone-install-2026-12-18
 
-Ветка `claude/iphone-install-179762397318950` от `origin/master` `0156043e2` (master с тех пор не менялся).
-Проверено 2026-12-18 на текущем коде: dev-сервер (`next dev`, localhost:3000) и прогоны команд ниже.
+Ветка `claude/iphone-install-179762397318950` от `origin/master` `0156043e2`; затем в неё влит свежий `origin/master` `05c93d09b` (#614) — коммит `13dbd2399`, без конфликтов.
+Проверено 2026-12-18 на текущем коде: dev-сервер (`next dev`, localhost:3000) и прогоны команд ниже. Свежая проверка (`verdict.json`) — PASS с замечаниями F1–F4; они разобраны в `problems.md`, после правок всё проверено заново (раздел «Повторная проверка после замечаний»).
 Снимки (PNG) лежат в `raw/web/dev/` локально (в git не попадают по `.gitignore`), JSON, SVG и логи — в `raw/` в git.
 
 ## Итог по критериям
@@ -13,11 +13,11 @@
 | AC3 | PASS | `navigator.standalone`, `display-mode: standalone` → `location.replace("/mini?src=pwa")`, приложение WeSetup → `/mini`; юнит-тест прогоняет скрипт в песочнице, браузер — переход на `/mini?src=pwa` |
 | AC4 | PASS | Таблица из 22 строк: скрипт и `classifyInstallDevice` совпадают; в браузере Safari 18/26, iPad, Chrome iOS (копирование ссылки), Telegram, Android, компьютер — свой блок, без ошибок на странице |
 | AC5 | PASS | `rustore, apk, iphone`; полезная нагрузка по языку; `/api/app-qr/iphone` → SVG 200, код читается в нужный адрес; `IPHONE`/`ios` → 404; в окне вкладка «iPhone», текст, адрес, строка «Как приложение» |
-| AC6 | PASS | Ссылка «iPhone» → `/iphone` (на en/uz — свой адрес) с подписью; описание без «iPhone — скоро»; прежние проверки RuStore/APK/QR зелёные |
+| AC6 | PASS | Ссылка «iPhone» → `/iphone` (на en/uz — свой адрес) с подписью; описание без «iPhone — скоро» — и в частичных словарях de/fr/tg/hy (F1); прежние проверки RuStore/APK/QR зелёные |
 | AC7 | PASS | `/download/ios` → 307 `/iphone` (с cookie en → `/en/iphone`, uz → `/uz/iphone`), `no-store`, вне публичного кэша; страж `relative-redirect` без исключений |
 | AC8 | PASS | Новые ключи во всех трёх словарях, в en/uz кириллицы нет, `i18n:types` без изменений после правки, `i18n:check` 109/109 |
-| AC9 | PASS | Один акцент; карточки — заливка на тонированном фоне без рамок, кнопки без свечения (проверено по вычисленным стилям); тёмная тема; 320 px без горизонтальной прокрутки |
-| AC10 | PASS локально / CI — ждёт PR | `npm run typecheck` 0; `npm run test:gate` (сам расширился до полного прогона) 9882/0; целевые тесты 132/132; eslint новых файлов 0 |
+| AC9 | PASS | Один акцент; карточки — заливка на тонированном фоне без рамок, кнопки без свечения (проверено по вычисленным стилям); тёмная тема; 320 px без горизонтальной прокрутки, значки макета «Домой» квадратные, подпись в одну строку (F3) |
+| AC10 | PASS локально / CI — после мерджа в `master` | До замечаний: `npm run typecheck` 0, `npm run test:gate` (полный прогон) 9882/0, целевые 132/132. После правок и слияния с `master`: `npm run typecheck` 0, `npm run test:gate` (полный прогон) 9926/0, целевые 103/103, `i18n:check` 109/109. У PR проверок нет: путь-фильтры pull_request не задевают эти файлы, первый прогон CI — `deploy.yml` на пуш в `master` |
 | AC11 | ждёт выкатки | — |
 
 ## AC1 — особый адрес
@@ -86,6 +86,23 @@
 - Целевые тесты (23 файла: новые и сканирующие маршруты, `relative-redirect`, `seo-metadata-hygiene`, `route-slug-collisions`, `namespace-bindings`, `robots-txt`, `site-locale`, `public-ui-localization`, `manifest`, …) → 132/132 (`raw/tests-targeted.log`).
 - `npx eslint` по 18 новым и изменённым файлам: единственная ошибка (`react/no-children-prop`) — в `public-ui-localization.test.ts:16`, она же есть в `master` без этих правок (`raw/eslint.log`).
 - CI PR — после пуша.
+
+## Повторная проверка после замечаний
+
+Код: `8ed7ed855` (правки F1–F3 из `problems.md`) поверх слияния `13dbd2399` со свежим `origin/master` `05c93d09b`.
+
+| Проверка | Результат | Где |
+|---|---|---|
+| `npm run i18n:types` после слияния | изменений нет | — |
+| `npm run i18n:check` | 109/109 | `raw/i18n-check-after-merge.tail.log` |
+| `npx tsx scripts/i18n-seed-locales.ts --check` | 0 | `raw/i18n-seed-locales-check-after-merge.log` |
+| `npm run typecheck` | 0 (4 мин) | `raw/typecheck-after-merge.log` |
+| `npm run test:gate` | сам расширился до полного прогона (93 связанных файла > 80): 9926 / 0 | `raw/test-gate-after-merge.log` |
+| Целевые тесты (24 файла, список рядом) | 103/103 | `raw/tests-targeted-after-merge.log`, `raw/tests-targeted-after-merge.files.txt` |
+| Браузер `raw/web/iphone-browser.js` (dev) | `problems: []`; все сценарии AC3, AC4, AC9 и окно QR на лендинге — как раньше | `raw/web/dev-after-merge/results.json`, `raw/web/browser-dev-after-merge.log` |
+| HTTP `raw/web/http-check.py` (dev) | `problems: []`; QR → `/iphone`, `/en/iphone`, `/uz/iphone`; `/download/ios` → 307 по cookie | `raw/web/dev-http-after-merge/http-results.json` |
+| F2: текст шага 4 на страницах | ru «Если WeSetup попросит войти…», en «If WeSetup asks you to sign in…», uz «WeSetup kirishni so‘rasa…»; старой фразы нет | `curl` по `/iphone`, `/en/iphone`, `/uz/iphone` |
+| F3: макет «Домой» 320/360/390 px | 320 — значок и слоты 47,1×47,1, подпись в одну строку по центру, `scrollWidth` 320; 360/390 — 52×52 | `raw/web/f3-measure.json` (`raw/web/f3-measure.js`) |
 
 ## AC11 — прод
 

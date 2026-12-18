@@ -1,0 +1,486 @@
+{
+  "base": "http://localhost:3000",
+  "results": {
+    "iphone-safari18": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "iphone-safari26": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": true,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": false,
+      "step1Ios26": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "ipad-desktop-ua": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 820,
+      "clientWidth": 820,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "iphone-chrome": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-other",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": true,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)",
+      "copyLabel": "Ссылка скопирована",
+      "clipboard": "http://localhost:3000/iphone"
+    },
+    "iphone-telegram": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-other",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": true,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "android": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "android",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": true,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)",
+      "androidLinks": [
+        "https://www.rustore.ru/catalog/app/ru.wesetup.app",
+        "/download/android"
+      ]
+    },
+    "desktop": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "desktop",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": true,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)",
+      "qr": {
+        "src": "/api/app-qr/iphone?locale=ru",
+        "naturalWidth": 600
+      },
+      "printHref": "/api/app-qr/iphone?locale=ru"
+    },
+    "iphone-dark": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": false,
+      "theme": "dark",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(43, 40, 65)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(58, 55, 87)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "iphone-320": {
+      "url": "/iphone",
+      "navigations": [
+        "/iphone",
+        "/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "iphone-en": {
+      "url": "/en/iphone",
+      "navigations": [
+        "/en/iphone",
+        "/en/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "iphone-uz": {
+      "url": "/uz/iphone",
+      "navigations": [
+        "/uz/iphone",
+        "/uz/iphone"
+      ],
+      "errors": [],
+      "device": "ios-safari",
+      "ios26": false,
+      "theme": "light",
+      "guide": true,
+      "steps": 4,
+      "otherBrowser": false,
+      "android": false,
+      "desktop": false,
+      "opening": false,
+      "step1Classic": true,
+      "step1Ios26": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "canvas": "rgb(243, 244, 249)",
+      "cardBorders": [
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "cardFill": "rgb(255, 255, 255)",
+      "buttonShadows": [
+        "none",
+        "none",
+        "none"
+      ],
+      "secondaryBorder": "rgba(0, 0, 0, 0)"
+    },
+    "standalone-ios": {
+      "url": "/mini?src=pwa",
+      "navigations": [
+        "/iphone",
+        "/mini?src=pwa",
+        "/mini?src=pwa"
+      ],
+      "errors": []
+    },
+    "standalone-display-mode": {
+      "url": "/mini/login?next=%2Fmini%3Fsrc%3Dpwa",
+      "navigations": [
+        "/iphone",
+        "/mini?src=pwa",
+        "/mini?src=pwa",
+        "/mini/login?next=%2Fmini%3Fsrc%3Dpwa"
+      ],
+      "errors": []
+    },
+    "wesetup-app": {
+      "url": "/mini/login?next=%2Fmini",
+      "navigations": [
+        "/iphone",
+        "/mini/login?next=%2Fmini",
+        "/mini/login?next=%2Fmini"
+      ],
+      "errors": []
+    },
+    "landing": {
+      "footerLink": {
+        "href": "/iphone",
+        "label": "Как установить WeSetup на iPhone",
+        "text": "iPhone"
+      },
+      "tabs": [
+        "RuStore",
+        "Файл APK",
+        "iPhone"
+      ],
+      "dialog": {
+        "image": "/api/app-qr/iphone?locale=ru",
+        "address": "localhost:3000/iphone",
+        "addressHref": "/iphone",
+        "note": "Как приложение · Значок на экране «Домой», во весь экран, обновляется само. App Store и Apple ID не нужны.",
+        "autoupdate": false,
+        "lead": "Наведите камеру iPhone на код — откроется страница установки. WeSetup встанет на экран «Домой», как обычное приложение.",
+        "checked": "iphone"
+      },
+      "apkStillHasNote": true,
+      "errors": []
+    }
+  },
+  "problems": []
+}
