@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { createTranslator } from "use-intl/core";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/locales";
 import { loadConfirmMessages } from "@/i18n/confirm-messages";
+import { DEFAULT_INTL_TIME_ZONE } from "@/i18n/time-zone";
 import { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
 
 type ConfirmOptions = Omit<ConfirmDialogProps, "open" | "onClose" | "onConfirm"> & {
@@ -63,7 +64,7 @@ function openConfirmation(opts: ConfirmOptions, useDeleteDefault = false): Promi
         : undefined);
       const dialogMessages = { journalControls: messages.journalControls };
       const renderDialog = (open: boolean, onClose: () => void, onConfirm: () => void) => (
-        <NextIntlClientProvider locale={locale} messages={dialogMessages}>
+        <NextIntlClientProvider locale={locale} messages={dialogMessages} timeZone={DEFAULT_INTL_TIME_ZONE}>
           <ConfirmDialog {...dialogOptions} confirmLabel={confirmLabel} open={open} onClose={onClose} onConfirm={onConfirm} />
         </NextIntlClientProvider>
       );
