@@ -1,13 +1,88 @@
-// Browser checks for /iphone and the landing QR dialog (AC1–AC6, AC9).
+// Browser checks for /iphone and the landing QR dialog (AC1–AC6, AC9; AC11 on production).
 // Usage: node iphone-browser.js <baseUrl> <outDir>
+//   VIA_CURL=1 — every GET to <baseUrl> goes through curl with retries and is handed to the page
+//   unchanged (this cloud session's proxy cuts large files and sometimes answers with its own
+//   error page); failed loads of other sites (counters) are then not counted as page errors.
 // Uses the preinstalled Playwright (the repo pins another version).
 const { chromium } = require("/opt/node-tools/node_modules/playwright");
+const { execFile } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const BASE = process.argv[2] || "http://localhost:3000";
 const OUT = process.argv[3] || path.join(__dirname, "shots");
 fs.mkdirSync(OUT, { recursive: true });
+const VIA_CURL = process.env.VIA_CURL === "1";
+const ORIGIN = new URL(BASE).origin;
+const SKIP_HEADERS = new Set(["host", "content-length", "accept-encoding", "connection", "cookie"]);
+const staticCache = new Map();
+const curlStats = { fetched: 0, retried: 0, failed: [] };
+let curlSeq = 0;
+
+function curlOnce(url, headers) {
+  const file = path.join(os.tmpdir(), `iphone-browser-${process.pid}-${(curlSeq += 1)}.body`);
+  const args = ["-s", "-m", "120", "-o", file, "-w", "%{http_code}\t%{content_type}\t%{redirect_url}"];
+  for (const [name, value] of Object.entries(headers)) {
+    if (!SKIP_HEADERS.has(name.toLowerCase())) args.push("-H", `${name}: ${value}`);
+  }
+  args.push(url);
+  return new Promise((resolve) => {
+    execFile("curl", args, (_error, stdout) => {
+      const [code, type, location] = String(stdout || "").split("\t");
+      let body = null;
+      try {
+        body = fs.readFileSync(file);
+      } catch {
+        // no body
+      }
+      fs.rmSync(file, { force: true });
+      resolve({ status: Number(code) || 0, contentType: type || undefined, location: location || "", body });
+    });
+  });
+}
+
+async function curlRetry(url, headers) {
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const r = await curlOnce(url, headers);
+    const redirect = r.status >= 300 && r.status < 400;
+    const proxyFailure =
+      !r.status || r.status >= 502 || (!redirect && !r.body) || (r.body && r.body.length < 400 && /upstream request failed/i.test(r.body.toString()));
+    if (!proxyFailure) {
+      curlStats.fetched += 1;
+      return r;
+    }
+    curlStats.retried += 1;
+    await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+  }
+  curlStats.failed.push(url.replace(ORIGIN, ""));
+  return null;
+}
+
+async function routeViaCurl(ctx) {
+  if (!VIA_CURL) return;
+  await ctx.route(
+    (url) => url.origin === ORIGIN,
+    async (route) => {
+      const request = route.request();
+      if (request.method() !== "GET") return route.continue();
+      const url = request.url();
+      const isStatic = url.includes("/_next/static/");
+      if (isStatic && staticCache.has(url)) return route.fulfill(staticCache.get(url));
+      const r = await curlRetry(url, await request.allHeaders());
+      if (!r) return route.abort();
+      const response = { status: r.status, contentType: r.contentType, body: r.body ?? Buffer.alloc(0) };
+      if (r.location) response.headers = { location: r.location };
+      if (isStatic && r.status === 200) staticCache.set(url, response);
+      return route.fulfill(response);
+    },
+  );
+}
+
+/** With VIA_CURL, a counter that failed to load on another site is not an error of the page. */
+function countsAsError(text) {
+  return !(VIA_CURL && /Failed to load resource/i.test(text));
+}
 
 const UA = {
   safari18:
@@ -85,11 +160,12 @@ async function main() {
   async function visit(name, { ua, context = {}, init = {}, path: urlPath = "/iphone", shot = true, fullPage = true, after }) {
     const ctx = await browser.newContext({ ...PHONE, userAgent: ua, serviceWorkers: "block", ...context });
     await ctx.addInitScript(deviceInit(init));
+    await routeViaCurl(ctx);
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => {
-      if (m.type() === "error") errors.push(`console: ${m.text().slice(0, 300)}`);
+      if (m.type() === "error" && countsAsError(m.text())) errors.push(`console: ${m.text().slice(0, 300)}`);
     });
     const navigations = [];
     page.on("framenavigated", (f) => {
@@ -165,6 +241,7 @@ async function main() {
   // AC5/AC6: landing footer link and the QR dialog iPhone tab.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, userAgent: UA.desktop, serviceWorkers: "block" });
+    await routeViaCurl(ctx);
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
@@ -253,7 +330,7 @@ async function main() {
   expect(l.apkStillHasNote, "APK tab keeps its note");
   expect(l.errors.length === 0, `landing errors ${JSON.stringify(l.errors)}`);
 
-  fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ results, problems }, null, 2));
+  fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify({ base: BASE, results, problems, curl: VIA_CURL ? curlStats : undefined }, null, 2));
   console.log(JSON.stringify({ problems, summary: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, v.device ?? v.url])) }, null, 2));
   process.exit(problems.length ? 1 : 0);
 }

@@ -111,6 +111,8 @@ for line in decoded.strip().splitlines():
     file, payload = line.split("\t")
     locale = re.search(r"qr-iphone-(\w+)\.svg", file).group(1)
     results["qr"][locale]["decoded"] = payload
+    expected = BASE + ("/iphone" if locale == "ru" else f"/{locale}/iphone")
+    expect(payload == expected, f"qr {locale}: decoded {payload}, expected {expected}")
 status, _ = curl("/api/app-qr/IPHONE")
 results["qr"]["IPHONE"] = {"status": status}
 expect(status == 404, f"/api/app-qr/IPHONE: {status}")
