@@ -529,7 +529,7 @@ function KioskOfflineScreen({
   return (
     <div className="min-h-dvh bg-[#fafbff] text-[#0b1024]" data-testid="offline-app" data-kiosk="true">
       <header
-        className="sticky top-0 z-40 text-white"
+        className="sticky top-0 z-40 text-white [@media(max-height:520px)]:static"
         style={{
           background:
             "radial-gradient(circle at 8% 0%, rgba(85,102,246,0.55), transparent 55%), radial-gradient(circle at 100% 100%, rgba(122,92,255,0.4), transparent 55%), #0b1024",
@@ -1307,14 +1307,14 @@ function Scanner({ onClose, onResult }: { onClose: () => void; onResult: (text: 
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0b1024] text-white" role="dialog" aria-label={t("dialog")} data-testid="offline-scanner">
-      <div className="flex items-center justify-between px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)]">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)]">
         <p className="text-[17px] font-semibold">{t("title")}</p>
-        <button type="button" aria-label={t("close")} className="flex size-11 items-center justify-center rounded-2xl bg-white/10" onClick={onClose}>
+        <button type="button" aria-label={t("close")} className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/10" onClick={onClose}>
           <X className="size-5" aria-hidden />
         </button>
       </div>
-      <div className="flex flex-1 items-center justify-center px-4">
-        <div id="offline-qr-reader" className="w-full max-w-[min(720px,calc(56dvh-92px))] overflow-hidden rounded-3xl landscape:max-w-[min(720px,calc(130dvh-200px))]" />
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4">
+        <div id="offline-qr-reader" className="w-full max-w-[clamp(160px,calc(56dvh-92px),720px)] overflow-hidden rounded-3xl landscape:max-w-[clamp(160px,calc(130dvh-200px),720px)] [&_video]:max-h-[max(120px,calc(100dvh-164px))] [&_video]:object-contain" />
       </div>
       <p className="px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-center text-[14px] text-white/70">{error || mode === "denied" ? t("cameraError") : t("hint")}</p>
     </div>

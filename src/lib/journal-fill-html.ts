@@ -47,11 +47,11 @@ export function jsonForScript(value: unknown): string {
 
 export const QR_FILL_CSS = `
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:calc(var(--kd-h,0px) + 96px)}
 body{margin:0;background:#fafbff;color:#0b1024;font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 a{color:#3848c7}
 .hero{color:#fff;padding:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 0 14px;background:radial-gradient(circle at 8% 0%,rgba(85,102,246,.55),transparent 55%),radial-gradient(circle at 100% 100%,rgba(122,92,255,.4),transparent 55%),#0b1024}
-.wrap{max-width:36rem;margin:0 auto;padding:0 16px}
+.wrap{max-width:36rem;margin:0 auto;padding-left:max(clamp(10px,4vw,16px),var(--safe-area-inset-left,env(safe-area-inset-left,0px)));padding-right:max(clamp(10px,4vw,16px),var(--safe-area-inset-right,env(safe-area-inset-right,0px)));overflow-wrap:anywhere}
 .hero .top{display:flex;gap:10px;align-items:center}
 .hero .ht{min-width:0;flex:1}
 .hero .ico{flex:none;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
@@ -216,6 +216,26 @@ h2{font-size:21px;letter-spacing:-.02em;margin:0;font-weight:600}
 .os-foot{font-size:14.5px}
 .os-empty h2{margin-bottom:8px}
 .os-empty .muted{margin-bottom:14px}
+.in,.tabs a,.item>:not(.arr),.sheet .sh{min-width:0;max-width:100%}
+.btn{padding:10px 12px;text-align:center;line-height:1.3}
+.segb{flex-basis:auto;max-width:100%;overflow-wrap:anywhere;line-height:1.3}
+.chips .chip{height:auto;min-height:44px;white-space:normal;line-height:1.25;padding-block:6px}
+.cols .qv .chip{flex:1 0 auto;min-width:44px}
+.sheet .sh-x{flex:none}
+@media (max-width:399px){
+.card{padding:12px}
+.item{gap:8px;padding:12px;font-size:19px}
+.item small{font-size:16px}
+.who .v{font-size:18px}
+.who a{padding:0 10px}
+.btn{min-height:52px;font-size:17px}
+.bk-e{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-height:520px){
+.sticky{position:static}
+html{scroll-padding-bottom:calc(var(--kd-h,0px) + 12px)}
+}
+.sticky:has(.btn+.btn){position:static}
 ${QR_PIN_UI_CSS}
 ${QR_MOTION_CSS}
 ${QR_PAGE_TRANSITION_CSS}`;
@@ -466,12 +486,19 @@ export function renderKioskDock(labels: KioskDockLabels): string {
 .sticky{bottom:calc(var(--kd-h) - 12px)}
 .kd{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:0 12px max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));pointer-events:none}
 .kd-bar{pointer-events:auto;display:flex;align-items:stretch;gap:4px;width:100%;max-width:420px;padding:8px;border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px -18px rgba(11,16,36,.3),0 0 0 1px rgba(240,240,250,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.kd-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:0 8px;border-radius:22px;color:#63667a;text-align:center;text-decoration:none;font-size:13px;font-weight:600;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.kd-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:0 4px;overflow-wrap:anywhere;border-radius:22px;color:#63667a;text-align:center;text-decoration:none;font-size:13px;font-weight:600;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.kd-btn span{max-width:100%;text-wrap:balance}
 .kd-btn svg{width:24px;height:24px;flex:none}
 .kd-btn:active{background:#f5f6ff}
 .kd-btn.kd-scan{flex:1.4;background:#5566f6;color:#fff}
 .kd-btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(85,102,246,.4)}
-@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{width:auto;max-width:100%;gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:132px;padding:0 20px;font-size:17px;white-space:nowrap}.kd-btn.kd-scan{min-width:184px}.kd-btn svg{width:32px;height:32px}}
+@media (min-width:640px){:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 112px)}.kd-bar{width:auto;max-width:100%;gap:8px;padding:10px}.kd-btn{min-height:76px;min-width:120px;padding:0 12px;font-size:17px}.kd-btn.kd-scan{min-width:160px}.kd-btn svg{width:32px;height:32px}}
+@media (max-height:520px) and (min-width:540px){
+:root{--kd-h:calc(max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) + 76px)}
+.kd-bar{width:100%;max-width:560px;padding:6px}
+.kd-btn,.kd-btn.kd-scan{flex-direction:row;gap:6px;min-height:48px;min-width:0;padding:0 4px;font-size:14px}
+.kd-btn svg{width:20px;height:20px}
+}
 </style>
 <nav class="kd" id="${KIOSK_DOCK_ID}" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
 <a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>

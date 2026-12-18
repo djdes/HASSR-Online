@@ -39,16 +39,16 @@ import { buildCompletionValidator, type TaskFormField, type TaskFormSchema } fro
  * ---------------------------------------------------------------- */
 
 export const ui = {
-  card: "rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:p-6",
+  card: "min-w-0 [overflow-wrap:anywhere] rounded-3xl border border-[#ececf4] bg-white p-3 min-[380px]:p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:p-6",
   title: "text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[#0b1024]",
   hint: "text-[14px] leading-relaxed text-[#6f7282]",
   label: "mb-1.5 block text-[14px] font-medium text-[#0b1024]",
   input:
-    "h-14 w-full rounded-2xl border border-[#dcdfed] bg-white px-4 text-[18px] text-[#0b1024] outline-none transition-colors placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:ring-4 focus:ring-[#5566f6]/15",
+    "h-14 min-w-0 w-full max-w-full rounded-2xl border border-[#dcdfed] bg-white px-4 text-[18px] text-[#0b1024] outline-none transition-colors placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:ring-4 focus:ring-[#5566f6]/15",
   primary:
-    "h-14 w-full rounded-2xl bg-[#5566f6] px-5 text-[18px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors hover:bg-[#4a5bf0] disabled:bg-[#c8cbe0] disabled:shadow-none",
+    "min-h-14 w-full rounded-2xl bg-[#5566f6] px-4 py-2 leading-snug [overflow-wrap:anywhere] text-[18px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors hover:bg-[#4a5bf0] disabled:bg-[#c8cbe0] disabled:shadow-none",
   ghost:
-    "h-12 w-full rounded-2xl border border-[#dcdfed] bg-white px-5 text-[16px] font-semibold text-[#3848c7] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-50",
+    "min-h-12 min-w-0 w-full rounded-2xl border border-[#dcdfed] bg-white px-2 py-2 leading-snug [overflow-wrap:anywhere] text-[16px] font-semibold text-[#3848c7] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-50",
   item:
     "flex w-full items-center gap-3 rounded-2xl border border-[#ececf4] bg-white px-4 py-3.5 text-left transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]",
   error: "rounded-2xl border border-[#ffd2cd] bg-[#fff4f2] p-3 text-[15px] leading-snug text-[#a13a32]",
@@ -725,7 +725,7 @@ export function ObjectForm({
         <PhotoPicker testId="offline-reading-photo" label={object.photo === "required" ? t("photo.readingRequired") : t("photo.reading")} photos={photo} limit={1} onChange={setPhoto} />
       ) : null}
       {!isRoom ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
           {(["service", "repair"] as const).map((value) => (
             <button key={value} type="button" aria-pressed={status === value} className={`${ui.ghost} ${status === value ? "border-[#5566f6] bg-[#eef1ff]" : ""}`} onClick={() => setStatus(status === value ? null : value)}>
               {value === "service" ? t("reading.service") : t("reading.repair")}
@@ -822,7 +822,7 @@ function FryerForm({
         void submit();
       }}
     >
-      <div className="grid grid-cols-2 gap-2" role="radiogroup">
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2" role="radiogroup">
         {(["start", "end"] as const).map((value) => (
           <button key={value} type="button" role="radio" aria-checked={phase === value} data-testid={`offline-fryer-${value}`} className={`${ui.ghost} ${phase === value ? "border-[#5566f6] bg-[#eef1ff]" : ""}`} onClick={() => setPhase(value)}>
             {value === "start" ? t("fryer.start") : t("fryer.end")}
@@ -838,7 +838,7 @@ function FryerForm({
       ) : null}
       <div role="radiogroup" aria-label={t("fryer.quality")}>
         <span className={ui.label}>{t("fryer.quality")}</span>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
           {[1, 2, 3, 4, 5].map((value) => (
             <button key={value} type="button" role="radio" aria-checked={quality === value} className={`${ui.ghost} px-0 ${quality === value ? "border-[#5566f6] bg-[#eef1ff]" : ""}`} onClick={() => setQuality(quality === value ? null : value)}>
               {value}

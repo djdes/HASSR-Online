@@ -131,7 +131,7 @@ export function CardEditSheet({
             <button
               type="button"
               onClick={onClose}
-              className="h-12 flex-1 rounded-2xl border border-[#dcdfed] bg-white text-[15px] font-medium text-[#0b1024] transition-colors duration-150 hover:bg-[#fafbff]"
+              className="min-h-12 min-w-0 flex-1 rounded-2xl px-2 py-2 [overflow-wrap:anywhere] border border-[#dcdfed] bg-white text-[15px] font-medium text-[#0b1024] transition-colors duration-150 hover:bg-[#fafbff]"
             >
               {copy?.cancel ?? tc("cancel")}
             </button>
@@ -141,7 +141,7 @@ export function CardEditSheet({
               onClick={() => {
                 void onSubmit(draft);
               }}
-              className="h-12 flex-[1.4] rounded-2xl bg-[#5566f6] text-[15px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] disabled:opacity-60"
+              className="min-h-12 min-w-0 flex-[1.4] rounded-2xl px-2 py-2 [overflow-wrap:anywhere] bg-[#5566f6] text-[15px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] disabled:opacity-60"
             >
               {saving
                 ? (copy?.saving ?? tc("saving"))
@@ -267,7 +267,7 @@ export function CardEditSheet({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setValue(field.key, active ? "" : option.value)}
-                          className={`min-h-[44px] flex-1 basis-[calc(50%-0.375rem)] rounded-2xl border px-3 py-2 text-[14px] font-medium transition-colors duration-150 ${
+                          className={`min-h-[44px] min-w-[min(100%,10rem)] max-w-full flex-1 basis-[calc(50%-0.375rem)] [overflow-wrap:anywhere] rounded-2xl border px-3 py-2 text-[14px] font-medium transition-colors duration-150 ${
                             active
                               ? "border-[#5566f6] bg-[#eef1ff] text-[#3848c7]"
                               : "border-[#dcdfed] bg-white text-[#3c4053] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"

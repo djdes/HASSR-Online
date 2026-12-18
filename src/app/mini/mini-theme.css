@@ -944,6 +944,8 @@ html[data-keyboard-open] .mini-nav-rail {
 /* Поле — `.in` QR-страниц: 56px, шрифт 17px (iOS не зумит от 16px). */
 .mini-input {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   width: 100%;
   min-height: 56px;
   padding: 12px 15px;
@@ -1420,7 +1422,11 @@ html:has(#mini-root) {
 
 .mini-root main {
   container: mini-main / inline-size;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  padding-inline: max(clamp(12px, 4vw, 16px), var(--mini-safe-l)) max(clamp(12px, 4vw, 16px), var(--mini-safe-r));
+}
+.mini-root main > :where(div, section, form) {
+  min-inline-size: 0;
 }
 .mini-root main :where(a, code) {
   overflow-wrap: anywhere;
@@ -1780,9 +1786,31 @@ body:has(#mini-root:not([data-theme])) {
 }
 @media (min-width: 600px) {
   #mini-root main:has([data-kiosk-screen]) {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: max(32px, var(--mini-safe-l));
+    padding-right: max(32px, var(--mini-safe-r));
     padding-top: 28px !important;
     padding-bottom: calc(var(--mini-safe-b) + 128px) !important;
+  }
+}
+
+/* Keep the form viewport usable in landscape and when the keyboard resizes it. */
+@media (max-height: 520px) {
+  .mini-root > .mini-topbar.sticky,
+  .mini-root main .sticky.bottom-0 {
+    position: static;
+  }
+  html:has(#mini-root) {
+    scroll-padding-top: var(--mini-safe-t);
+  }
+}
+html[data-keyboard-open] .mini-root main .sticky.bottom-0 {
+  bottom: 0;
+}
+@media (max-width: 639px) {
+  #mini-root main:has([data-kiosk-screen]) {
+    padding-top: 14px !important;
+  }
+  .mini-root .mini-topbar--kiosk .mini-topbar-row {
+    padding-inline: 4px;
   }
 }

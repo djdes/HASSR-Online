@@ -165,25 +165,25 @@ export function QrCameraSheet({
       aria-modal="true"
       aria-label={t("scan.title")}
     >
-      <div className="flex items-center justify-between px-4 pb-3 pt-[max(1rem,var(--mini-safe-t,0px))]">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[max(1rem,var(--mini-safe-t,0px))]">
         <span className="text-[17px] font-semibold text-white">
           {t("scan.point")}</span>
         <button
           type="button"
           onClick={onClose}
           aria-label={t("scan.close")}
-          className="flex size-12 items-center justify-center rounded-2xl bg-white/10 text-white"
+          className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-white"
         >
           <X className="size-6" />
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center px-4 pb-10">
-        <div className="w-full max-w-[min(720px,calc(56dvh-92px))] landscape:max-w-[min(720px,calc(130dvh-200px))]">
+      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain px-4 pb-[var(--mini-safe-b,12px)]">
+        <div className="my-auto w-full max-w-[clamp(160px,calc(56dvh-92px),720px)] shrink-0 landscape:max-w-[clamp(160px,calc(130dvh-200px),720px)]">
           {mode === "web" ? (
             <div
               id={containerId.current}
-              className="overflow-hidden rounded-3xl"
+              className="overflow-hidden rounded-3xl [&_video]:max-h-[max(120px,calc(100dvh-164px))] [&_video]:object-contain"
               style={{ background: "#000" }}
             />
           ) : null}
