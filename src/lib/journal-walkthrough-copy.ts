@@ -131,6 +131,12 @@ export const FILLING_GUIDE_WALKTHROUGH_COPY_KEYS = {
     "guides.inventory_condition.removeDamagedItems",
     "guides.inventory_condition.recordInspection"
   ],
+  "presterilization": [
+    "guides.presterilization.batch",
+    "guides.presterilization.clean",
+    "guides.presterilization.check",
+    "guides.presterilization.sign"
+  ],
   "instrument_sterilization": [
     "guides.instrument_sterilization.prepareInstruments",
     "guides.instrument_sterilization.packWithIndicator",

@@ -23,7 +23,7 @@ export const NORM_JOURNALS: Readonly<Record<string, readonly string[]>> = {
   ],
   "sanpin-3684": ["medical_waste_b"],
   "sanpin-3686": ["pest_control", "disinfectant_usage"],
-  "sp-4284": ["general_cleaning", "disinfectant_usage", "instrument_sterilization", "pool_water_control"],
+  "sp-4284": ["general_cleaning", "disinfectant_usage", "presterilization", "instrument_sterilization", "pool_water_control"],
   "order-29n": ["med_books"],
   "order-90n": ["med_books"],
   "order-229": ["med_books"],

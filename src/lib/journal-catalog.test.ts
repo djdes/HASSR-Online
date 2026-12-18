@@ -31,7 +31,7 @@ const CATALOG_ORDER_2026_09_24 = [
 ];
 
 // Октябрь 2026: мониторинг ККТ — в конец, sortOrder прежних не меняется.
-const CATALOG_ORDER = [...CATALOG_ORDER_2026_09_24, "ccp_monitoring"];
+const CATALOG_ORDER = [...CATALOG_ORDER_2026_09_24, "ccp_monitoring", "presterilization"];
 
 test("порядок каталога и sortOrder не изменились", () => {
   assert.deepEqual(

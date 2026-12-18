@@ -2529,6 +2529,7 @@
       "tableware_breakage": "Singan idishlarni qayd etish jurnali",
       "pool_water_control": "Basseyn suvi sifatini nazorat qilish jurnali",
       "inventory_condition": "Metall va plastik anjomlar holatini baholash jurnali",
+      "presterilization": "Sterilizatsiyadan oldingi tozalash sifatini qayd etish jurnali",
       "instrument_sterilization": "Asboblarni sterilizatsiya qilish nazorati jurnali",
       "medical_waste_b": "B sinfidagi tibbiy chiqindilarni qayd etish jurnali",
       "batch_release": "Mahsulot partiyasini jo‘natishga ruxsat berish jurnali",
@@ -3577,6 +3578,36 @@
       "responsible": {
         "label": "Mas’ul shaxs",
         "placeholder": "F.I.Sh."
+      }
+    },
+    "presterilization": {
+      "date": {
+        "label": "Sana"
+      },
+      "time": {
+        "label": "Vaqt"
+      },
+      "instruments": {
+        "label": "Asboblar va soni"
+      },
+      "method": {
+        "label": "Tozalash usuli, vositasi va rejimi"
+      },
+      "control": {
+        "label": "Nazorat usuli va tekshirilgan buyumlar soni"
+      },
+      "result": {
+        "label": "Sifat nazorati",
+        "options": {
+          "Пройден": "O‘tdi",
+          "Не пройден": "O‘tmadi"
+        }
+      },
+      "action": {
+        "label": "Ko‘rilgan choralar"
+      },
+      "responsible": {
+        "label": "Mas’ul shaxs"
       }
     },
     "instrument_sterilization": {
@@ -5503,6 +5534,7 @@
       "transport_temperature": "Har bir qatnovda — yuklash va tushirish paytidagi mahsulot harorati.",
       "pool_water_control": "Har kuni — basseyn ochilishidan oldin, keyin esa ishlab chiqarish nazorati jadvali bo‘yicha.",
       "inventory_condition": "HACCP jadvali bo‘yicha (har smenada yoki har hafta) va har safar shikastlanish aniqlanganda.",
+      "presterilization": "Har bir asboblar turkumi sterilizatsiyadan oldin tozalangach.",
       "instrument_sterilization": "Har bir sterilizatsiya siklida — asboblarning har bir yuklamasi uchun yozuv.",
       "medical_waste_b": "Hodisa yuz berganda — chiqindilar har safar yig‘ilganda, zararsizlantirilganda va olib chiqish uchun topshirilganda.",
       "batch_release": "Tayyor mahsulotning har bir partiyasi uchun — jo‘natishdan oldin.",
@@ -6292,6 +6324,24 @@
           "recordInspection": {
             "title": "Yozib qo‘ying",
             "body": "Tekshirilgan har bir buyum yoki guruhga bir qator: sex, nima tekshirilgani, materiali, holati va ko‘rilgan chora."
+          }
+        },
+        "presterilization": {
+          "batch": {
+            "title": "Asboblar va soni",
+            "body": "Sana, vaqt, asboblar nomi va sonini kiriting."
+          },
+          "clean": {
+            "title": "Tozalash usuli, vositasi va rejimi",
+            "body": "Yo‘riqnoma bo‘yicha amalda ishlatilgan usul va ishlov parametrlarini yozing."
+          },
+          "check": {
+            "title": "Sifat nazorati",
+            "body": "Tekshiruv usuli, soni va natijasini, shu jumladan salbiy natijani ham yozing."
+          },
+          "sign": {
+            "title": "Mas’ul shaxs",
+            "body": "Ko‘rilgan choralar va tekshiruvchini ko‘rsating."
           }
         },
         "instrument_sterilization": {
@@ -8366,6 +8416,7 @@
     "tableware_breakage": "Singan idishlar va siniqlarni yig‘ish hisobi.",
     "pool_water_control": "Basseyn suvi nazorati: harorat, xlor, pH va tiniqlik.",
     "inventory_condition": "Metall va plastik inventarni siniqlar, yoriqlar va zang bor-yo‘qligiga tekshirish.",
+    "presterilization": "Sterilizatsiyadan oldin asboblarni tozalash va sifat nazoratini qayd etish",
     "instrument_sterilization": "Asboblarni har bir sterilizatsiya siklida usul, rejim va indikator bilan qayd etish.",
     "medical_waste_b": "Epidemiologik xavfli chiqindilar hisobi: yig‘ish, zararsizlantirish va topshirish.",
     "batch_release": "Tayyor mahsulotning har bir partiyasini chiqarish bo‘yicha qaror.",
@@ -13424,6 +13475,12 @@
         "document": "SanPiN 2.3/2.4.4282-26",
         "section": "Tozalash va dezinfeksiya"
       },
+      "instrument_processing": {
+        "title": "Go‘zallik salonlari va sartaroshxonalarda asboblarni sterilizatsiyadan oldin tozalash va sterilizatsiya qilish",
+        "document": "SP 2.1.4284-26 — Xonalar, binolar, inshootlar, uskunalar va transportdan foydalanish hamda tovar sotuvchi, ish bajaruvchi yoki xizmat ko‘rsatuvchi subyektlar faoliyatiga qo‘yiladigan sanitariya-epidemiologik talablar",
+        "section": "99-band, 21-kichik band",
+        "description": "Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalari qo‘llanishi kerak. Tozalash va sterilizatsiya ma’lumotlari qog‘ozda yoki elektron shaklda qayd etilishi kerak."
+      },
       "cleaning_equipment": {
         "title": "Uskunalarga sanitariya ishlovi berish",
         "description": "Ishlab chiqarish uskunalari, inventar va idishlar har bir ishlab chiqarish amaliyotidan keyin yuvish vositalari bilan yuvilishi kerak",
@@ -15588,6 +15645,17 @@
       },
       "regulationRef": "Fizik xavflar bo‘yicha ichki HACCP tartibi."
     },
+    "presterilization": {
+      "summary": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting.",
+      "materials": {
+        "instructions": "Asboblarga ishlov berish yo‘riqnomasi"
+      },
+      "completionCriteria": "Har bir turkum uchun tozalash usuli, natijasi va mas’ul shaxs ko‘rsatilgan.",
+      "mistakes": {
+        "erase": "Qayta tozalashdan so‘ng salbiy natijani o‘chirish."
+      },
+      "regulationRef": "SP 2.1.4284-26, 99-band, 21-kichik band. Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalarini qo‘llang. Tozalash va sterilizatsiyani qog‘ozda yoki elektron shaklda qayd eting."
+    },
     "instrument_sterilization": {
       "summary": "Sterilizatorga har yuklashni yozing: asboblar, usul, rejim, indikator ishlaganmi. Yozuvsiz asbob steril emas deb hisoblanadi.",
       "materials": {
@@ -15602,7 +15670,7 @@
         "openingEarly": "Sikl tugamasdan quruq issiqlik sterilizatorini ochish.",
         "unrecordedFailedIndicator": "Indikator ishlamagan siklni yozmaslik."
       },
-      "regulationRef": "SP 2.1.4284-26 — maishiy xizmat tashkilotlariga talablar."
+      "regulationRef": "SP 2.1.4284-26, 99-band, 21-kichik band. Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalarini qo‘llang. Tozalash va sterilizatsiyani qog‘ozda yoki elektron shaklda qayd eting."
     },
     "medical_waste_b": {
       "summary": "Qonga tegishi mumkin bo‘lgan muolaja chiqindilarini (igna, paxta disk, bir martalik materiallar) alohida yig‘ing, zararsizlantiring, miqdori va kimga topshirilganini yozing.",
@@ -19017,6 +19085,11 @@
         "hint": "Tekshirilgan har bir anjom uchun qator: joyi, materiali, holati va ko‘rilgan chora.",
         "emptyDescription": "Tekshirilgan har bir anjom uchun qator: joyi, materiali, holati va ko‘rilgan chora. Yozuvlarni chop etish va tekshiruvga tayyorlash uchun hujjat yarating."
       },
+      "presterilization": {
+        "description": "Sterilizatsiyadan oldin asboblarni tozalash va sifat nazoratini qayd etish",
+        "hint": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting.",
+        "emptyDescription": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting."
+      },
       "instrument_sterilization": {
         "description": "Asboblarni sterilizatsiya qilishning har bir siklini qayd etish: usul, rejim va indikator natijasi",
         "hint": "Sterilizatorga har bir yuklash uchun qator: asboblar, usul, rejim va indikator ishga tushganmi.",
@@ -20651,6 +20724,7 @@
       "tableware_breakage": "Taomdagi siniq bo‘lagi mehmon uchun jismoniy xavfdir. Har bir sinish holati qaydi siniqlar yig‘ilib, utilizatsiya qilinganini tasdiqlaydi va takrorlanuvchi sabablarni darhol ko‘rsatadi.",
       "pool_water_control": "Basseyn suvi har bir tashrifchi uchun xavfsiz bo‘lishi kerak. Ochilishdan oldin va kun davomida o‘lchashlar zararsizlantirish ishlayotganini, og‘ish bo‘lsa basseyn o‘z vaqtida yopilganini ko‘rsatadi.",
       "inventory_condition": "Taomdagi plastik sinig‘i yoki metall qirindisi jismoniy xavfdir. Pichoqlar, taxtalar, kurakchalar va idishlarni muntazam ko‘rikdan o‘tkazish shikastlangan anjomlar o‘z vaqtida ishlatishdan chiqarilganini ko‘rsatadi.",
+      "presterilization": "SP 2.1.4284-26, 99-band, 21-kichik band. Profilaktik dezinfeksiya, sterilizatsiyadan oldingi tozalash va sterilizatsiya uchun fizik usullar va/yoki kimyoviy dezinfeksiya vositalarini qo‘llang. Tozalash va sterilizatsiyani qog‘ozda yoki elektron shaklda qayd eting.",
       "instrument_sterilization": "Mijozning terisi va tirnog‘iga tegadigan asbob infeksiya yuqish yo‘lidir. Sterilizatorga har bir yuklashni indikator natijasi bilan qayd etish asbob shunchaki shkafda turmaganini, belgilangan rejimdan o‘tganini tasdiqlaydi.",
       "medical_waste_b": "Ishlatilgan ignalar, qonli paxta disklari va muolajadan qolgan bir martalik materiallarni maishiy chiqindi bilan birga tashlash mumkin emas. Jurnal chiqindi yo‘lini ko‘rsatadi: qancha yig‘ilgani, qanday zararsizlantirilgani, qaysi o‘ramga solingani va kim olib ketgani.",
       "batch_release": "Partiya xaridorga faqat ta’mi, hidi, tashqi ko‘rinishi, yorlig‘i va o‘rami tekshirilgach jo‘natiladi. Ruxsat qaydi partiyani kim va qaysi asosda chiqarganini ko‘rsatadi; bu kuzatuvchanlik va shikoyatlarni tekshirish asosidir.",
@@ -21221,6 +21295,27 @@
         "item1": "Yoriqli inventar «hafta oxirigacha» deb ta’mirlab ishlatilmaydi — u darhol sexdan olib chiqiladi va jurnalga qayd etiladi."
       }
     },
+    "presterilization": {
+      "whatToFill": {
+        "item0": "Sana",
+        "item1": "Vaqt",
+        "item2": "Asboblar va soni",
+        "item3": "Tozalash usuli, vositasi va rejimi",
+        "item4": "Nazorat usuli va tekshirilgan buyumlar soni",
+        "item5": "Sifat nazorati",
+        "item6": "Ko‘rilgan choralar",
+        "item7": "Mas’ul shaxs"
+      },
+      "normative": {
+        "item0": {
+          "title": "SP 2.1.4284-26, 99-band, 21-kichik band"
+        }
+      },
+      "tips": {
+        "item0": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting.",
+        "item1": "Har bir turkum uchun tozalash usuli, natijasi va mas’ul shaxs ko‘rsatilgan."
+      }
+    },
     "instrument_sterilization": {
       "whatToFill": {
         "item0": "Sana va joylangan asboblar (necha dona)",
@@ -21231,7 +21326,7 @@
       },
       "normative": {
         "item0": {
-          "title": "SP 2.1.4284-26"
+          "title": "SP 2.1.4284-26, 99-band, 21-kichik band"
         }
       },
       "tips": {
@@ -21786,6 +21881,15 @@
         "item2": "HACCP anjomlar nazorati jurnali"
       },
       "seoIntro": "Elektron anjomlar holati jurnalida har bir taxta va kurakchani ko‘rikdan o‘tkazish soniyalar oladi, shikastlangan anjom esa darhol ko‘rinadi va sexda qolmaydi."
+    },
+    "presterilization": {
+      "title": "Sterilizatsiyadan oldingi tozalash sifatini qayd etish jurnali",
+      "description": "Sterilizatsiyadan oldin asboblarni tozalash va sifat nazoratini qayd etish",
+      "keywords": {
+        "item0": "Sterilizatsiyadan oldingi tozalash sifatini qayd etish jurnali",
+        "item1": "Sifat nazorati"
+      },
+      "seoIntro": "Turkum, tozalash usuli va nazorat natijasini yozing. Takroriy tozalashni alohida qatorga, sterilizatsiyani esa sterilizatsiya jurnaliga kiriting."
     },
     "instrument_sterilization": {
       "title": "Asboblar sterilizatsiyasini nazorat qilish jurnali",

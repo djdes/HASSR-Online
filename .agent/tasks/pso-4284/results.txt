@@ -1,0 +1,26 @@
+verified.log
+# tests 67
+# pass 67
+# fail 0
+
+pdf.log
+ok 1 - presterilization: nine real PDFs preserve values/custom metadata/showIf and localize RU/EN/UZ
+# tests 1
+# pass 1
+# fail 0
+
+content.log
+# tests 293
+# pass 293
+# fail 0
+
+other22.log
+# tests 70
+# pass 70
+# fail 0
+
+final-types.log
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json --tsBuildInfoFile .agent/tasks/pso-4284/current.tsbuildinfo
+
+gate22.log
+=== Test stats: pass=9865, fail=0 ===

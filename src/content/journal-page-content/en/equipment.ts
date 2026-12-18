@@ -386,6 +386,44 @@ export const EQUIPMENT_PAGE_CONTENT_EN: Record<string, JournalPageContent> = {
     },
   },
 
+  presterilization: {
+    sample: {
+      caption: "The operator found residue at the hinge of set M-14. Both checks are retained. The methods are illustrative. Follow the applicable instructions.",
+      columns: ["Date", "Time", "Instruments", "Cleaning", "Check", "Result", "Action", "Checked by"],
+      rows: [
+        ["18.12.2026", "09:30", "M-12 Nippers × 2", "Manual", "Inspection × 2", "Passed", "—", "O. Smirnova"],
+        ["18.12.2026", "11:20", "M-14 Scissors × 2", "Manual", "Inspection × 2", "Failed", "Repeat cleaning", "O. Smirnova"],
+        ["18.12.2026", "11:45", "M-14 Scissors × 2", "Manual", "Inspection × 2", "Passed", "—", "O. Smirnova"]
+      ]
+    },
+    sections: [
+      {
+        heading: "Which records a salon needs",
+        paragraphs: ["Use this log for cleaning and quality checks before sterilization. Record the subsequent cycle, settings and indicator result in the sterilization log. Staff can trace a set across shifts."]
+      },
+      {
+        heading: "Identify the batch",
+        paragraphs: ["Enter the instrument names, quantity and set ID. Carry the same ID into the sterilization log. If a cycle combines several batches, list all their IDs."]
+      },
+      {
+        heading: "Describe the method",
+        paragraphs: ["Clause 99(21) of SP 2.1.4284-26 covers physical methods and/or chemical disinfectants. Record the actual agent, concentration, exposure or equipment program as applicable. Follow the relevant instructions."]
+      },
+      {
+        heading: "Describe the check",
+        paragraphs: ["Enter the method and number tested separately from the total batch size. Record the test and observed result according to the applicable requirements and local procedure."]
+      },
+      {
+        heading: "Record repeat cleaning",
+        paragraphs: ["Keep the failed check at 11:20 and describe the action. Record the next check at 11:45 separately with the set ID and name of the person who checked it."]
+      }
+    ],
+    fines: {
+      intro: "Records for inspection",
+      items: ["Match the cleaning and sterilization logs for the period. Check that the reason and result of each repeat cleaning are available."],
+      note: "Subclause 21 allows paper or electronic records. These columns are a suggested layout."
+    }
+  },
   instrument_sterilization: {
     sample: {
       caption:

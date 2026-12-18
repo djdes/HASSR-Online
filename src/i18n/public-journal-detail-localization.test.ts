@@ -93,10 +93,11 @@ function modules(locale: Locale, downloads: Dict[]) {
   return actual;
 }
 
-test("all 45 actual journal detail pages preserve RU content and localize body, metadata, FAQ, HowTo and routes in three locales", async () => {
+test("all 46 actual journal detail pages preserve RU content and localize body, metadata, FAQ, HowTo and routes in three locales", async () => {
 const original = structuredClone({ JOURNAL_INFO, JOURNAL_SEO });
+const locales = ["ru", "en", "uz"] as const;
 let variants = 0, metadataCases = 0, faqItems = 0, guideCases = 0;
-for (const locale of ["ru", "en", "uz"] as const) {
+for (const locale of locales) {
   const messages = messagesFor(locale);
   const downloads: Dict[] = [];
   const actual = modules(locale, downloads);
@@ -203,6 +204,6 @@ if (process.env.PUBLIC_DETAIL_EVIDENCE_DIR) {
   writeFileSync(resolve(output, "consumer-check.json"), JSON.stringify({ status: staging ? "PASS_STAGED_FIXTURE_ONLY" : "PASS_INSTALLED_FIXTURE", variants, metadataCases, faqItems, guideCases,
     deferred: ["download dialog", "Russian screenshots", "PDF/DOCX language", "live application/DB"] }, null, 2) + "\n");
 }
-assert.equal(variants, 135);
-assert.equal(metadataCases, 135);
+assert.equal(variants, Object.keys(JOURNAL_INFO).length * locales.length);
+assert.equal(metadataCases, Object.keys(JOURNAL_INFO).length * locales.length);
 });

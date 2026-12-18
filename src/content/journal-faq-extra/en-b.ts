@@ -324,6 +324,20 @@ export const FAQ_EXTRA_EN_B: JournalFaqExtra = {
     },
   ],
 
+  presterilization: [
+    {
+      q: "How can I trace a set to the sterilization log?",
+      a: "Give each set an identifier such as M-12 and enter it in the instruments column of both logs. Compare dates and the order of processing steps."
+    },
+    {
+      q: "What happens to a failed check?",
+      a: "Keep the failed result and describe the action taken. After repeat cleaning, use a separate row with the same set identifier and the new check time."
+    },
+    {
+      q: "Do I need to duplicate electronic records on paper?",
+      a: "Clause 99(21) of SP 2.1.4284-26 allows paper or electronic records. Choose a format and keep the records for both processing stages accessible."
+    }
+  ],
   instrument_sterilization: [
     {
       q: "What is the difference between disinfection and sterilisation of instruments?",

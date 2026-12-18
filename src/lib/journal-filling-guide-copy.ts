@@ -297,6 +297,13 @@ export const FILLING_GUIDE_COPY_KEYS = {
     "commonMistakes.1": "inventory_condition.mistakes.uncheckedOtherShift",
     "regulationRef": "inventory_condition.regulationRef"
   },
+  "presterilization": {
+    "summary": "presterilization.summary",
+    "materials.0": "presterilization.materials.instructions",
+    "completionCriteria": "presterilization.completionCriteria",
+    "commonMistakes.0": "presterilization.mistakes.erase",
+    "regulationRef": "presterilization.regulationRef"
+  },
   "instrument_sterilization": {
     "summary": "instrument_sterilization.summary",
     "materials.0": "instrument_sterilization.materials.instruments",
