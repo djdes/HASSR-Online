@@ -32,6 +32,19 @@ test("заглушка остаётся, только если больше не
   assert.equal(pickPrimaryManager([]), null);
 });
 
+test("наблюдатель и контроль-группа ответственными по умолчанию не встают (2026-12-18)", () => {
+  const observer = { id: "obs", name: "Ольга Наблюдатель", role: "cook", permissionPreset: "observer" };
+  const control = { id: "cg", name: "Карл Контроль", role: "cook", permissionPreset: "control_group" };
+  assert.equal(pickPrimaryStaff([observer, control, cook])?.id, "cook");
+  assert.equal(pickPrimaryManager([{ ...control, role: "manager" }, head])?.id, "head");
+  // Обычная явная «Роль» не мешает.
+  assert.equal(pickPrimaryStaff([{ ...cook, permissionPreset: "seller" }])?.id, "cook");
+  // И «за неимением других» их не берут.
+  assert.equal(pickPrimaryManager([{ ...observer, role: "manager" }, control]), null);
+  assert.equal(pickPrimaryManager([observer, control], { fallbackToFirst: true }), null);
+  assert.equal(pickPrimaryManager([observer, cook], { fallbackToFirst: true })?.id, "cook");
+});
+
 test("без имён в объекте поведение прежнее: по ролям", () => {
   assert.equal(pickPrimaryManager([{ id: "c", role: "cook" }, { id: "m", role: "manager" }])?.id, "m");
   assert.equal(pickPrimaryStaff([{ id: "m", role: "manager" }, { id: "c", role: "cook" }])?.id, "c");

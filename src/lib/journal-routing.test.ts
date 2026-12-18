@@ -257,4 +257,17 @@ describe("loadSlotRoster", () => {
     installFakeDb();
     assert.deepEqual(ids(await loadSlotRoster(ORG, "cleaning", ["pos-cooks"])), ["vera-cooks"]);
   });
+
+  // Наблюдатель и контроль-группа журналы не заполняют — в слоты по
+  // умолчанию не попадают (ревью ролей 2026-12-18).
+  it("наблюдатель и контроль-группа в подбор не попадают", async () => {
+    installFakeDb([
+      ...USERS,
+      { ...person("lena-control", "pos-cooks"), permissionPreset: "control_group" },
+      { ...person("oleg-observer", "pos-cooks"), permissionPreset: "observer" },
+      { ...person("ira-cashier", "pos-cooks"), permissionPreset: "cashier" },
+    ]);
+    assert.deepEqual(ids(await loadSlotRoster(ORG, "cleaning", ["pos-cooks"])), ["ira-cashier", "vera-cooks"]);
+    assert.deepEqual(ids(await loadSlotRoster(ORG, "cleaning", [])).includes("lena-control"), false);
+  });
 });

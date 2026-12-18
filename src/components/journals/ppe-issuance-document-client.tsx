@@ -19,6 +19,7 @@ import {
   getUserDisplayTitle,
   getUsersForRoleLabel,
 } from "@/lib/user-roles";
+import { pickFirstWritable } from "@/lib/permission-presets";
 import { DOC_PRIMARY_BUTTON_CLASS, DOC_SECONDARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
@@ -330,7 +331,7 @@ function SettingsDialog(props: {
               setState({
                 ...state,
                 defaultIssuerTitle: value,
-                defaultIssuerUserId: stillValid ? currentId : candidates[0]?.id || "",
+                defaultIssuerUserId: stillValid ? currentId : pickFirstWritable(candidates)?.id || "",
               });
             }}
           >
@@ -447,7 +448,7 @@ function SettingsDialog(props: {
                   defaultIssuerTitle: value,
                   defaultIssuerUserId: stillValid
                     ? currentId
-                    : candidates[0]?.id || "",
+                    : pickFirstWritable(candidates)?.id || "",
                 });
               }}
             >
@@ -567,7 +568,7 @@ function RowDialog(props: {
                     recipientTitle: value,
                     recipientUserId: stillValid
                       ? state.recipientUserId
-                      : candidates[0]?.id || "",
+                      : pickFirstWritable(candidates)?.id || "",
                   });
                 }}
               >
@@ -606,7 +607,7 @@ function RowDialog(props: {
                     issuerTitle: value,
                     issuerUserId: stillValid
                       ? state.issuerUserId
-                      : candidates[0]?.id || "",
+                      : pickFirstWritable(candidates)?.id || "",
                   });
                 }}
               >

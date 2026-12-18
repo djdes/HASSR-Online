@@ -139,7 +139,7 @@ async function runForOrganization(
     },
     // name + role нужны движку: имя уходит в подпись контролёра фритюра,
     // роль — в фолбэк «ответственный не задан → primary-менеджер».
-    select: { id: true, name: true, role: true, buildingIds: true },
+    select: { id: true, name: true, role: true, permissionPreset: true, buildingIds: true },
     orderBy: { id: "asc" },
   });
 

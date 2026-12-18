@@ -1,0 +1,156 @@
+{
+  "task": "role-unify-2026-12-18",
+  "phase": "1 — «Роль»",
+  "branch": "claude/gracious-pascal-cw70jw",
+  "base": "origin/master b3fe154f4",
+  "verification_rounds": [
+    {
+      "round": 1,
+      "run": "wf_c26cdd8e-6b9",
+      "result": "AC1–AC8 PASS, AC9 FAIL, 4 problems",
+      "fixes": "problems.md P1–P5"
+    },
+    {
+      "round": 2,
+      "run": "wf_3972f577-b82",
+      "result": "AC8 FAIL, 4 regressions (refuter hit a usage limit; all re-checked by hand, all real)",
+      "fixes": "problems.md R2-1..R2-5"
+    },
+    {
+      "round": 3,
+      "run": "wf_cf675011-301",
+      "result": "AC8 FAIL (more default pickers), R2-1 FAIL, R2-3 FAIL (presets card); 5 regressions, all confirmed by the refuter",
+      "fixes": "problems.md R3-1..R3-6"
+    },
+    {
+      "round": 4,
+      "run": "wf_fcf67227-a77",
+      "result": "AC8 FAIL, R3-1 FAIL (fetchOrgDataForDefaults mapping, auto-create inheritance, document page roster); everything else PASS",
+      "fixes": "problems.md R4-1..R4-3"
+    },
+    {
+      "round": 5,
+      "run": "wf_15b969cf-f6a",
+      "result": "AC8 FAIL (14 default-pick paths: saved slots, UV rollover, carried config, IoT signer, autofill, dialogs cascade, pest control); everything else PASS",
+      "fixes": "problems.md R5-1..R5-10"
+    },
+    {
+      "round": 6,
+      "run": "wf_d1529694-05c",
+      "result": "AC8 FAIL (manual cleaning creation) + 8 confirmed items incl. a regression of R5-1 (control group as verifier); everything else PASS",
+      "fixes": "problems.md R6-1..R6-8"
+    },
+    {
+      "round": 7,
+      "run": "wf_65fea4e9-e4f",
+      "result": "AC8 FAIL (per-room cleaning maps, external default employee, org cleaning template, control-group verifier in automation and UV rollover); everything else PASS; AC7 stale comments noted",
+      "fixes": "problems.md R7-1..R7-6"
+    },
+    {
+      "round": 8,
+      "run": "wf_5a30559d-650",
+      "result": "AC1–AC9 PASS, R7-1..R7-6 PASS; 2 confirmed low items (cleaning template save without preset; UV slot holder not alive-checked)",
+      "fixes": "problems.md R8-1, R8-2"
+    },
+    {
+      "round": 9,
+      "run": "wf_b57de026-77f",
+      "result": "R8-1, R8-2 PASS; 2 confirmed low items (sanitary-day checker key; departed equipment-cleaning controller) — fixed; final state: every AC PASS",
+      "fixes": "problems.md R9-1, R9-2"
+    }
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/staff-preset-change.ts",
+        "src/lib/staff-preset-change.test.ts (7/7)"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/api/staff/[id]/preset/route.ts",
+        "decidePresetChange refusals SELF_LOCKOUT/MANAGER_GRANT/MANAGEMENT_LOSS/ACCOUNT_OWNER",
+        "raw/live-checks.log"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/api/users/[id]/route.ts",
+        "src/app/api/users/[id]/route.test.ts (22/22)",
+        "src/lib/account-owner-role.ts",
+        "root employee editor clears permissionPreset",
+        "account owner must stay manager in every writer (R2-5)"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "staff-dialogs.tsx checkbox removed",
+        "staff-create.ts / staff route / users route never write canManageSettings",
+        "role-grant.test.ts"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "permission-presets.ts",
+        "permission-presets.test.ts",
+        "role-presets PUT strips admin.full",
+        "live PUT check"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "autoPresetFor in access API, overview, access page, control group",
+        "staff-access-overview.test.ts (9/9)",
+        "savedPresetChoice for out-of-sync roles (R2-3)"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/role-preset-sync.ts + test (8/8)",
+        "prisma/seed-role-from-preset-2026-12.ts",
+        "scripts/deploy/run.sh",
+        "raw/seed-run.log",
+        "raw/seed-after.txt",
+        "guard keeps the person unchanged except the flag (R2-2)"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "evidence": [
+        "user-roles.ts isDefaultPickExcluded",
+        "permissionPreset in roster selects incl. metal-impurity query",
+        "user-roles.test.ts",
+        "loadSlotRoster excludes read-only people (journal-routing.test.ts)"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "evidence": [
+        "ru/en/uz wording",
+        "presetDemoteWarning / presetRelogWarning in staff-preset-picker.tsx",
+        "raw/picker-warning.log",
+        "raw/picker-demote-warning.png",
+        "raw/access-light.png"
+      ]
+    }
+  },
+  "commands": {
+    "typecheck": "exit 0",
+    "eslint_changed": "0 errors, warnings only in untouched lines (same as master)",
+    "targeted_unit_tests": "raw/unit-tests-fix9.txt — 256 files, 1829 tests, 0 failures",
+    "test_gate_first_run": "full suite pass 9777 fail 6, all 6 fixed (raw/test-gate.log)",
+    "test_gate_final": "raw/test-gate-final.log — npm run test:gate after merging origin/master (0156043e2): escalated to the full suite (core file src/lib/user-roles.ts), pass=9915, fail=0; typecheck exit 0 after prisma generate",
+    "ac8_probe": "raw/ac8-probe-round3.txt, raw/ac8-probe-round4-defaults.txt"
+  },
+  "deviations": [
+    "Session also ends for the actor when the old settings flag is dropped in the same save (AC2).",
+    "Auto never promotes to Администратор; flag holders already in management keep their role (AC1/AC7, problems.md «Spec reading»)."
+  ]
+}

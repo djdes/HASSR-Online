@@ -88,11 +88,15 @@ export function ControlGroupClient(props: {
         toast.error(
           payload?.code === "SELF_LOCKOUT"
             ? tAccess("presetSelfLocked")
-            : response.status === 403
-              ? t("errors.forbidden")
-              : response.status === 404
-                ? t("errors.notFound")
-                : t("errors.saveFailed")
+            : payload?.code === "ACCOUNT_OWNER"
+              ? tAccess("presetAccountOwner")
+              : payload?.code === "MANAGEMENT_LOSS"
+                ? tAccess("presetManagementLoss")
+                : response.status === 403
+                  ? t("errors.forbidden")
+                  : response.status === 404
+                    ? t("errors.notFound")
+                    : t("errors.saveFailed")
         );
         return;
       }
@@ -107,8 +111,9 @@ export function ControlGroupClient(props: {
   }
 
   function add(candidate: ControlGroupCandidate) {
-    // Администратор потеряет полный доступ — сначала объясняем, что будет.
-    if (candidate.effectivePreset === "admin") {
+    // Администратор потеряет полный доступ, руководство — роль руководителя
+    // и сессию: сначала объясняем, что будет.
+    if (candidate.effectivePreset === "admin" || candidate.demotes) {
       setConfirmAdd(candidate);
       return;
     }
@@ -264,9 +269,12 @@ export function ControlGroupClient(props: {
           }}
           variant="warn"
           title={t("confirmAdd.title", { name: confirmAdd.name })}
-          description={t("confirmAdd.description")}
+          description={t("confirmAdd.description", { preset: presetLabel(confirmAdd.effectivePreset) })}
           bullets={[
-            { label: t("confirmAdd.losesAdmin"), tone: "warn" },
+            ...(confirmAdd.effectivePreset === "admin"
+              ? [{ label: t("confirmAdd.losesAdmin"), tone: "warn" as const }]
+              : []),
+            ...(confirmAdd.demotes ? [{ label: t("confirmAdd.signsOut"), tone: "warn" as const }] : []),
             { label: t("confirmAdd.keeps") },
             { label: t("confirmAdd.undo") },
           ]}

@@ -27,6 +27,7 @@ import {
   type RosterUser,
 } from "@/lib/journal-roster";
 import { getUserDisplayTitle } from "@/lib/user-roles";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 import { documentRowsPointId, pointRowsWhere } from "@/lib/document-point-rows";
 import { isOfficeBuilding, worksAtBuilding } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
@@ -35,6 +36,7 @@ import { isDefaultPositionJournal, positionJournalUserWhere } from "@/lib/positi
 import {
   droppedSlotIds,
   loadEffectiveResponsibleSlots,
+  slotRefuses,
   parseSlotMaps,
   resolvePointSlots,
   saveOrgJournalSlots,
@@ -88,9 +90,17 @@ export async function loadSlotRoster(
       : [];
   const all = await db.user.findMany({
     where: {
-      organizationId,
-      ...ORG_ROSTER_WHERE,
-      ...(positionIds.length > 0 ? positionJournalUserWhere(journalCode, positionIds, configured) : {}),
+      // Наблюдатель и контроль-группа журналы не заполняют — в слоты по
+      // умолчанию их не ставим (2026-12-18). Отдельным AND: в
+      // ORG_ROSTER_WHERE уже есть свой AND.
+      AND: [
+        {
+          organizationId,
+          ...ORG_ROSTER_WHERE,
+          ...(positionIds.length > 0 ? positionJournalUserWhere(journalCode, positionIds, configured) : {}),
+        },
+        NOT_READ_ONLY_USER_WHERE,
+      ],
     },
     select: {
       id: true,
@@ -179,6 +189,8 @@ async function fetchOrgDataForDefaults(
         id: true,
         name: true,
         role: true,
+        // Наблюдатель и контроль-группа ответственными по умолчанию не встают.
+        permissionPreset: true,
         positionTitle: true,
         jobPosition: { select: { name: true } },
       },
@@ -209,6 +221,7 @@ async function fetchOrgDataForDefaults(
       role: u.role,
       positionTitle: u.positionTitle,
       jobPositionName: u.jobPosition?.name ?? null,
+      permissionPreset: u.permissionPreset,
     })),
     products,
     suppliers: supplierRows
@@ -489,13 +502,23 @@ export async function applyResponsiblesToDocuments(input: {
   const allIds = new Set<string>();
   for (const group of groups) for (const v of Object.values(group.slots)) if (v) allIds.add(v);
   if (allIds.size === 0 && !hasDocumentConfigPatcher(journalCode)) return 0;
+  // Сохранённый в слоте наблюдатель (перевели после настройки) в документы
+  // не переносится; контроль-группа — только «Проверяющим» (2026-12-18).
   const owned = allIds.size
     ? await db.user.findMany({
         where: { id: { in: [...allIds] }, organizationId, ...ORG_ROSTER_WHERE },
-        select: { id: true, name: true, role: true, positionTitle: true, jobPosition: { select: { name: true } } },
+        select: {
+          id: true,
+          name: true,
+          role: true,
+          positionTitle: true,
+          jobPosition: { select: { name: true } },
+          permissionPreset: true,
+          isRoot: true,
+        },
       })
     : [];
-  const validUserIds = new Set(owned.map((u) => u.id));
+  const ownedById = new Map(owned.map((u) => [u.id, u] as const));
   // Patcher needs name+title — заведём lookup map.
   const userNameMap = new Map(owned.map((u) => [u.id, u.name] as const));
   const userPosMap = new Map(owned.map((u) => [u.id, getUserDisplayTitle(u)] as const));
@@ -517,7 +540,9 @@ export async function applyResponsiblesToDocuments(input: {
   for (const doc of docs) {
     const group = await slotsFor(doc.buildingId ?? null);
     const slotUsers: SlotUserMap = {};
-    for (const [k, v] of Object.entries(group.slots)) slotUsers[k] = v && validUserIds.has(v) ? v : null;
+    for (const [k, v] of Object.entries(group.slots)) {
+      slotUsers[k] = v && ownedById.has(v) && !slotRefuses(k, ownedById.get(v)) ? v : null;
+    }
     const primaryUserId = slotUsers[primarySlotId] ?? null;
     const verifierUserId = slotUsers[verifierSlotId] ?? null;
     const strayResponsible = !primaryUserId && strayAt(doc.responsibleUserId, doc.buildingId);
@@ -765,10 +790,19 @@ export async function prefillResponsiblesForNewDocument(input: {
         id: true,
         name: true,
         role: true,
+        permissionPreset: true,
         positionTitle: true,
         jobPosition: { select: { name: true } },
       },
     });
+    // Наблюдатель из сохранённых слотов в новый документ не переходит,
+    // контроль-группа — только «Проверяющим» (её работа — проверять); явный
+    // выбор в диалоге остаётся — это решение пользователя (2026-12-18).
+    const explicitIds = new Set(Object.values(input.slotOverrides ?? {}).filter(Boolean));
+    const ownedById = new Map(owned.map((u) => [u.id, u] as const));
+    for (const [k, v] of Object.entries(slots)) {
+      if (v && ownedById.has(v) && !explicitIds.has(v) && slotRefuses(k, ownedById.get(v))) slots[k] = null;
+    }
     validUserIds = new Set(owned.map((u) => u.id));
     userNameMap = new Map(owned.map((u) => [u.id, u.name] as const));
     // Должность — как в карточке сотрудника: jobPosition → positionTitle →
@@ -819,9 +853,9 @@ export async function prefillResponsiblesForNewDocument(input: {
   return {
     config,
     responsibleUserId:
-      primaryUserId && validUserIds.has(primaryUserId) ? primaryUserId : null,
+      primaryUserId && slots[primarySlotId] === primaryUserId && validUserIds.has(primaryUserId) ? primaryUserId : null,
     verifierUserId:
-      verifierRawUserId && validUserIds.has(verifierRawUserId)
+      verifierRawUserId && slots[verifierSlotId] === verifierRawUserId && validUserIds.has(verifierRawUserId)
         ? verifierRawUserId
         : null,
   };

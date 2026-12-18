@@ -30,7 +30,7 @@ const KNOWN_ERRORS: Record<string, StaffApiErrorKey> = {
   "Нельзя архивировать самого себя": "cannotArchiveSelf",
   // Смена должности (staff-position-change.ts → MANAGEMENT_LOSS_ERRORS).
   "Нельзя убрать себя из руководства": "cannotLeaveManagement",
-  "Владельца аккаунта нельзя убрать из руководства": "accountOwnerStaysManager",
+  "Владелец аккаунта — всегда «Администратор»": "accountOwnerStaysManager",
   // Объекты руководства сотрудника офиса (office-managed.ts → MANAGED_CHANGE_ERRORS).
   "Свои объекты руководства изменить нельзя": "cannotChangeOwnManaged",
   "Владельца аккаунта нельзя ограничить объектами": "accountOwnerCompanyWide",

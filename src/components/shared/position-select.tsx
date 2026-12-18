@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { MENU_ITEM_MUTED_CLASS } from "@/components/ui/menu-styles";
 import { cn } from "@/lib/utils";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { useTranslations } from "next-intl";
 import { FloatingLabelField } from "@/components/journals/journal-dialog-field";
 import {
@@ -178,6 +179,14 @@ export type CascadeAutoPick = "single" | "first" | "none";
  *   список сотрудников открывается сам (только по действию пользователя,
  *   никогда при гидрации формы).
  */
+/**
+ * Наблюдатель и контроль-группа только смотрят: сами в поле не
+ * подставляются (2026-12-18). Выбрать их вручную из списка можно.
+ */
+function canAutoPick(user: object): boolean {
+  return !isReadOnlyMember(user as { permissionPreset?: string | null; isRoot?: boolean | null });
+}
+
 export function usePositionEmployeeCascade<T extends UserLike & { id: string }>({
   users,
   positionTitle,
@@ -241,9 +250,9 @@ export function usePositionEmployeeCascade<T extends UserLike & { id: string }>(
       let autoPicked = false;
       if (!nextUserId && nextTitle) {
         if (autoPick === "first") {
-          nextUserId = nextCandidates[0]?.id || "";
+          nextUserId = nextCandidates.find(canAutoPick)?.id || "";
           autoPicked = !!nextUserId;
-        } else if (autoPick === "single" && nextCandidates.length === 1) {
+        } else if (autoPick === "single" && nextCandidates.length === 1 && canAutoPick(nextCandidates[0])) {
           nextUserId = nextCandidates[0].id;
         }
       }
@@ -288,7 +297,7 @@ export function usePositionEmployeeCascade<T extends UserLike & { id: string }>(
   useEffect(() => {
     if (disabled || autoPick !== "single") return;
     if (!positionTitle || userId) return;
-    if (candidates.length !== 1) return;
+    if (candidates.length !== 1 || !canAutoPick(candidates[0])) return;
     onChange({ positionTitle, userId: candidates[0].id });
   }, [autoPick, candidates, disabled, onChange, positionTitle, userId]);
 

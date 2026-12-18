@@ -282,6 +282,8 @@ export async function PATCH(
             // Должность из справочника: без неё перештамповка писала в строки
             // устаревший positionTitle или лейбл роли.
             jobPosition: { select: { name: true } },
+            // Автоподстановка ответственного пропускает «смотрящих».
+            permissionPreset: true,
           },
           orderBy: [{ role: "asc" }, { name: "asc" }],
         })

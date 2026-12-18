@@ -164,7 +164,7 @@ export async function POST(request: Request) {
       archivedAt: null,
       OR: [{ dismissal: null }, { dismissal: { date: { gt: upToDate } } }],
     },
-    select: { id: true, name: true, role: true, buildingIds: true },
+    select: { id: true, name: true, role: true, permissionPreset: true, buildingIds: true },
     orderBy: { id: "asc" },
   });
   const aliveIds = new Set(employees.map((e) => e.id));

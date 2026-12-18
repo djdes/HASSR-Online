@@ -1,0 +1,19 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Затронут ядровый файл (src/lib/user-roles.ts)
+
+=== Test stats: pass=9777, fail=6 ===
+
+✗ НОВЫЕ регрессии (нет в baseline):
+  - PUT /api/users/[id]: «manager» and «Разрешение менять настройки» only from a manager-level actor
+  - access window: a list position whose only journal is disabled is not «auto»
+  - constructor grants retain employee-role and tenant boundaries
+  - constructor is visible and persistable in real employee-access handlers without becoming a regulatory grid
+  - staff creation from a «Руководство» position clamps the role to the creator's
+  - translated/ sources are normalized (keys of ru, matching ICU arguments)
+
+Если эти fails ожидаемы — добавьте в tests/.legacy-failures.txt.
+Если регрессии — почините код.
+exit=1

@@ -33,8 +33,13 @@ test("«Редактировать»: переключатель показыв�
   const dialogs = read("src/components/staff/staff-dialogs.tsx");
   const edit = between(dialogs, "export function StaffEditEmployeeDialog(", "export function StaffTelegramInviteDialog(");
   assert.match(edit, /useState\(employee\.qrAccess !== false\)/);
-  assert.match(edit, /if \(qrAccess !== \(employee\.qrAccess !== false\)\) patch\.qrAccess = qrAccess;/);
+  assert.match(edit, /if \(!readOnlyMember && qrAccess !== \(employee\.qrAccess !== false\)\) patch\.qrAccess = qrAccess;/);
   assert.match(edit, /<QrAccessSwitch checked=\{qrAccess\} onChange=\{setQrAccess\}/);
+  // Наблюдателю и контроль-группе — пояснение вместо переключателя: сервер
+  // держит им QR выключенным (ревью 2026-12-18).
+  assert.match(edit, /const readOnlyMember = isReadOnlyMember\(employee\);/);
+  assert.match(edit, /\{readOnlyMember \? \(/);
+  assert.match(edit, /tAccess\("observerSections\.qrOff"\) : tAccess\("controlGroupQrOff"\)/);
   // Новая, ещё не созданная должность — её журналы по умолчанию.
   assert.match(edit, /isNew=\{newPositionMode\}/);
   assert.match(edit, /positions\.find\(\(position\) => position\.id === positionId\) \?\? null/);
@@ -45,8 +50,8 @@ test("«Настройка доступа»: журналы не выбираю�
   assert.doesNotMatch(dialog, /JournalMultiSelect/);
   assert.doesNotMatch(dialog, /\/access`, \{\s*method: "PUT"/);
   const save = between(dialog, "async function save()", "return (");
-  // Наблюдателю QR выключает сама смена роли (2026-12-16).
-  assert.match(save, /if \(preset !== "observer" && qrOn !== qrAfterPreset\)/);
+  // Наблюдателю и контроль-группе QR выключает сама смена роли (2026-12-16, 2026-12-18).
+  assert.match(save, /if \(!isReadOnlyChoice\(preset\) && qrOn !== qrAfterPreset\)/);
   assert.match(save, /fetch\(`\/api\/users\/\$\{userId\}`, \{\s*method: "PUT"/);
   assert.match(save, /JSON\.stringify\(\{ qrAccess: qrOn \}\)/);
   assert.match(dialog, /setQrOn\(payload\.user\.qrAccess !== false\)/);

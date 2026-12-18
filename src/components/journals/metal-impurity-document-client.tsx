@@ -51,6 +51,7 @@ import {
 } from "@/lib/metal-impurity-document";
 import { buildStaffOptionLabel } from "@/lib/journal-staff-binding";
 import { getRowEmployeeTitle } from "@/lib/user-roles";
+import { pickFirstWritable } from "@/lib/permission-presets";
 import { DOC_PRIMARY_BUTTON_CLASS, DOC_SECONDARY_BUTTON_CLASS } from "@/components/journals/journal-responsive";
 import { JournalDocumentShell } from "@/components/journals/journal-document-shell";
 import { JournalDocumentHeader } from "@/components/journals/journal-document-header";
@@ -240,7 +241,10 @@ function RowDialog({
   useEffect(() => {
     if (!open || employeeOptions.length === 0) return;
     if (!employeeOptions.some((employee) => employee.id === draftEmployeeId)) {
-      const nextEmployee = employeeOptions[0] || null;
+      // Наблюдатель и контроль-группа сами не подставляются (2026-12-18).
+      const nextEmployee = pickFirstWritable(employeeOptions) || null;
+      // Подставлять некого и поле уже пустое — без нового рендера.
+      if (!nextEmployee && !draftEmployeeId) return;
       setDraftEmployeeId(nextEmployee?.id || "");
       setDraft((current) => ({
         ...current,
@@ -487,10 +491,15 @@ function SettingsDialog({
   useEffect(() => {
     if (!open || filteredEmployees.length === 0) return;
     if (!filteredEmployees.some((employee) => employee.id === draftConfig.responsibleEmployeeId)) {
+      // Наблюдатель и контроль-группа сами не подставляются (2026-12-18).
+      const first = pickFirstWritable(filteredEmployees);
+      // Подставлять некого и поле уже пустое — без нового рендера:
+      // кандидаты здесь — новый массив на каждый рендер.
+      if (!first && !draftConfig.responsibleEmployeeId) return;
       setDraftConfig((current) => ({
         ...current,
-        responsibleEmployeeId: filteredEmployees[0]?.id || null,
-        responsibleEmployee: filteredEmployees[0]?.name || "",
+        responsibleEmployeeId: first?.id || null,
+        responsibleEmployee: first?.name || "",
       }));
     }
   }, [draftConfig.responsibleEmployeeId, filteredEmployees, open]);

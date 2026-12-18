@@ -1,4 +1,5 @@
 import { worksAtBuilding } from "@/lib/building-settings";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { pickPrimaryManager } from "@/lib/user-roles";
 
 /**
@@ -74,7 +75,9 @@ export function pickPointSigner<T extends { role?: string | null; buildingIds?: 
   users: readonly T[],
   buildingId: string | null,
 ): T | null {
-  const local = users.filter((user) => worksAtBuilding(user, buildingId));
+  // Наблюдатель и контроль-группа запись не подписывают (2026-12-18).
+  const writable = users.filter((user) => !isReadOnlyMember(user as { permissionPreset?: string | null }));
+  const local = writable.filter((user) => worksAtBuilding(user, buildingId));
   // Запись датчика без автора сохранить нельзя — здесь «первый» допустим.
-  return pickPrimaryManager(local.length > 0 ? local : [...users], { fallbackToFirst: true });
+  return pickPrimaryManager(local.length > 0 ? local : writable, { fallbackToFirst: true });
 }

@@ -1,7 +1,7 @@
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { hasCapability, NOT_OBSERVER_USER_WHERE } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -48,8 +48,11 @@ export default async function JournalResponsiblesPage() {
         },
       },
     }),
+    // Наблюдатель только смотрит: ответственным за журнал его не назначают,
+    // сервер такой слот не сохраняет. Контроль-группа приходит, но в списке
+    // только у «Проверяющего» — её работа проверять (2026-12-18).
     db.user.findMany({
-      where: { organizationId, isActive: true, archivedAt: null, isRoot: false },
+      where: { organizationId, isActive: true, archivedAt: null, isRoot: false, ...NOT_OBSERVER_USER_WHERE },
       orderBy: { name: "asc" },
       select: {
         id: true,
@@ -58,6 +61,7 @@ export default async function JournalResponsiblesPage() {
         role: true,
         isRoot: true,
         buildingIds: true,
+        permissionPreset: true,
       },
     }),
     db.journalTemplate.findMany({
@@ -184,6 +188,7 @@ export default async function JournalResponsiblesPage() {
           jobPositionId: u.jobPositionId,
           role: u.role,
           isRoot: u.isRoot,
+          permissionPreset: u.permissionPreset,
         }))}
         journals={journals}
       />

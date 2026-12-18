@@ -92,7 +92,7 @@ export async function POST(request: Request) {
               isActive: true,
             },
             orderBy: { createdAt: "asc" },
-            select: { id: true, role: true, name: true, email: true, buildingIds: true },
+            select: { id: true, role: true, name: true, email: true, buildingIds: true, isRoot: true, permissionPreset: true },
           });
           managersByOrg.set(orgId, managers);
         }

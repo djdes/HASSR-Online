@@ -1,0 +1,11 @@
+cashier@roles.test|cook|cashier|f|t|0
+control-group@roles.test|cook|control_group|f|f|0
+control-manager@roles.test|cook|control_group|f|f|1
+cook-admin-preset@roles.test|manager|admin|f|t|1
+head-chef-admin-preset@roles.test|manager|admin|f|t|1
+manager-cook-preset@roles.test|cook|cook|f|t|1
+observer-journals@roles.test|cook|observer|f|f|0
+observer-manager@roles.test|cook|observer|f|f|1
+observer@roles.test|cook|observer|f|f|0
+settings-cook@roles.test|manager|admin|f|t|1
+staff.role_synced_from_preset|{"people": [{"id": "u-settings_cook", "to": {"role": "manager", "qrAccess": true, "permissionPreset": "admin", "canManageSettings": false}, "from": {"role": "cook", "qrAccess": true, "permissionPreset": null, "canManageSettings": true}, "reasons": ["flag", "role"]}, {"id": "u-observer_manager", "to"

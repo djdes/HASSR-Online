@@ -106,7 +106,14 @@ type EngineDb = Pick<
     Pick<PrismaClient, "journalTemplate" | "organizationJournalSetting" | "staffShift" | "buildingClosedDay">
   >;
 
-export type AutoFillUser = { id: string; name: string; role: string; positionTitle?: string | null };
+export type AutoFillUser = {
+  id: string;
+  name: string;
+  role: string;
+  positionTitle?: string | null;
+  /** Наблюдатель и контроль-группа ответственными по умолчанию не встают. */
+  permissionPreset?: string | null;
+};
 
 export type AutoFillDocumentInput = {
   id: string;
@@ -551,7 +558,7 @@ async function loadEngineShifts(
     days.forEach((day) => day.userIds.forEach((id) => ids.add(id)));
     const rows = await db.user.findMany({
       where: { id: { in: [...ids] } },
-      select: { id: true, name: true, role: true, positionTitle: true },
+      select: { id: true, name: true, role: true, permissionPreset: true, positionTitle: true },
     });
     return { days, users: rows };
   } catch (error) {

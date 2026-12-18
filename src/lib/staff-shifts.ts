@@ -24,6 +24,7 @@
  */
 import type { PrismaClient } from "@prisma/client";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { loadStaffScheduleMap, staffScheduleKey } from "@/lib/staff-journal-autofill";
 
 export type ShiftDaySource = "closed" | "timesheet" | "schedule" | "unknown";
@@ -40,6 +41,8 @@ export type ShiftUser = {
   role?: string | null;
   positionTitle?: string | null;
   buildingIds?: string[] | null;
+  /** Наблюдатель и контроль-группа день не подписывают. */
+  permissionPreset?: string | null;
 };
 
 type ShiftDb = Pick<
@@ -109,7 +112,9 @@ export function pickShiftSigner(params: {
   const { day, responsibleUserId } = params;
   if (!day || day.source === "unknown") return responsibleUserId;
   if (responsibleUserId && day.userIds.includes(responsibleUserId)) return responsibleUserId;
-  const onShift = params.users.filter((user) => day.userIds.includes(user.id));
+  const onShift = params.users.filter(
+    (user) => day.userIds.includes(user.id) && !isReadOnlyMember(user)
+  );
   if (onShift.length === 0) return day.source === "schedule" ? responsibleUserId : null;
   const sorted = [...onShift].sort(
     (a, b) => signerRank(a) - signerRank(b) || a.name.localeCompare(b.name, "ru")

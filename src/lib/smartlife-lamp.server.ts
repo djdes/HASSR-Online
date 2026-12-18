@@ -1,5 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { isReadOnlyMember } from "@/lib/permission-presets";
+import { pickPointSigner } from "@/lib/sensor-point";
 import { orgTodayKey } from "@/lib/timezone";
 import { smartLifeBridge } from "@/lib/smartlife-provider";
 import { lampCommandPending, lampEventTime, lampScheduleCommand, lampSessionAction, type SmartLifeSwitch } from "@/lib/smartlife-policy";
@@ -28,6 +31,26 @@ type LampBinding = {
   equipment: { id: string; name: string; lampLifetimeHours: number | null; runningSince: Date | null; area: { name: string } };
 };
 
+/**
+ * Who signs a plug run when the UV document names no responsible: the person
+ * who linked the plug, unless they are now an observer or control-group
+ * member (they only look, 2026-12-18) — then the organization's usual signer.
+ */
+async function plugFallbackSigner(organizationId: string, createdById: string): Promise<string> {
+  const creator = await db.user.findFirst({
+    where: { id: createdById },
+    select: { id: true, permissionPreset: true, isRoot: true },
+  });
+  if (!creator || !isReadOnlyMember(creator)) return createdById;
+  const users = await db.user.findMany({
+    where: { organizationId, ...ORG_ROSTER_WHERE },
+    select: { id: true, role: true, name: true, email: true, buildingIds: true, permissionPreset: true, isRoot: true },
+    orderBy: { createdAt: "asc" },
+  });
+  // Nobody else can sign: keep the record rather than lose the lamp run.
+  return pickPointSigner(users, null)?.id ?? createdById;
+}
+
 /** Opens/closes the lamp session to match the plug. Returns the action taken. */
 export async function applyLampPlugState(params: {
   organizationId: string; timeZone: string; binding: LampBinding;
@@ -46,7 +69,7 @@ export async function applyLampPlugState(params: {
       lamp: { id: binding.equipment.id, name: binding.equipment.name, areaName: binding.equipment.area.name, lampLifetimeHours: binding.equipment.lampLifetimeHours },
       todayKey: orgTodayKey(params.timeZone, params.at),
     }) : null;
-    employeeId = doc?.responsibleUserId ?? binding.createdById;
+    employeeId = doc?.responsibleUserId ?? (await plugFallbackSigner(params.organizationId, binding.createdById));
   }
   const employee = await db.user.findFirst({ where: { id: employeeId }, select: { id: true, name: true } })
     ?? await db.user.findFirst({ where: { id: binding.createdById }, select: { id: true, name: true } });

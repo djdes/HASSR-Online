@@ -47,17 +47,15 @@ test("invite routes answer 403 to «manager» from someone who cannot give it", 
   }
 });
 
-test("PUT /api/users/[id]: «manager» and «Разрешение менять настройки» only from a manager-level actor", () => {
+test("PUT /api/users/[id]: «manager» only from a manager-level actor; the retired settings flag is never written", () => {
   const src = source("src/app/api/users/[id]/route.ts");
   assert.match(src, /const mayGrantManager = canGrantManagerRole\(session\.user\)/);
   assert.match(
     src,
     /nextRole === "manager" && normalizeUserRole\(user\.role\) !== "manager" && !mayGrantManager[\s\S]{0,300}status: 403/,
   );
-  assert.match(
-    src,
-    /canManageSettings === true && user\.canManageSettings !== true && !mayGrantManager[\s\S]{0,300}status: 403/,
-  );
+  // 2026-12-18: «Разрешение менять настройки» заменила роль «Администратор».
+  assert.doesNotMatch(src, /canManageSettings\s*(:\s*(true|canManageSettings)\b|\?)|\.\.\.\(canManageSettings/);
   // A «Руководство» position chosen by a head chef gives the head chef role.
   assert.match(src, /clampGrantedRole\(session\.user, toCanonicalUserRole\(roleForPositionCategory\(/);
 });
@@ -68,7 +66,9 @@ test("staff creation from a «Руководство» position clamps the role 
   assert.match(create, /role: input\.grantedBy\s*\?\s*clampGrantedRole\(input\.grantedBy, deriveRoleFromCategory\(position\.categoryKey\)\)/);
   const api = source("src/app/api/staff/route.ts");
   assert.match(api, /grantedBy: session\.user/);
-  assert.match(api, /canGrantManagerRole\(session\.user\) \? \{ canManageSettings \} : \{\}/);
+  // The retired settings flag is no longer passed to staff creation.
+  assert.doesNotMatch(api, /canGrantManagerRole\(session\.user\) \? \{ canManageSettings \}/);
+  assert.doesNotMatch(create, /canManageSettings/);
   for (const rel of ["src/app/api/staff/bulk/route.ts", "src/app/api/staff/import/route.ts"]) {
     assert.match(source(rel), /clampGrantedRole\(session\.user, /, rel);
   }

@@ -65,8 +65,12 @@ export function RolePresetsClient({
     return false;
   }, [matrix, initialMatrix, presets]);
 
+  // «Администратор» — отдельная роль (2026-12-18): строка admin.full у
+  // других ролей заперта, как и столбец самого администратора.
+  const isLocked = (preset: string, capability: string) => preset === "admin" || capability === "admin.full";
+
   function toggle(preset: string, capability: string) {
-    if (preset === "admin") return; // admin row locked
+    if (isLocked(preset, capability)) return;
     setMatrix((prev) => {
       const next = new Set(prev[preset]);
       if (next.has(capability)) next.delete(capability);
@@ -235,8 +239,10 @@ export function RolePresetsClient({
                     </div>
                   </td>
                   {presets.map((p) => {
-                    const has = matrix[p.value].has(cap);
-                    const isAdmin = p.value === "admin";
+                    // admin.full — только у «Администратора», даже если в старой
+                    // настройке организации он ещё записан у другой роли.
+                    const has = cap === "admin.full" ? p.value === "admin" : matrix[p.value].has(cap);
+                    const isAdmin = isLocked(p.value, cap);
                     return (
                       <td
                         key={p.value + cap}

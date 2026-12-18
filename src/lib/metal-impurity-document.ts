@@ -1,3 +1,4 @@
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import {
   USER_ROLE_LABEL_VALUES,
   getUserDisplayTitle,
@@ -18,6 +19,8 @@ export type MetalImpurityUser = {
   // Должность из карточки (как в UserLike) — её пишем в строку.
   positionTitle?: string | null;
   jobPosition?: { name: string; categoryKey: string } | null;
+  /** Наблюдатель и контроль-группа ответственными по умолчанию не встают. */
+  permissionPreset?: string | null;
 };
 
 export type MetalImpurityOption = {
@@ -149,7 +152,7 @@ export function getDefaultMetalImpurityConfig(params?: {
     (params?.responsibleEmployeeId
       ? params.users?.find((user) => user.id === params.responsibleEmployeeId) || null
       : null) ||
-    getUsersForRoleLabel(params?.users || [], responsiblePosition)[0] ||
+    getUsersForRoleLabel(params?.users || [], responsiblePosition).find((user) => !isReadOnlyMember(user)) ||
     manager ||
     null;
   // Без реального сотрудника оставляем пусто — «Иванов И.И.» в бланке

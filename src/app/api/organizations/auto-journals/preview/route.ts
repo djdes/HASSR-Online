@@ -133,6 +133,8 @@ export async function GET(request: Request) {
         role: true,
         positionTitle: true,
         jobPosition: { select: { name: true, categoryKey: true } },
+        // Наблюдатель и контроль-группа сами в поле не подставляются.
+        permissionPreset: true,
       },
       orderBy: { name: "asc" },
     }),

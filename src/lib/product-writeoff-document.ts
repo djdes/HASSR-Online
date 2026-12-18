@@ -1,3 +1,4 @@
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
 
 export const PRODUCT_WRITEOFF_TEMPLATE_CODE = "product_writeoff";
@@ -196,6 +197,8 @@ export function buildProductWriteoffConfigFromData(params: {
     role?: string | null;
     positionTitle?: string | null;
     jobPosition?: { name?: string | null } | null;
+    /** Наблюдатель и контроль-группа в комиссию по умолчанию не встают. */
+    permissionPreset?: string | null;
   }>;
   products: Array<{ name: string }>;
   batches: Array<{
@@ -212,7 +215,9 @@ export function buildProductWriteoffConfigFromData(params: {
   const config = getDefaultProductWriteoffConfig(referenceDate);
 
   // Комиссия по умолчанию — руководство, а не первые двое по списку (57187T).
-  const commissionUsers = users.filter((user) => isManagementRole(user.role)).slice(0, 2);
+  const commissionUsers = users
+    .filter((user) => isManagementRole(user.role) && !isReadOnlyMember(user))
+    .slice(0, 2);
   config.commissionMembers = commissionUsers.map((user) =>
     createProductWriteoffCommissionMember({
       // Должность самого человека из справочника, а не выдуманная пара

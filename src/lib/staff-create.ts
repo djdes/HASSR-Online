@@ -39,9 +39,6 @@ export type CreateStaffInput = {
   /// «Ответственный за ведение основных журналов». Права на выдачу
   /// проверяет вызывающая сторона; по умолчанию — нет.
   keepsCoreJournals?: boolean;
-  /// «Разрешение менять настройки». Права на выдачу проверяет вызывающая
-  /// сторона; по умолчанию — нет.
-  canManageSettings?: boolean;
   /// «Доступ к QR» (2026-12-15); по умолчанию — включён.
   qrAccess?: boolean;
   /// Кто заводит (2026-12-16): должность из «Руководства», выбранная главным
@@ -164,7 +161,6 @@ export async function createStaffMember(
         buildingIds,
         managedBuildingIds,
         keepsCoreJournals: input.keepsCoreJournals === true,
-        canManageSettings: input.canManageSettings === true,
         qrAccess: input.qrAccess !== false,
         journalAccessMigrated: accessBootstrap.journalAccessMigrated,
       },

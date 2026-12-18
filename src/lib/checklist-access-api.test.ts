@@ -10,6 +10,7 @@ import * as permissionPresets from "./permission-presets";
 import * as pointScope from "./point-scope";
 import * as observerAccess from "./observer-access";
 import * as positionJournals from "./position-journals";
+import * as staffPresetChange from "./staff-preset-change";
 
 function accessHandler(role = "owner", fixture: { worker?: Record<string, unknown>; disabled?: string[]; positionRows?: string[] } = {}) {
   const writes: {templateCode:string;canFinalize:boolean}[]=[];
@@ -38,6 +39,8 @@ function accessHandler(role = "owner", fixture: { worker?: Record<string, unknow
     if(name==="@/lib/observer-access")return observerAccess;
     // Чистый модуль: «Автоматически» у должности сотрудника (2026-12-16).
     if(name==="@/lib/position-journals")return positionJournals;
+    // Чистый модуль: «По должности» — роль из рубрики должности (2026-12-18).
+    if(name==="@/lib/staff-preset-change")return staffPresetChange;
     throw Error(`Unexpected access API dependency: ${name}`);
   }});
   return {...fakeModule.exports as {GET:(request:Request,ctx:{params:Promise<{id:string}>})=>Promise<Response>;PUT:(request:Request,ctx:{params:Promise<{id:string}>})=>Promise<Response>},writes};
