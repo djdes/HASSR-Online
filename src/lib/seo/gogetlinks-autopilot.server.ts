@@ -113,7 +113,7 @@ async function defaultAnnounce(slot: { id: string; donorDomain: string | null; t
       ["📄", "Страница", escapeHtml(slot.targetUrl ?? "—")],
       ["💰", "Цена", rub(state.priceRub)],
     ],
-    note: "Проверка перед закупкой пройдена. Если не нужно — нажмите «Отменить».",
+    note: "Проверка перед закупкой пройдена. Если не нужно — нажмите «Отменить». Выключить автопилот совсем: сайт → SEO → Ссылки → «Автоматика».",
   });
   const chatIds = await getPlatformAdminRecipientChatIds();
   await Promise.all(chatIds.map((chatId) => sendTelegramMessage(chatId, text, {
@@ -121,7 +121,7 @@ async function defaultAnnounce(slot: { id: string; donorDomain: string | null; t
     reply_markup: {
       inline_keyboard: [
         [{ text: "✖️ Отменить автопокупку", callback_data: `ggl:autopilot-cancel:${slot.id}` }],
-        [{ text: "👀 Открыть слот", url: linksUrl(slot.id) }],
+        [{ text: "👀 Открыть слот", url: linksUrl(slot.id) }, { text: "⚙️ Автоматика", url: `${linksUrl()}?tab=automation` }],
       ],
     },
   }).catch(() => false)));

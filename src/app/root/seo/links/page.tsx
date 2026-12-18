@@ -39,6 +39,8 @@ export default async function RootSeoLinksPage({
   const rawTargetUrl = resolvedSearchParams?.targetUrl;
   const rawKeyword = resolvedSearchParams?.keyword;
   const rawReview = resolvedSearchParams?.review;
+  const rawTab = resolvedSearchParams?.tab;
+  const initialTab = rawTab === "automation" || rawTab === "planner" || rawTab === "orders" || rawTab === "roi" ? rawTab : null;
   const initialReviewId = typeof rawReview === "string" && /^[1-9]\d{0,14}$/.test(rawReview) ? Number(rawReview) : null;
   const initialTargetUrl =
     typeof rawTargetUrl === "string" && rawTargetUrl.trim()
@@ -127,6 +129,7 @@ export default async function RootSeoLinksPage({
         initialTargetUrl={initialTargetUrl}
         initialTargetKeyword={initialTargetKeyword}
         initialReviewId={initialReviewId}
+        initialTab={initialTab}
       />
     </DomainMessagesBoundary>
   );

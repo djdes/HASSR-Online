@@ -18,7 +18,7 @@ test("review deep links open orders and the page boundary supplies the dialog's 
   assert.match(page,/namespaces=\{\[[^\]]*"rootGglPlacement"/);
   assert.match(page,/initialReviewId=\{initialReviewId\}/);
   assert.match(client,/if \(initialReviewId\) return "orders"/);
-  assert.match(client,/useRef\(Boolean\(initialTargetUrl \|\| initialReviewId\)\)/);
+  assert.match(client,/useRef\(Boolean\(initialTargetUrl \|\| initialReviewId(?: \|\| initialTab)?\)\)/);
 });
 
 test("placement preview verifies the exact canonical target/anchor and returns text, never executable HTML", () => {

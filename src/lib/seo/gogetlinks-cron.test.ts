@@ -584,3 +584,54 @@ test("runGglCronPass reopens a campaign GoGetLinks closed for inactivity and tel
   await run("failed");
   assert.match(alerts[1].text, /Открыть кампанию/);
 });
+
+test("runGglCronPass skips switched-off steps, stops everything on pause and records step runs", async () => {
+  const base = (calls: string[]) => ({
+    now: new Date("2026-12-18T12:00:00Z"),
+    hasConfiguredAccount: async () => true,
+    syncCabinet: async () => {
+      calls.push("sync");
+      return {
+        syncedAt: "2026-12-18T12:00:00Z", balanceRub: 9000, availableRub: 9000, blockedRub: 0,
+        campaignsCount: 1, ordersCount: 0, newUnreadThreadIds: [], newOnCheckOrderIds: [], newReplacementOrderIds: [],
+      };
+    },
+    recycleRejected: async () => { calls.push("recycle"); return { recycledSlotIds: [] }; },
+    materializeSlots: async () => { calls.push("materialize"); return { created: 0 }; },
+    prepareSlots: async () => { calls.push("prepare"); return { prepared: 2, skipped: 0 }; },
+    runAutopilot: async () => { calls.push("autopilot"); return { scheduled: 1, bought: 0, skipped: 0 }; },
+    autoInspectPlacements: async () => { calls.push("inspect"); return 0; },
+    getPendingSlotsSummary: async () => ({ dueTodayCount: 0, next7DaysSumRub: 0, dateKey: "2026-12-18" }),
+    wasAlertSentRecently: async () => false,
+    notifyAdmins: async () => true,
+    notifyDelegatedSeoUsers: async () => true,
+  });
+
+  const offCalls: string[] = [];
+  let recorded: Record<string, { ok: boolean; note?: string | null }> = {};
+  await runGglCronPass({
+    ...base(offCalls),
+    readAutomation: async () => ({ paused: false, off: ["prepare", "inspect"], updatedAt: null, updatedByName: null }),
+    recordAutomationRuns: async (_now, steps) => { recorded = steps; },
+  });
+  assert.deepEqual(offCalls, ["sync", "recycle", "autopilot"]);
+  assert.equal(recorded.autopilot?.ok, true);
+  assert.match(recorded.autopilot?.note ?? "", /запланировано: 1/);
+  assert.equal(recorded.prepare, undefined);
+
+  const pausedCalls: string[] = [];
+  await runGglCronPass({
+    ...base(pausedCalls),
+    readAutomation: async () => ({ paused: true, off: [], updatedAt: null, updatedByName: null }),
+    recordAutomationRuns: async () => {},
+  });
+  assert.deepEqual(pausedCalls, ["sync"], "pause leaves only the read-only cabinet sync");
+
+  const brokenCalls: string[] = [];
+  await runGglCronPass({
+    ...base(brokenCalls),
+    readAutomation: async () => { throw new Error("db down"); },
+    recordAutomationRuns: async () => {},
+  });
+  assert.deepEqual(brokenCalls, ["sync"], "unreadable switches fail closed");
+});
