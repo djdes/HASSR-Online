@@ -423,6 +423,9 @@ model OrganizationMember {
 
 model Organization {
   smartLifeConnections SmartLifeConnection[]
+  equipmentShipments   EquipmentShipment[]
+  kitDevices           KitDevice[]
+  equipmentRentals     EquipmentRental[]
   apiAccessKeys                  ApiAccessKey[]
   masterBrakerageBatches         MasterBrakerageBatch[]
   knowledgeDocuments             KnowledgeDocument[]
@@ -7035,4 +7038,117 @@ model MaintenanceAttempt {
   createdAt      DateTime     @default(now())
 
   @@index([organizationId, createdAt])
+}
+
+/// Отправка оборудования ВИП через СДЭК (2026-12-18): докупка, аренда,
+/// замена неисправного или возврат комплекта. Заказ на несколько точек —
+/// несколько отправок у одной заявки (`serviceRequestId`).
+model EquipmentShipment {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRequestId  String?
+  /// "order" | "rental" | "replacement" | "return"
+  kind              String       @default("order")
+  /// "awaiting_payment" | "paid" | "created" | "in_transit" | "ready" |
+  /// "delivered" | "problem" | "cancelled" | "error"
+  status            String       @default("awaiting_payment")
+  /// Точка организации, для которой посылка (Building.id).
+  buildingId        String?
+  recipientName     String
+  recipientPhone    String
+  /// "pvz" | "door"
+  deliveryMode      String
+  city              String
+  cityCode          Int?
+  pointCode         String?
+  pointAddress      String?
+  address           String?
+  /// { sensor: 2, socket: 1, … }
+  itemsJson         Json
+  /// Датчик → карточка холодильника: id карточек оборудования по порядку.
+  sensorTargetsJson Json?
+  cdekUuid          String?      @unique
+  trackNumber       String?
+  cdekStatus        String?
+  cdekStatusName    String?
+  cdekStatusAt      DateTime?
+  lastError         String?
+  periodMin         Int?
+  periodMax         Int?
+  /// Статусы, о которых клиенту уже написали: ["in_transit", "ready", …].
+  notifiedJson      Json?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([organizationId, createdAt])
+  @@index([status, updatedAt])
+  @@index([serviceRequestId])
+}
+
+/// Реестр устройств (2026-12-18): каждое устройство по серийному номеру —
+/// на складе, у какой организации и точки, к какой карточке оборудования
+/// привязано. Комплект ВИП и аренда — собственность WeSetup (возврат,
+/// штраф ×3); проданные при докупке — `ownership = "sold"`.
+model KitDevice {
+  id                String        @id @default(cuid())
+  /// "sensor" | "socket" | "router" | "tablet"
+  kind              String
+  serial            String        @unique
+  model             String?
+  /// "stock" | "reserved" | "shipped" | "installed" | "returning" |
+  /// "returned" | "faulty" | "lost" | "written_off"
+  status            String        @default("stock")
+  /// "kit" | "rental" | "sold"
+  ownership         String        @default("kit")
+  organizationId    String?
+  organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  buildingId        String?
+  shipmentId        String?
+  returnShipmentId  String?
+  /// Карточка оборудования (холодильник), куда пишет датчик.
+  equipmentId       String?
+  /// Сущность Home Assistant (`sensor.*`) датчика в Smart Life — для
+  /// автопривязки к карточке, когда посылка дошла.
+  entityId          String?
+  note              String?
+  assignedAt        DateTime?
+  returnDueAt       DateTime?
+  /// Пороги напоминаний о возврате, о которых уже писали: [10, 5, …].
+  returnRemindersJson Json?
+  returnedAt        DateTime?
+  /// Последнее предупреждение «датчик молчит» — не чаще раза в сутки.
+  offlineNotifiedAt DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([organizationId, status])
+  @@index([status, kind])
+  @@index([shipmentId])
+}
+
+/// Аренда устройств сверх комплекта (2026-12-18): помесячно, счёт с баланса
+/// или по счёту раз в месяц (крон /api/cron/equipment-ops).
+model EquipmentRental {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind             String
+  qty              Int
+  /// Цена за единицу в месяц, ₽ — на момент оформления.
+  priceRub         Int
+  /// "active" | "ending" | "ended"
+  status           String       @default("active")
+  serviceRequestId String?
+  startedAt        DateTime     @default(now())
+  paidUntil        DateTime
+  endedAt          DateTime?
+  lastOrderId      Int?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([organizationId, status])
+  @@index([status, paidUntil])
 }

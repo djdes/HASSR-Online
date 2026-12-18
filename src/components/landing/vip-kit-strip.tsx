@@ -7,7 +7,15 @@ import { Check, Minus, Plus, Snowflake } from "lucide-react";
 
 import { DemoRequestButton } from "@/components/public/demo-request-button";
 import { formatNumber, type Locale } from "@/i18n/locales";
-import { VIP_KIT_ADDONS, VIP_KIT_ADDON_MAX, VIP_KIT_ITEMS, vipKitAddonsTotal, type VipKitItemId } from "@/lib/vip-kit";
+import {
+  DEFAULT_VIP_KIT_PRICES,
+  VIP_KIT_ADDONS,
+  VIP_KIT_ADDON_MAX,
+  VIP_KIT_ITEMS,
+  vipKitAddonsTotal,
+  type VipKitItemId,
+  type VipKitPriceMap,
+} from "@/lib/vip-kit";
 
 /**
  * Студийные рендеры устройств комплекта (16.12.2026, GPT image) по фото
@@ -71,13 +79,22 @@ function useTweenedNumber(value: number) {
   return shown;
 }
 
-export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: number; vipYearMonthRub: number }) {
+export function VipKitStrip({
+  vipMonthRub,
+  vipYearMonthRub,
+  addonPrices = DEFAULT_VIP_KIT_PRICES.sale,
+}: {
+  vipMonthRub: number;
+  vipYearMonthRub: number;
+  /** Цены докупки из панели (2026-12-18); без них — по умолчанию. */
+  addonPrices?: VipKitPriceMap;
+}) {
   const t = useTranslations("landingComponents.vipKit");
   const locale = useLocale() as Locale;
   const [qty, setQty] = useState<Partial<Record<VipKitItemId, number>>>({ sensor: 1 });
   const [focus, setFocus] = useState<VipKitItemId | null>(null);
   const rub = (value: number) => `${formatNumber(locale, value)} ₽`;
-  const total = vipKitAddonsTotal(qty);
+  const total = vipKitAddonsTotal(qty, addonPrices);
   const shownTotal = useTweenedNumber(total);
   const chosen = VIP_KIT_ADDONS.filter((addon) => (qty[addon.id] ?? 0) > 0);
   const topic = chosen.length
@@ -282,9 +299,9 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium leading-snug text-[#0b1024]">{title}</span>
                   <span className="block text-[13px] leading-snug text-[#6f7282]">{t(`items.${addon.id}.addon`)}</span>
-                  <span className="mt-1 block text-[14px] font-semibold tabular-nums text-[#0b1024] sm:hidden">{rub(addon.price)}</span>
+                  <span className="mt-1 block text-[14px] font-semibold tabular-nums text-[#0b1024] sm:hidden">{rub(addonPrices[addon.id])}</span>
                 </span>
-                <span className="hidden shrink-0 text-[15px] font-semibold tabular-nums text-[#0b1024] sm:block">{rub(addon.price)}</span>
+                <span className="hidden shrink-0 text-[15px] font-semibold tabular-nums text-[#0b1024] sm:block">{rub(addonPrices[addon.id])}</span>
                 <span className="flex shrink-0 items-center rounded-full bg-white ring-1 ring-inset ring-[#dcdfed]">
                   <button
                     type="button"
@@ -321,7 +338,7 @@ export function VipKitStrip({ vipMonthRub, vipYearMonthRub }: { vipMonthRub: num
                     {t(`items.${addon.id}.title`)} × {qty[addon.id]}
                   </span>
                   <span aria-hidden="true" className="flex-1 translate-y-[-3px] border-b border-dotted border-[#c7ccea]" />
-                  <span className="shrink-0 tabular-nums text-[#3c4053]">{rub(addon.price * (qty[addon.id] ?? 0))}</span>
+                  <span className="shrink-0 tabular-nums text-[#3c4053]">{rub(addonPrices[addon.id] * (qty[addon.id] ?? 0))}</span>
                 </li>
               ))}
             </ul>

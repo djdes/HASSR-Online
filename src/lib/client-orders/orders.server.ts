@@ -156,7 +156,20 @@ export async function cancelPendingOrder(orderId: number, opts: { organizationId
     await tx.serviceRequest.updateMany({ where: { paymentOrderId: orderId, status: { not: "done" } }, data: { status: "cancelled" } });
     return true;
   });
-  if (cancelled) console.info(`[orders] cancelled #${orderId}`);
+  if (cancelled) {
+    console.info(`[orders] cancelled #${orderId}`);
+    // Оборудование ВИП: посылки и аренда по отменённому заказу не нужны.
+    const requests = await db.serviceRequest.findMany({ where: { paymentOrderId: orderId }, select: { id: true } }).catch(() => []);
+    if (requests.length > 0) {
+      const { cancelShipmentsForRequest } = await import("@/lib/equipment-shipments.server");
+      for (const request of requests) {
+        await cancelShipmentsForRequest(request.id).catch((error) => console.error(`[orders] shipments for #${orderId}`, error));
+        await db.equipmentRental
+          .updateMany({ where: { serviceRequestId: request.id, status: "pending" }, data: { status: "ended", endedAt: new Date() } })
+          .catch(() => undefined);
+      }
+    }
+  }
   return cancelled;
 }
 

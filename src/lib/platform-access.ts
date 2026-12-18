@@ -198,6 +198,11 @@ export const PLATFORM_RULES: readonly Rule[] = [
   { pattern: "/api/root/service-requests", gate: "sales" },
   // Ключи СДЭК (блок в «Заявках на услуги») — секреты, только владелец.
   { pattern: "/api/root/cdek-settings", gate: "superadmin" },
+  // Оборудование ВИП: отправки СДЭК, реестр устройств, аренда — «Продажи»;
+  // цены, отправитель и вебхук СДЭК — только владелец.
+  { pattern: "/root/equipment", gate: "sales" },
+  { pattern: "/api/root/equipment", gate: "sales" },
+  { pattern: "/api/root/equipment/settings", gate: "superadmin" },
   { pattern: "/api/root/promotions", gate: "sales" },
   { pattern: "/api/root/promo-codes", gate: "sales" },
   { pattern: "/api/root/seed-demo-org", gate: "sales" },
