@@ -119,7 +119,7 @@ async function handle(request: Request) {
       where: { organizationId, isActive: true },
       // name нужен движку для подписи контролёра (фритюр), role — для
       // фолбэка «ответственный не задан → primary-менеджер».
-      select: { id: true, name: true, role: true, buildingIds: true },
+      select: { id: true, name: true, role: true, permissionPreset: true, buildingIds: true },
       orderBy: [{ role: "asc" }, { id: "asc" }],
     });
     usersByOrg.set(organizationId, users);

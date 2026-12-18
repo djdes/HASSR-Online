@@ -5,13 +5,17 @@ import { useTranslations } from "next-intl";
 import { Check, ChevronDown, Info, Lock, ShieldCheck } from "lucide-react";
 import type { MessageContract } from "@/i18n/message-contract";
 import type { Capability, PermissionPreset } from "@/lib/permission-presets";
+import { roleForPreset } from "@/lib/staff-preset-change";
+import { isManagementRole, normalizeUserRole } from "@/lib/user-roles";
 import { cn } from "@/lib/utils";
 
 /**
- * Блок «Набор прав» в окне доступа сотрудника: «По должности
- * (автоматически)» или один из пресетов. У каждого — описание и что он
- * даёт (возможности с учётом настроек организации). Свёрнут до текущего
- * выбора: чаще всего набор не меняют, а открывают окно ради журналов.
+ * Блок «Роль» в окне доступа сотрудника: «По должности (автоматически)»
+ * или одна из ролей. У каждой — описание и что она даёт (возможности с
+ * учётом настроек организации). Свёрнут до текущего выбора: чаще всего роль
+ * не меняют, а открывают окно ради журналов. Выбор, который меняет роль в
+ * базе, предупреждает: человек войдёт заново, руководство — перестанет быть
+ * руководством (2026-12-18).
  */
 
 export const AUTO_PRESET = "auto" as const;
@@ -38,8 +42,10 @@ export function StaffPresetPicker(props: {
   readOnly: boolean;
   /** Окно открыто на себе: варианты без «Администратора» недоступны. */
   isSelf: boolean;
-  /** Сразу показать варианты (окно «Изменить набор» на странице «Доступ и права»). */
+  /** Сразу показать варианты (окно «Изменить роль» на странице «Доступ и права»). */
   defaultOpen?: boolean;
+  /** Роль человека в базе — для предупреждения о смене роли и новом входе. */
+  currentRole?: string | null;
 }) {
   const t = useTranslations("staffManagement.access");
   const [open, setOpen] = useState(props.defaultOpen === true);
@@ -55,6 +61,29 @@ export function StaffPresetPicker(props: {
     choice === AUTO_PRESET
       ? t("presetAutoHint", { preset: labelOf(props.defaultPreset) })
       : t(`presets.${choice as PresetKey}.description`);
+
+  // Роль в базе после выбора (для «По должности» — по той роли, что она
+  // даёт). Себе роль меняют без нового входа — предупреждать не о чем.
+  const roleWarning = (() => {
+    if (props.isSelf || props.currentRole === undefined || props.value === props.saved) return null;
+    const preset = props.value === AUTO_PRESET ? props.defaultPreset : props.value;
+    const current = normalizeUserRole(props.currentRole);
+    const next = roleForPreset(preset, { currentRole: props.currentRole, positionCategoryKey: null });
+    if (next === current) return null;
+    return isManagementRole(current) && !isManagementRole(next) ? t("presetDemoteWarning") : t("presetRelogWarning");
+  })();
+
+  // Предупреждение стоит у выбранного варианта: список длинный, и строка
+  // под ним уходила за край окна. span — внутри кнопки только строчное.
+  const warningLine = roleWarning ? (
+    <span
+      className="mt-2 flex items-start gap-1.5 rounded-xl bg-[#fff8eb] px-2.5 py-1.5 text-[12px] leading-snug text-[#8a4b00]"
+      data-testid="staff-preset-role-warning"
+    >
+      <Info className="mt-px size-3.5 shrink-0" aria-hidden />
+      {roleWarning}
+    </span>
+  ) : null;
 
   // span, а не ul/li: список стоит и внутри кнопки-варианта (там допустим
   // только строчный контент); роль list сохраняет смысл для экранных чтецов.
@@ -78,6 +107,7 @@ export function StaffPresetPicker(props: {
   );
 
   const selectedLocked = props.isSelf && props.value !== props.saved && !keepsAdmin(props.value);
+
 
   return (
     <section className="space-y-2" data-testid="staff-preset-picker">
@@ -108,6 +138,7 @@ export function StaffPresetPicker(props: {
           </div>
           <p className="mt-0.5 text-[12.5px] leading-snug text-[#6f7282]">{description(props.value)}</p>
           {chips(props.value)}
+          {warningLine}
         </div>
       ) : (
         <div role="radiogroup" aria-label={t("presetTitle")} className="space-y-1.5">
@@ -156,6 +187,7 @@ export function StaffPresetPicker(props: {
                     </span>
                     <span className="mt-0.5 block text-[12.5px] leading-snug text-[#6f7282]">{description(choice)}</span>
                     {selected ? chips(choice) : null}
+                    {selected ? warningLine : null}
                   </span>
                 </span>
               </button>

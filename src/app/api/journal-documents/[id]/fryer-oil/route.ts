@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 import {
   normalizeFryerOilDocumentConfig,
   normalizeFryerOilEntryData,
@@ -31,8 +33,9 @@ async function resolveEmployeeId(
   // ROOT-impersonation fallback: ROOT (organizationId="platform")
   // не относится к импер-org-е, поэтому ставим первого активного
   // сотрудника, чтобы запись жила.
+  // Без ROOT, архива и «смотрящих» (наблюдатель, контроль-группа) — 2026-12-18.
   const fallback = await db.user.findFirst({
-    where: { organizationId, isActive: true },
+    where: { AND: [{ organizationId, ...ORG_ROSTER_WHERE }, NOT_READ_ONLY_USER_WHERE] },
     select: { id: true },
     orderBy: { name: "asc" },
   });

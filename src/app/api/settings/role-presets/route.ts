@@ -66,12 +66,13 @@ export async function PUT(request: Request) {
     );
   }
 
-  // Игнорируем override для admin'а — он всегда полный.
+  // Игнорируем override для admin'а — он всегда полный. «Администратора»
+  // (admin.full) другим ролям не раздают (2026-12-18): это отдельная роль.
   const cleaned: Record<string, string[]> = {};
   for (const [preset, caps] of Object.entries(parsed.data.overrides)) {
     if (preset === "admin") continue;
     // Дедуп + сортировка для стабильного storage.
-    cleaned[preset] = [...new Set(caps as string[])].sort();
+    cleaned[preset] = [...new Set(caps as string[])].filter((cap) => cap !== "admin.full").sort();
   }
 
   // Если override-словарь пустой — пишем DbNull чтобы hasCapability

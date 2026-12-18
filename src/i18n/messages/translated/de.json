@@ -5720,7 +5720,6 @@
         "startTitle": "Erste Schritte",
         "startBody": "Tragen Sie Steuernummer und Adresse ein, laden Sie Personal ein und richten Sie die Journale ein, die Sie führen.",
         "teamTitle": "Team und Zugriff",
-        "teamBody": "Richten Sie Positionen, die Personalhierarchie (wer wen sehen kann) und Berechtigungssätze für jede Rolle ein.",
         "journalsTitle": "Journale",
         "journalsBody": "Wählen Sie die Journale Ihrer Organisation, weisen Sie Verantwortliche zu und konfigurieren Sie die Aufgabenzustellung im Softwaremodul.",
         "integrationsTitle": "Integrationen",
@@ -5864,10 +5863,6 @@
         "settings_journal_flow": {
           "title": "Wer welche Aufgabe übernimmt",
           "description": "Wer zuerst kommt, jeder oder nur Admin"
-        },
-        "settings_role_presets": {
-          "title": "Berechtigungssätze der Rollen",
-          "description": "Was jede Rolle tun darf"
         },
         "settings_journal_periods": {
           "title": "Journalzeiträume",
@@ -7008,25 +7003,18 @@
       }
     },
     "access": {
-      "description": "Was jeder im Arbeitsbereich und in der App tun darf: Berechtigungssätze, wer welchen hat und welche Bereiche und Journale offen sind.",
       "cancel": "Abbrechen",
       "save": "Speichern",
       "saving": "Wird gespeichert…",
       "guide": {
         "title": "So funktionieren Berechtigungen",
-        "presetTitle": "Berechtigungssatz",
         "presetBody": "bestimmt, was eine Person tun kann: Journale sehen, erledigte Arbeit prüfen, Aufgaben zuweisen, Einstellungen ändern.",
         "autoTitle": "Nach Stelle oder manuell",
-        "autoBody": "der Satz ergibt sich aus der Stelle: Die Leitung erhält „Administrator“, Küchenchefs „Küchenchef / Manager“, das Personal „Koch“. Jeder andere Satz kann manuell vergeben werden.",
         "sectionsTitle": "Menübereiche",
-        "sectionsBody": "öffnen sich automatisch aus dem Berechtigungssatz – sie werden nicht separat konfiguriert.",
         "journalsTitle": "Journale",
         "journalsBody": "welche Journale ein Mitarbeiter sieht, wird nach Stelle oder persönlich festgelegt – im Detail auf den Seiten „Journale des Personals“ und „Stelle × Journal“."
       },
       "presets": {
-        "title": "Berechtigungssätze",
-        "description": "Was jeder Satz gibt und wer ihn erhält.",
-        "configure": "Sätze konfigurieren",
         "people": "{count, plural, one {# Person} other {# Personen}}",
         "byPosition": "Nach Stelle: {positions}.",
         "byPositionNone": "Niemand erhält ihn nach Stelle – nur manuell.",
@@ -7034,36 +7022,22 @@
         "manual": "Manuell: {count}."
       },
       "people": {
-        "title": "Berechtigungssatz der Mitarbeiter",
-        "description": "Welchen Satz jede Person hat. Mit „Ändern“ wählen Sie einen anderen oder kehren zum Satz der Stelle zurück.",
-        "descriptionReadOnly": "Welchen Satz jede Person hat. Nur ein Administrator kann ihn ändern.",
         "search": "Mitarbeiter oder Stelle suchen",
         "emptyTitle": "Noch keine Mitarbeiter",
-        "emptyHint": "Fügen Sie Mitarbeiter hinzu – ihre Berechtigungssätze erscheinen hier.",
         "toStaff": "Zum Personal",
         "notFound": "Niemand gefunden",
         "self": "(Sie)",
         "noPosition": "Keine Stelle",
-        "manual": "manuell festgelegt",
         "auto": "nach Stelle",
         "change": "Ändern",
-        "changeFor": "Berechtigungssatz ändern: {name}",
-        "dialogTitle": "Berechtigungssatz – {name}",
-        "forbidden": "Nur ein Administrator kann den Berechtigungssatz ändern",
-        "saved": "{name}: Satz „{preset}“",
         "network": "Keine Verbindung zum Server – versuchen Sie es erneut"
       },
       "sections": {
         "title": "Welche Bereiche sie sehen",
-        "description": "Menübereiche öffnen sich aus dem Berechtigungssatz – es gibt keine separate Einstellung. Das ist das Menü für jeden Satz.",
         "state": {
           "visible": "sieht",
           "hidden": "sieht nicht",
           "depends": "hängt vom persönlichen Zugriff ab"
-        },
-        "group": {
-          "management": "für die Leitung",
-          "staff": "für Mitarbeiter"
         },
         "legend": {
           "visible": "Sieht den Bereich",
@@ -7073,10 +7047,8 @@
         "personTitle": "Mitarbeiter prüfen",
         "personPlaceholder": "Mitarbeiter wählen",
         "personHint": "Wählen Sie eine Person, um ihre aktuellen Bereiche zu sehen.",
-        "personPreset": "Satz: „{preset}“,",
         "personNone": "Keine Bereiche des Arbeitsbereichs – arbeitet mit Aufgaben in der App.",
-        "personSees": "Sieht: {sections}.",
-        "footnote": "Die Leitung (Stellen in der Gruppe Leitung) öffnet einige Bereiche nach Stelle, daher ergibt derselbe Satz für eine Führungskraft und einen Mitarbeiter unterschiedliche Menüs."
+        "personSees": "Sieht: {sections}."
       },
       "journals": {
         "title": "Journale",
@@ -7163,33 +7135,25 @@
       "description": "Personen, die die Arbeit überwachen: Sie sehen Journale und Personal, bestätigen erledigte Arbeit und weisen Aufgaben zu, füllen aber selbst keine Journale aus.",
       "cancel": "Abbrechen",
       "guide": {
-        "title": "So funktioniert die Kontrollgruppe",
         "whoTitle": "Wer in der Gruppe ist",
-        "whoBody": "jeder Mitarbeiter mit dem Berechtigungssatz „Kontrollgruppe“. Fügen Sie ihn hier oder im Zugriffsfenster des Mitarbeiters hinzu oder entfernen Sie ihn.",
         "scopeTitle": "Wen sie sehen",
         "scopeBody": "standardmäßig alle. Schränken Sie das in der Führungshierarchie ein: Wählen Sie Stellen oder Personen und die Journale, für die sie Aufgaben zuweisen.",
-        "removeTitle": "Entfernen",
-        "removeBody": "die Person erhält den Berechtigungssatz ihrer Stelle zurück."
+        "removeTitle": "Entfernen"
       },
       "rights": {
-        "title": "Was die Kontrollgruppe tun kann",
-        "hint": "Der Berechtigungssatz „Kontrollgruppe“ ist für alle Mitglieder gleich.",
         "seesTitle": "Sieht alles",
         "seesBody": "Journale, Personal, Berichte und Statistiken.",
         "verifyTitle": "Bestätigt",
         "verifyBody": "prüft erledigte Aufgaben und Einträge.",
         "assignTitle": "Weist Aufgaben zu",
         "assignBody": "an Personal ihrer Hierarchie und für ihre Journale.",
-        "fillTitle": "Füllt nicht aus",
-        "fillBody": "die Kontrollgruppe füllt keine Journale und Dokumente aus und schließt sie nicht ab."
+        "fillTitle": "Füllt nicht aus"
       },
       "members": {
         "title": "Mitglieder",
         "hint": "Wen jedes Mitglied sieht und für welche Journale es Aufgaben zuweist. Schränken Sie das in der Führungshierarchie ein.",
         "hintNoHierarchy": "Wen jedes Mitglied sieht und für welche Journale es Aufgaben zuweist.",
         "count": "{count, plural, one {# Person} other {# Personen}}",
-        "emptyTitle": "Die Kontrollgruppe ist leer",
-        "emptyHint": "Fügen Sie unten eine Person hinzu – sie erhält sofort den Berechtigungssatz „Kontrollgruppe“.",
         "emptyHintReadOnly": "Mitglieder werden von einem Administrator hinzugefügt.",
         "noPosition": "Keine Stelle",
         "narrow": "In der Hierarchie einschränken",
@@ -7209,36 +7173,19 @@
       },
       "add": {
         "title": "Zur Gruppe hinzufügen",
-        "hint": "Wählen Sie einen Mitarbeiter – er erhält den Berechtigungssatz „Kontrollgruppe“ anstelle des aktuellen.",
-        "readOnly": "Die Kontrollgruppe wird von einem Administrator geändert.",
         "noCandidates": "Niemand zum Hinzufügen: Alle Mitarbeiter sind bereits in der Gruppe.",
-        "placeholder": "Mitarbeiter wählen",
-        "preview": "Berechtigungssatz: „{from}“ → „{to}“.",
-        "button": "Zur Kontrollgruppe hinzufügen"
+        "placeholder": "Mitarbeiter wählen"
       },
       "errors": {
-        "forbidden": "Nur ein Administrator kann den Berechtigungssatz ändern",
         "notFound": "Mitarbeiter nicht gefunden – aktualisieren Sie die Seite",
-        "saveFailed": "Der Berechtigungssatz konnte nicht geändert werden",
         "network": "Keine Verbindung zum Server – versuchen Sie es erneut"
       },
-      "toast": {
-        "added": "{name} ist jetzt in der Kontrollgruppe",
-        "removed": "{name}: Berechtigungssatz wieder wie bei der Stelle"
-      },
       "confirmAdd": {
-        "title": "{name} zur Kontrollgruppe hinzufügen?",
-        "description": "Diese Person hat jetzt den Satz „Administrator“.",
         "losesAdmin": "Sie verliert den vollen Zugriff: Einstellungen, Abrechnung und Berechtigungsänderungen",
         "keeps": "Sie sieht alles, bestätigt und weist Aufgaben zu, füllt aber keine Journale aus",
-        "undo": "Zum Rückgängigmachen – „Aus der Gruppe entfernen“: Der Satz kehrt zur Stelle zurück",
         "confirm": "Hinzufügen"
       },
       "confirmRemove": {
-        "title": "{name} aus der Kontrollgruppe entfernen?",
-        "description": "Der Berechtigungssatz kehrt zur Stelle zurück.",
-        "preset": "Neuer Satz: „{preset}“",
-        "rights": "Wenn der Satz der Stelle es nicht erlaubt, sieht die Person keine Journale mehr und kann keine Aufgaben bestätigen oder zuweisen",
         "confirm": "Entfernen"
       }
     },
@@ -11134,9 +11081,7 @@
       "usersDescription": "Minimum: ein Administrator plus eine Person pro Position",
       "usersIssueNone": "Mitarbeiter hinzufügen",
       "usersIssueFew": "Das Team hat weniger als 4 Personen, daher könnten einige Rollen fehlen",
-      "presetsTitle": "Berechtigungssätze nach Rolle",
       "presetsDescription": "Wer worauf Zugriff hat: Administrator, Küchenchef, Koch, Verkäufer",
-      "presetsIssue": "{count, number} ohne Berechtigungssatz, mit den Standardrechten ihrer Rolle",
       "hierarchyTitle": "Führungshierarchie",
       "hierarchyDescription": "Der Produktionsleiter sieht nur seine eigenen Untergebenen",
       "hierarchyIssue": "Ohne diese Einstellung sieht der Küchenchef alle, was für eine kleine Organisation in Ordnung ist",
@@ -11199,7 +11144,6 @@
       "phaseStructureTitle": "Betriebsstruktur",
       "phaseStructureSubtitle": "Positionen, Räume und Geräte sind die Zeilen Ihrer Journale",
       "phaseTeamTitle": "Team",
-      "phaseTeamSubtitle": "Mitarbeiter sind erforderlich. Telegram, Berechtigungssätze und Hierarchie sind optional.",
       "phaseJournalsTitle": "Journale",
       "phaseJournalsSubtitle": "Welche Journale Sie führen und wer sie ausfüllt. Schritt-für-Schritt-Anleitungen sind optional",
       "phaseDocumentsTitle": "Dokumente für heute erstellen",
@@ -11702,11 +11646,7 @@
       "description": "Wie sich die Aufgaben dieses Journals für Mitarbeitende verhalten"
     },
     "rolePresetsPage": {
-      "title": "Berechtigungssätze nach Rolle",
-      "description": "Was jede Rolle auf der Website und im Bot sieht",
-      "staff": "Mitarbeitende",
-      "headChefWarning": "<strong>Die Produktionsleitung</strong> hat standardmäßig NICHT die Berechtigung <code>journals.view</code> — sie sieht „Aufgaben“ statt „Journale“, arbeitet am Kontrollboard und prüft erledigte Aufgaben. Haken Sie bei Bedarf das Kästchen unten an, dann erhält sie Zugriff auf den Bereich Journale.",
-      "changePresetHint": "Einen Satz weisen Sie Mitarbeitenden unter <link>Personal</link> zu"
+      "staff": "Mitarbeitende"
     },
     "schedulePage": {
       "title": "Schichtplan",
@@ -12656,9 +12596,7 @@
       "resume": "Betrieb fortsetzen"
     },
     "rolePresetsClient": {
-      "saved": "Berechtigungssätze gespeichert. Mitarbeiter sehen die neuen Berechtigungen nach dem Aktualisieren der Seite.",
       "saveFailed": "Speichern fehlgeschlagen",
-      "resetDone": "Alle Rollen wurden auf die Standardberechtigungen zurückgesetzt.",
       "resetFailed": "Zurücksetzen fehlgeschlagen",
       "hint": "Häkchen gelten nach „Speichern“",
       "resetToDefaults": "Auf Standard zurücksetzen",
@@ -12668,10 +12606,6 @@
       "locked": "gesperrt",
       "toDefault": "auf Standard",
       "default": "Standard",
-      "removeCapability": "„{capability}“ von der Rolle „{preset}“ entfernen",
-      "grantCapability": "„{capability}“ der Rolle „{preset}“ geben",
-      "confirmTitle": "Alle Rollen auf die Standardberechtigungen zurücksetzen?",
-      "confirmDescription": "Dadurch werden die Berechtigungen aller Rollen auf die WeSetup-Standardeinstellungen zurückgesetzt. Ihre eigenen Änderungen gehen verloren.",
       "bullet1": "Alle Ihre Berechtigungsänderungen werden entfernt",
       "bullet2": "Alle Mitarbeiter erhalten die Standardberechtigungen, sobald sie die Seite aktualisieren",
       "bullet3": "Die vorherigen Einstellungen lassen sich nur wiederherstellen, wenn Sie sich merken, was geändert wurde",

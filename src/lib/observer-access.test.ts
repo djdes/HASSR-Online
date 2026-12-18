@@ -179,6 +179,16 @@ test("смена роли: наблюдатель — свои разделы и
   assert.deepEqual(observerPresetEffects({ from: "cook", to: null }), {});
 });
 
+test("смена роли: контроль-группа сама не заполняет — QR выключен, уход — QR обратно", () => {
+  assert.deepEqual(observerPresetEffects({ from: null, to: "control_group" }), { qrAccess: false });
+  assert.deepEqual(observerPresetEffects({ from: "observer", to: "control_group" }), {
+    observerSections: null,
+    qrAccess: false,
+  });
+  assert.deepEqual(observerPresetEffects({ from: "control_group", to: null }), { qrAccess: true });
+  assert.deepEqual(observerPresetEffects({ from: "control_group", to: "observer" }), { qrAccess: false });
+});
+
 test("маршрут смены роли применяет правила наблюдателя, разделы роли — только администратору", async () => {
   const { readFileSync } = await import("node:fs");
   const preset = readFileSync("src/app/api/staff/[id]/preset/route.ts", "utf8");

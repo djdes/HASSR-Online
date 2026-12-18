@@ -50,6 +50,8 @@ export default async function PaperJournalPage({
         role: true,
         positionTitle: true,
         jobPosition: { select: { name: true, categoryKey: true } },
+        // Наблюдатель и контроль-группа сами в поле не подставляются.
+        permissionPreset: true,
       },
       orderBy: { name: "asc" },
     }),

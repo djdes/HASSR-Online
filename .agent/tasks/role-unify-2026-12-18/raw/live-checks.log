@@ -1,0 +1,17 @@
+PASS  owner logs in  — owner
+PASS  cook logs in  — operator
+PASS  owner gives «Администратор» to a cook → 200, role manager  — 200 {"ok":true,"permissionPreset":"admin","effectivePreset":"admin","role":"manager","changed":true,"observerSections":null}
+PASS  the cook's old session no longer carries the old role  — null
+PASS  owner gives «Сотрудник» back → role cook  — 200 {"ok":true,"permissionPreset":"cook","effectivePreset":"cook","role":"cook","changed":true,"observerSections":null}
+PASS  «По должности» → role from the position  — 200 {"ok":true,"permissionPreset":null,"effectivePreset":"cook","role":"cook","changed":true,"observerSections":null}
+PASS  control group preset → 200  — 200 {"ok":true,"permissionPreset":"control_group","effectivePreset":"control_group","role":"cook","changed":true,"observerSections":null}
+PASS  head chef cannot change a role → 403  — 403 {"error":"Роль меняет администратор"}
+PASS  owner cannot take «Администратор» from themselves  — 400 {"error":"Нельзя снять с себя «Администратора»: вы потеряете доступ к настройкам. Попросите другого администратора","code":"SELF_LOCKOUT"}
+PASS  PUT /api/users ignores canManageSettings (not refused, not written)  — 200 {"user":{"id":"u-waiter","name":"Анна Официант","email":"waiter@roles.test","role":"waiter","positionTitle":null,"isActi
+PASS  role matrix readable by owner  — 200
+PASS  matrix strips admin.full from head_chef  — 200 "head_chef":["staff.view"]
+PASS  /settings/access renders  — 200
+PASS  /settings/access says «Роль», not «Набор»
+FAIL  /settings/users has no «Разрешение менять настройки»  — 200
+
+14/15 passed

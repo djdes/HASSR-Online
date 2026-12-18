@@ -15,7 +15,6 @@ import {
   personSections,
   presetHolders,
   presetSections,
-  typicalPresetGroup,
 } from "@/lib/staff-access-overview";
 import { isManagementRole } from "@/lib/user-roles";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -103,21 +102,28 @@ export default async function AccessPage() {
   const positionName = (user: (typeof users)[number]) =>
     user.jobPosition?.name?.trim() || user.positionTitle?.trim() || null;
   const holders = presetHolders(
-    users.map((user) => ({ role: user.role, permissionPreset: user.permissionPreset, positionName: positionName(user) }))
+    users.map((user) => ({
+      role: user.role,
+      permissionPreset: user.permissionPreset,
+      positionName: positionName(user),
+      positionCategoryKey: user.jobPosition?.categoryKey ?? null,
+    }))
   );
   const checklistByUser = new Map(checklistRows.map((row) => [row.userId, row]));
 
   const people = users.map((user) => {
-    const preset = personPreset(user);
+    const preset = personPreset({ ...user, positionCategoryKey: user.jobPosition?.categoryKey ?? null });
     return {
       id: user.id,
       name: user.name,
       position: positionName(user),
+      role: user.role,
       isManager:
         positionCategoryOf(user.jobPosition?.categoryKey) === "management" || isManagementRole(user.role),
       effective: preset.effective,
       byPosition: preset.byPosition,
       manual: preset.manual,
+      explicit: preset.explicit,
       isSelf: user.id === session.user.id,
       sections: personSections(
         {
@@ -154,16 +160,12 @@ export default async function AccessPage() {
         canChangePresets={canChangePresets}
         showPermissions={showPermissions}
         sections={[...ACCESS_SECTIONS]}
-        presets={ALL_PRESETS.map((preset) => {
-          const group = typicalPresetGroup(preset);
-          return {
-            value: preset,
-            capabilities: presetCapabilitiesFor(preset, overrides),
-            holders: holders[preset],
-            group,
-            sections: presetSections(preset, group, overrides, resolveObserverSections(null, organization?.observerSections)),
-          };
-        })}
+        presets={ALL_PRESETS.map((preset) => ({
+          value: preset,
+          capabilities: presetCapabilitiesFor(preset, overrides),
+          holders: holders[preset],
+          sections: presetSections(preset, overrides, resolveObserverSections(null, organization?.observerSections)),
+        }))}
         people={people}
         journals={{
           total: activeCodes.length,

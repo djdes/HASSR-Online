@@ -4,6 +4,8 @@ import { worksAtBuilding } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { refusedInResponsibleSlot } from "@/lib/permission-presets";
+import { VERIFIER_SLOT_ID } from "@/lib/journal-responsible-schemas";
 
 /**
  * Ответственные за журналы по точкам (владелец, 2026-10-31: «ответственные по
@@ -70,6 +72,33 @@ export function droppedSlotIds(source: SlotUserMap | undefined, effective: SlotU
     .map(([slotId]) => slotId);
 }
 
+/** «Роль» человека в слоте — для `dropSlotUsers` и проверки при записи. */
+export type SlotPerson = { permissionPreset?: string | null; isRoot?: boolean | null };
+
+/** Слот недоступен этому человеку: наблюдатель — нигде, контроль-группа — кроме «Проверяющего». */
+export function slotRefuses(slotId: string, person: SlotPerson | undefined): boolean {
+  return Boolean(person) && refusedInResponsibleSlot(person as SlotPerson, slotId === VERIFIER_SLOT_ID);
+}
+
+/**
+ * Слоты без тех, кому слот недоступен (чистое ядро, 2026-12-18): человека
+ * могли перевести в наблюдатели или контроль-группу уже после настройки
+ * ответственных — такой слот считается пустым, и его заполняет обычный
+ * авто-подбор. Контроль-группа «Проверяющим» остаётся: это её работа.
+ */
+export function dropSlotUsers(maps: SlotMaps, people: ReadonlyMap<string, SlotPerson>): SlotMaps {
+  if (people.size === 0) return maps;
+  const out: SlotMaps = {};
+  for (const [code, slots] of Object.entries(maps)) {
+    const copy: SlotUserMap = {};
+    for (const [slotId, userId] of Object.entries(slots)) {
+      copy[slotId] = userId && slotRefuses(slotId, people.get(userId)) ? null : userId;
+    }
+    out[code] = copy;
+  }
+  return out;
+}
+
 export type EffectiveResponsibles = {
   /** Точка, для которой посчитано; null — организация (без точек или документ без точки). */
   pointId: string | null;
@@ -105,10 +134,26 @@ export async function loadEffectiveResponsibleSlots(
     select: { journalResponsibleUsersJson: true },
   });
   const orgSlots = parseSlotMaps(org?.journalResponsibleUsersJson);
-  const asOrg: EffectiveResponsibles = { pointId: null, orgSlots, slots: orgSlots, ownCodes: new Set() };
-  if (!buildingId) return asOrg;
+  const peopleIn = async (ids: string[]) =>
+    new Map<string, SlotPerson>(
+      ids.length
+        ? (
+            await db.user.findMany({
+              where: { id: { in: ids }, organizationId },
+              select: { id: true, permissionPreset: true, isRoot: true },
+            })
+          ).map((user) => [user.id, user] as const)
+        : []
+    );
+  const asOrg = async (): Promise<EffectiveResponsibles> => ({
+    pointId: null,
+    orgSlots,
+    slots: dropSlotUsers(orgSlots, await peopleIn(collectUserIds(orgSlots))),
+    ownCodes: new Set(),
+  });
+  if (!buildingId) return asOrg();
   const targets = await buildingTargets(organizationId);
-  if (!targets.includes(buildingId)) return asOrg;
+  if (!targets.includes(buildingId)) return asOrg();
   const orgBuildingIds = targets.filter((id): id is string => id !== null);
   const building = await db.building.findFirst({
     where: { id: buildingId, organizationId },
@@ -117,7 +162,10 @@ export async function loadEffectiveResponsibleSlots(
   const pointSlots = building?.journalResponsibleUsersJson == null ? null : parseSlotMaps(building.journalResponsibleUsersJson);
   const userIds = collectUserIds(orgSlots, pointSlots ?? {});
   const users = userIds.length
-    ? await db.user.findMany({ where: { id: { in: userIds }, organizationId }, select: { id: true, buildingIds: true } })
+    ? await db.user.findMany({
+        where: { id: { in: userIds }, organizationId },
+        select: { id: true, buildingIds: true, permissionPreset: true, isRoot: true },
+      })
     : [];
   const pointsByUser = new Map(users.map((user) => [user.id, user.buildingIds ?? []]));
   const { slots, ownCodes } = resolvePointSlots({
@@ -130,7 +178,7 @@ export async function loadEffectiveResponsibleSlots(
       return !ids || worksAtBuilding(orgBuildingIds, ids, buildingId);
     },
   });
-  return { pointId: buildingId, orgSlots, slots, ownCodes };
+  return { pointId: buildingId, orgSlots, slots: dropSlotUsers(slots, new Map(users.map((user) => [user.id, user] as const))), ownCodes };
 }
 
 /** Действующие ответственные одного журнала для точки (или организации). */
@@ -154,7 +202,7 @@ export async function effectiveJournalSlots(
  * люди проверяются внутри блокировки.
  */
 
-/** Люди не из живого состава организации (архив, чужая организация) — пустые слоты. */
+/** Люди не из живого состава организации (архив, чужая организация) и те, кто только смотрит, — пустые слоты. */
 async function liveSlotUsers(
   tx: Prisma.TransactionClient,
   organizationId: string,
@@ -162,13 +210,17 @@ async function liveSlotUsers(
 ): Promise<SlotUserMap> {
   const ids = [...new Set(Object.values(slots).filter((v): v is string => typeof v === "string" && v.length > 0))];
   if (ids.length === 0) return { ...slots };
+  // Наблюдатель не сохраняется ни в один слот, контроль-группа — только
+  // «Проверяющим» (2026-12-18).
   const owned = await tx.user.findMany({
     where: { id: { in: ids }, organizationId, ...ORG_ROSTER_WHERE },
-    select: { id: true },
+    select: { id: true, permissionPreset: true, isRoot: true },
   });
-  const valid = new Set(owned.map((user) => user.id));
+  const valid = new Map(owned.map((user) => [user.id, user] as const));
   const out: SlotUserMap = {};
-  for (const [slotId, userId] of Object.entries(slots)) out[slotId] = userId && !valid.has(userId) ? null : userId;
+  for (const [slotId, userId] of Object.entries(slots)) {
+    out[slotId] = userId && (!valid.has(userId) || slotRefuses(slotId, valid.get(userId))) ? null : userId;
+  }
   return out;
 }
 

@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getUserDisplayTitle, getUsersForRoleLabel } from "@/lib/user-roles";
+import { pickFirstWritable } from "@/lib/permission-presets";
 import { Textarea } from "@/components/ui/textarea";
 import {
   canCreateLossFromWriteoffRow,
@@ -861,7 +862,7 @@ export function ProductWriteoffDocumentClient({
                         candidates.some((u) => u.id === prev.member.employeeId);
                       const nextEmployee = stillValid
                         ? candidates.find((u) => u.id === prev.member.employeeId)
-                        : candidates[0];
+                        : pickFirstWritable(candidates);
                       return {
                         ...prev,
                         member: {

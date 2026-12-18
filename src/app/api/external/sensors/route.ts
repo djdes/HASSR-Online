@@ -156,7 +156,7 @@ export async function POST(request: Request) {
     // Подписант (employeeId записи, FK) — ответственный документа или руководитель точки.
     const orgUsers = await db.user.findMany({
       where: { organizationId: orgId, isActive: true },
-      select: { id: true, role: true, name: true, email: true, buildingIds: true },
+      select: { id: true, role: true, name: true, email: true, buildingIds: true, isRoot: true, permissionPreset: true },
     });
     for (const { doc } of targets) {
       const responsible = doc.responsibleUserId

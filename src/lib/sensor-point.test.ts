@@ -79,3 +79,16 @@ test("pickPointSigner: руководитель точки документа, �
   // На точке никого — запасной вариант по организации.
   assert.equal(pickPointSigner(users, "C")?.id, "mgr-b");
 });
+
+test("pickPointSigner: наблюдатель и контроль-группа запись датчика не подписывают", () => {
+  const users = [
+    { id: "obs-a", role: "manager", buildingIds: ["A"], permissionPreset: "observer" },
+    { id: "ctl-a", role: "head_chef", buildingIds: ["A"], permissionPreset: "control_group" },
+    { id: "cook-a", role: "cook", buildingIds: ["A"], permissionPreset: null },
+    { id: "mgr-b", role: "manager", buildingIds: ["B"], permissionPreset: null },
+  ];
+  assert.equal(pickPointSigner(users, "A")?.id, "cook-a");
+  // На точке остались только «смотрящие» — берём пишущего по организации.
+  assert.equal(pickPointSigner(users.slice(0, 2).concat(users[3]), "A")?.id, "mgr-b");
+  assert.equal(pickPointSigner(users.slice(0, 2), "A"), null);
+});

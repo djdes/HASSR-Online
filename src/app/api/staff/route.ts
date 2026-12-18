@@ -4,7 +4,6 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isManagementRole } from "@/lib/user-roles";
 import { createStaffMember } from "@/lib/staff-create";
-import { canGrantManagerRole } from "@/lib/role-grant";
 import { isPointScoped, mergeScopedBuildingIds } from "@/lib/point-scope";
 
 /**
@@ -65,8 +64,10 @@ export async function POST(request: Request) {
 
   // Галки прав выдаёт тот же круг, что и в карточке сотрудника
   // (PUT /api/users/[id]): руководитель или ROOT. Остальным — не ошибка,
-  // галки просто не ставятся.
-  const { keepsCoreJournals, canManageSettings, ...rest } = parsed;
+  // галки просто не ставятся. «Разрешение менять настройки» больше не
+  // выдаётся (2026-12-18): его заменила роль «Администратор».
+  const { keepsCoreJournals, canManageSettings: retiredSettingsFlag, ...rest } = parsed;
+  void retiredSettingsFlag;
   // Руководитель точки заводит людей только на свои точки (фаза 2).
   if (isPointScoped(session.user)) {
     rest.buildingIds = mergeScopedBuildingIds(session.user, [], rest.buildingIds ?? []);
@@ -77,13 +78,10 @@ export async function POST(request: Request) {
     role: session.user.role,
     isRoot: session.user.isRoot === true,
   });
-  // «Разрешение менять настройки» равно правам руководителя: его выдаёт только
-  // руководитель (2026-12-16), должность из «Руководства» у главного повара
-  // даёт роль главного повара.
+  // Должность из «Руководства» у главного повара даёт роль главного повара.
   const result = await createStaffMember(orgId, {
     ...rest,
     ...(mayGrantFlags ? { keepsCoreJournals } : {}),
-    ...(mayGrantFlags && canGrantManagerRole(session.user) ? { canManageSettings } : {}),
     grantedBy: session.user,
   });
   if (!result.ok) {

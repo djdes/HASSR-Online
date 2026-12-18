@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { droppedSlotIds, parseSlotMaps, resolvePointSlots, withoutUser } from "./journal-responsibles-points";
+import { droppedSlotIds, dropSlotUsers, parseSlotMaps, resolvePointSlots, slotRefuses, withoutUser } from "./journal-responsibles-points";
 
 // Владелец, 2026-10-31: «ответственные по точкам». Выбор ответственного за
 // уборку на всю организацию раньше ставил одного человека во все точки.
@@ -57,4 +57,26 @@ test("архив сотрудника снимает его со всех сло
   assert.equal(changed, true);
   assert.deepEqual(maps, { hygiene: { main: null }, cleaning: { supervisor: "u2", controller: null } });
   assert.equal(withoutUser({ hygiene: { main: "u2" } }, "u1").changed, false);
+});
+
+test("наблюдатель — ни в одном слоте, контроль-группа — только «Проверяющим» (2026-12-18)", () => {
+  const maps = {
+    hygiene: { main: "obs", _verifier: "ctl" },
+    cleaning: { cleaner: "ctl", control: "obs", _verifier: "obs" },
+  };
+  const people = new Map([
+    ["obs", { permissionPreset: "observer" }],
+    ["ctl", { permissionPreset: "control_group" }],
+    ["chef", { permissionPreset: null }],
+  ]);
+  assert.deepEqual(dropSlotUsers(maps, people), {
+    hygiene: { main: null, _verifier: "ctl" },
+    cleaning: { cleaner: null, control: null, _verifier: null },
+  });
+  // Без «смотрящих» — та же карта.
+  assert.equal(dropSlotUsers(maps, new Map()), maps);
+  assert.equal(slotRefuses("_verifier", { permissionPreset: "control_group" }), false);
+  assert.equal(slotRefuses("main", { permissionPreset: "control_group" }), true);
+  assert.equal(slotRefuses("_verifier", { permissionPreset: "observer" }), true);
+  assert.equal(slotRefuses("main", undefined), false);
 });

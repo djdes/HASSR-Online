@@ -1,6 +1,6 @@
 import { NAV_SECTIONS, sectionForPath, type NavSectionKey } from "@/lib/app-nav";
 import { isMutatingMethod } from "@/lib/partners/access-guard";
-import { OBSERVER_PRESET } from "@/lib/permission-presets";
+import { CONTROL_GROUP_PRESET, OBSERVER_PRESET } from "@/lib/permission-presets";
 import { getWebHomeHref, type RoleAccessActor } from "@/lib/role-access";
 
 /**
@@ -95,7 +95,9 @@ export function observerSectionsInput(raw: unknown): NavSectionKey[] | null {
 /**
  * Что ещё меняется у человека при смене роли: стал наблюдателем — свои
  * разделы (null — как у роли; не прислали — не трогаем) и QR выключен
- * (журналы он не заполняет); перестал — свои разделы стёрты, QR обратно.
+ * (журналы он не заполняет); перестал — свои разделы стёрты. Контроль-группа
+ * тоже сама не заполняет (2026-12-18): QR выключен. Ушёл из тех, кто только
+ * смотрит, к остальным ролям — QR обратно.
  */
 export function observerPresetEffects(input: {
   from: string | null;
@@ -105,8 +107,11 @@ export function observerPresetEffects(input: {
   if (input.to === OBSERVER_PRESET) {
     return { ...(input.sections !== undefined ? { observerSections: input.sections } : {}), qrAccess: false };
   }
-  if (input.from === OBSERVER_PRESET) return { observerSections: null, qrAccess: true };
-  return {};
+  const effects: { observerSections?: NavSectionKey[] | null; qrAccess?: boolean } = {};
+  if (input.from === OBSERVER_PRESET) effects.observerSections = null;
+  if (input.to === CONTROL_GROUP_PRESET) effects.qrAccess = false;
+  else if (input.from === OBSERVER_PRESET || input.from === CONTROL_GROUP_PRESET) effects.qrAccess = true;
+  return effects;
 }
 
 /** Разделы наблюдателя: свои → роли → по умолчанию. */

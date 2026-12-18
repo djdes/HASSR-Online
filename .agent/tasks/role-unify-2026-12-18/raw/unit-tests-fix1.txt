@@ -1,0 +1,16 @@
+src/app/api/users/[id]/route.test.ts # pass 22 # fail 0 
+src/components/staff/qr-access-windows.test.ts # pass 5 # fail 0 
+src/lib/checklist-access-api.test.ts # pass 3 # fail 0 
+src/lib/control-group-access.test.ts # pass 20 # fail 0 
+src/lib/observer-write-channels.test.ts # pass 5 # fail 0 
+src/lib/point-people-routes.test.ts # pass 5 # fail 0 
+src/lib/role-grant.test.ts # pass 7 # fail 0 
+src/lib/role-preset-sync.test.ts # pass 8 # fail 0 
+src/lib/settings-cards.test.ts # pass 5 # fail 0 
+src/lib/staff-preset-change.test.ts # pass 7 # fail 0 
+src/lib/staff-access-overview.test.ts # pass 8 # fail 1 
+src/lib/observer-access.test.ts # pass 16 # fail 0 
+src/lib/account-owner-role.test.ts # pass 1 # fail 0 
+src/i18n/extra-locales.test.ts # pass 4 # fail 0 
+src/lib/permission-presets.test.ts # pass 2 # fail 0 
+src/lib/user-roles.test.ts # pass 7 # fail 0 

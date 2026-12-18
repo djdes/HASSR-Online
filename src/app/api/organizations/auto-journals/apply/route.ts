@@ -161,7 +161,7 @@ export async function POST(request: Request) {
 
   const allUsers = await db.user.findMany({
     where: { organizationId, isActive: true, archivedAt: null },
-    select: { id: true, name: true, role: true, buildingIds: true },
+    select: { id: true, name: true, role: true, permissionPreset: true, buildingIds: true },
     orderBy: [{ role: "asc" }, { id: "asc" }],
   });
 

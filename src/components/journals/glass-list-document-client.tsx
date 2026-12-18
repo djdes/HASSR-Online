@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getUserRoleLabel, getUsersForRoleLabel } from "@/lib/user-roles";
+import { pickFirstWritable } from "@/lib/permission-presets";
 import {
   createGlassListRow,
   normalizeGlassListConfig,
@@ -476,7 +477,7 @@ export function GlassListDocumentClient({
                   return {
                     ...prev,
                     responsibleTitle: newTitle,
-                    responsibleUserId: stillValid ? prev.responsibleUserId : candidates[0]?.id || "",
+                    responsibleUserId: stillValid ? prev.responsibleUserId : pickFirstWritable(candidates)?.id || "",
                   };
                 });
               }}
@@ -574,7 +575,7 @@ export function GlassListDocumentClient({
                         responsibleTitle: newTitle,
                         responsibleUserId: stillValid
                           ? prev.responsibleUserId
-                          : candidates[0]?.id || "",
+                          : pickFirstWritable(candidates)?.id || "",
                       };
                     });
                   }}

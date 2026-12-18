@@ -8,9 +8,9 @@ import { isManagementRole } from "@/lib/user-roles";
 import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
 import { escapeTelegramHtml, notifyEmployee } from "@/lib/telegram";
 import { orgLoginPrefix } from "@/lib/login-prefix";
+import { autoPresetFor, savedPresetChoice } from "@/lib/staff-preset-change";
 import {
   ALL_PRESETS,
-  defaultPresetFromRole,
   effectivePreset,
   hasCapability,
   isValidPreset,
@@ -124,8 +124,8 @@ export async function GET(_request: Request, { params }: RouteParams) {
     .filter((code): code is string => Boolean(code));
   const positionPresetCodes = positionJournalCodes.filter((code) => activeCodes.has(code));
 
-  // «Набор прав»: явный пресет (null — «по должности»), действующий и
-  // что даёт каждый пресет в этой организации (с учётом org-override).
+  // «Роль»: явная (null — «по должности»), действующая и что даёт каждая
+  // роль в этой организации (с учётом настройки организации).
   const explicitPreset =
     user.permissionPreset && isValidPreset(user.permissionPreset) ? user.permissionPreset : null;
   const orgOverrides = session.user.orgPresetOverrides ?? null;
@@ -134,9 +134,20 @@ export async function GET(_request: Request, { params }: RouteParams) {
     loginPrefix: orgLoginPrefix(organization?.orgNo ?? 0),
     positionPresetCodes,
     permissionPreset: explicitPreset,
+    /** Что окно показывает сохранённым (null — «по должности»), см. `savedPresetChoice`. */
+    savedPreset: savedPresetChoice({
+      role: user.role,
+      isRoot: user.isRoot,
+      permissionPreset: explicitPreset,
+      positionCategoryKey: user.jobPosition?.categoryKey ?? null,
+    }),
     effectivePreset: effectivePreset({ permissionPreset: explicitPreset, role: user.role, isRoot: user.isRoot }),
-    /** Пресет «по должности (автоматически)» — из роли. */
-    defaultPreset: defaultPresetFromRole(user.role),
+    /** Роль «по должности (автоматически)» — из рубрики должности. */
+    defaultPreset: autoPresetFor({
+      currentRole: user.role,
+      positionCategoryKey: user.jobPosition?.categoryKey ?? null,
+      actor: session.user,
+    }),
     presets: ALL_PRESETS.map((value) => ({
       value,
       capabilities: presetCapabilitiesFor(value, orgOverrides),

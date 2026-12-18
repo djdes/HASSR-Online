@@ -34,6 +34,22 @@ describe("pickShiftSigner", () => {
     assert.equal(pickShiftSigner({ day: { userIds: [], source: "unknown" }, responsibleUserId: "chef", users }), "chef");
   });
 
+  it("наблюдатель и контроль-группа день не подписывают", () => {
+    const readOnly: ShiftUser[] = [
+      { id: "obs", name: "Абрамов Олег", positionTitle: "Шеф повар", permissionPreset: "observer" },
+      { id: "ctl", name: "Белова Ирина", positionTitle: "Су-шеф", permissionPreset: "control_group" },
+      ...users,
+    ];
+    assert.equal(
+      pickShiftSigner({ day: { userIds: ["obs", "ctl", "waiter"], source: "timesheet" }, responsibleUserId: "chef", users: readOnly }),
+      "waiter"
+    );
+    assert.equal(
+      pickShiftSigner({ day: { userIds: ["obs", "ctl"], source: "timesheet" }, responsibleUserId: "chef", users: readOnly }),
+      null
+    );
+  });
+
   it("никого на смене по табелю — подписать некому", () => {
     assert.equal(pickShiftSigner({ day: { userIds: [], source: "timesheet" }, responsibleUserId: "chef", users }), null);
   });

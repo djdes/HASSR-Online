@@ -156,7 +156,7 @@ async function handle(request: Request) {
     if (!users) {
       users = await db.user.findMany({
         where: { organizationId: orgId, isActive: true },
-        select: { id: true, role: true, name: true, email: true, buildingIds: true },
+        select: { id: true, role: true, name: true, email: true, buildingIds: true, isRoot: true, permissionPreset: true },
       });
       usersByOrg.set(orgId, users);
     }

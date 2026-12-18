@@ -2,8 +2,8 @@ import { describeManagerScope, type ScopeSummary } from "@/lib/control-group";
 import { db } from "@/lib/db";
 import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
 import type { ManagerScope } from "@/lib/manager-scope";
+import { autoPresetFor } from "@/lib/staff-preset-change";
 import {
-  defaultPresetFromRole,
   effectivePreset,
   isValidPreset,
   type PermissionPreset,
@@ -29,6 +29,11 @@ export type ControlGroupCandidate = {
   effectivePreset: PermissionPreset;
   /** Руководство — для групп «Руководство / Сотрудники» в выборе. */
   isManager: boolean;
+  /**
+   * Роль в базе — руководство: в контроль-группе он станет сотрудником и
+   * войдёт в кабинет заново (роль идёт за «Ролью», 2026-12-18).
+   */
+  demotes: boolean;
 };
 
 /**
@@ -92,7 +97,7 @@ export async function loadControlGroup(
         name: user.name,
         position: positionOf(user),
         role: user.role,
-        defaultPreset: defaultPresetFromRole(user.role),
+        defaultPreset: autoPresetFor({ currentRole: user.role, positionCategoryKey: user.jobPosition?.categoryKey ?? null }),
         scopeId: row?.id ?? null,
         scope: describeManagerScope(scope, lookup),
       };
@@ -108,6 +113,7 @@ export async function loadControlGroup(
         permissionPreset: user.permissionPreset && isValidPreset(user.permissionPreset) ? user.permissionPreset : null,
         effectivePreset: effectivePreset(user),
         isManager: user.jobPosition?.categoryKey === "management" || isManagementRole(user.role),
+        demotes: isManagementRole(user.role),
       })
     );
 

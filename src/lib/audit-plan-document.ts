@@ -1,5 +1,6 @@
 import { getUserRoleLabel, normalizeUserRole, pickPrimaryManager } from "@/lib/user-roles";
 import { ORG_NAME_FALLBACK } from "@/lib/journal-constants";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 
 export const AUDIT_PLAN_TEMPLATE_CODE = "audit_plan";
 export const AUDIT_PLAN_SOURCE_SLUG = "auditplan";
@@ -67,8 +68,11 @@ function pickApproveUser(users: UserLike[]) {
 function pickAuditors(users: UserLike[]) {
   const primary = pickPrimaryManager(users);
   const secondary =
-    users.find((user) => normalizeUserRole(user.role) === "head_chef") ||
-    primary;
+    users.find(
+      (user) =>
+        normalizeUserRole(user.role) === "head_chef" &&
+        !isReadOnlyMember(user as { permissionPreset?: string | null; isRoot?: boolean | null })
+    ) || primary;
 
   return [primary, secondary].filter((item): item is UserLike => item !== null);
 }

@@ -38,7 +38,7 @@ import type { MessageContract } from "@/i18n/message-contract";
 import type { NavSectionKey } from "@/lib/app-nav";
 import type { Capability, PermissionPreset } from "@/lib/permission-presets";
 import type { PositionCategoryKey } from "@/lib/staffing";
-import type { PositionGroup, PresetHolders, SectionVisibility } from "@/lib/staff-access-overview";
+import type { PresetHolders, SectionVisibility } from "@/lib/staff-access-overview";
 import { cn } from "@/lib/utils";
 
 type PresetKey = keyof MessageContract["staffManagement"]["access"]["presets"];
@@ -48,7 +48,6 @@ export type AccessPreset = {
   value: PermissionPreset;
   capabilities: Capability[];
   holders: PresetHolders;
-  group: PositionGroup;
   sections: Record<NavSectionKey, SectionVisibility>;
 };
 
@@ -56,10 +55,14 @@ export type AccessPersonRow = {
   id: string;
   name: string;
   position: string | null;
+  /** Роль в базе — окно «Роль» предупреждает о её смене и новом входе. */
+  role: string;
   isManager: boolean;
   effective: PermissionPreset;
   byPosition: PermissionPreset;
   manual: boolean;
+  /** «Роль» сохранена явно (manual без explicit — не по должности, но не закреплена). */
+  explicit: boolean;
   isSelf: boolean;
   sections: NavSectionKey[];
 };
@@ -474,7 +477,6 @@ function SectionsCard({
           >
             <span className="min-w-0">
               <span className="block text-[14px] font-medium text-[#0b1024]">{presetLabel(preset.value)}</span>
-              <span className="block text-[12px] text-[#6f7282]">{t(`sections.group.${preset.group}`)}</span>
             </span>
             <SectionIcons sections={sections} state={(key) => preset.sections[key]} />
           </li>
@@ -527,7 +529,6 @@ function SectionsCard({
           <p className="mt-2 text-[12.5px] text-[#6f7282]">{t("sections.personHint")}</p>
         )}
       </div>
-      <p className="mt-3 text-[12.5px] leading-[1.5] text-[#6f7282]">{t("sections.footnote")}</p>
     </StaffCard>
   );
 }
@@ -551,9 +552,14 @@ function PresetDialog({
   const saved: PresetChoice = person.manual ? person.effective : AUTO_PRESET;
   const [value, setValue] = useState<PresetChoice>(saved);
   const [pending, setPending] = useState(false);
+  // Отмеченную роль, которую не по должности, но и не закрепили, можно
+  // закрепить, выбрав её в списке: смена должности её больше не поменяет.
+  const [picked, setPicked] = useState(false);
+  const pinsShownRole = picked && value !== AUTO_PRESET && value === saved && !person.explicit;
+  const unchanged = value === saved && !pinsShownRole;
 
   async function save() {
-    if (value === saved) {
+    if (unchanged) {
       onClose();
       return;
     }
@@ -569,9 +575,15 @@ function PresetDialog({
         toast.error(
           payload?.code === "SELF_LOCKOUT"
             ? tAccess("presetSelfLocked")
-            : response.status === 403
-              ? t("people.forbidden")
-              : tAccess("presetSaveFailed")
+            : payload?.code === "MANAGER_GRANT"
+              ? tAccess("presetManagerGrant")
+              : payload?.code === "ACCOUNT_OWNER"
+                ? tAccess("presetAccountOwner")
+                : payload?.code === "MANAGEMENT_LOSS"
+                  ? tAccess("presetManagementLoss")
+                  : response.status === 403
+                    ? t("people.forbidden")
+                    : tAccess("presetSaveFailed")
         );
         return;
       }
@@ -605,9 +617,13 @@ function PresetDialog({
             value={value}
             saved={saved}
             defaultPreset={person.byPosition}
-            onChange={setValue}
+            onChange={(next) => {
+              setValue(next);
+              setPicked(true);
+            }}
             readOnly={false}
             isSelf={person.isSelf}
+            currentRole={person.role}
             defaultOpen
           />
         </div>
@@ -618,7 +634,7 @@ function PresetDialog({
           <button
             type="button"
             onClick={() => void save()}
-            disabled={pending || value === saved}
+            disabled={pending || unchanged}
             className={STAFF_BUTTON_PRIMARY}
             data-testid="person-preset-save"
           >

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { getUserDisplayTitle, getUserPositionLabel } from "@/lib/user-roles";
 
 export const PEST_CONTROL_TEMPLATE_CODE = "pest_control" as const;
@@ -24,6 +25,8 @@ export type PestControlUser = {
   // Должность из карточки (как в UserLike): варианты и подстановка — по ней.
   positionTitle?: string | null;
   jobPosition?: { name: string; categoryKey: string } | null;
+  /** Наблюдатель и контроль-группа по умолчанию не подставляются. */
+  permissionPreset?: string | null;
 };
 
 export type PestControlEntryData = {
@@ -144,6 +147,10 @@ export function getPestControlUsersForRole(
 }
 
 export function getPestControlDefaultRole(users: PestControlUser[]) {
+  // Должность первого, кого можно подставить: иначе по умолчанию стояла
+  // должность наблюдателя, а в поле — человек другой должности (2026-12-18).
+  const writable = users.find((user) => !isReadOnlyMember(user));
+  if (writable) return getUserPositionLabel(writable);
   return getPestControlRoleOptions(users)[0]?.value || "Управляющий";
 }
 
@@ -151,7 +158,10 @@ export function getPestControlDefaultEmployeeId(
   users: PestControlUser[],
   roleLabel: string
 ) {
-  return getPestControlEmployeesForRole(users, roleLabel)[0]?.id || users[0]?.id || "";
+  const writable = (user: PestControlUser) => !isReadOnlyMember(user);
+  return (
+    getPestControlEmployeesForRole(users, roleLabel).find(writable)?.id || users.find(writable)?.id || ""
+  );
 }
 
 export function createEmptyPestControlEntry(

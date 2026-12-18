@@ -51,9 +51,11 @@ test("botManagerSeesAllPeople: ROOT and «Администратор» skip the 
   assert.equal(botManagerSeesAllPeople({ ...base, role: "cook", canManageSettings: true }), true);
   assert.equal(botManagerSeesAllPeople({ ...base, role: "head_chef" }), false);
   assert.equal(botManagerSeesAllPeople({ ...base, role: "manager", permissionPreset: "control_group" }), false);
+  // «Администратор» — только роль «Администратор» (2026-12-18): настройка
+  // организации не раздаёт admin.full другим ролям.
   assert.equal(
     botManagerSeesAllPeople({ ...base, role: "head_chef", presetCapabilitiesJson: { head_chef: ["staff.view", "admin.full"] } }),
-    true,
+    false,
   );
 });
 

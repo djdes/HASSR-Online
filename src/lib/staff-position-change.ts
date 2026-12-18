@@ -20,13 +20,14 @@ export type ManagementLossRefusal = "self" | "accountOwner";
 /** Ответ сервера на отказ — по нему окно правки находит свой перевод. */
 export const MANAGEMENT_LOSS_ERRORS: Record<ManagementLossRefusal, string> = {
   self: "Нельзя убрать себя из руководства",
-  accountOwner: "Владельца аккаунта нельзя убрать из руководства",
+  accountOwner: "Владелец аккаунта — всегда «Администратор»",
 };
 
 /**
  * Кого нельзя убрать из руководства (null — можно): себя — иначе человек сам
  * закрывает себе кабинет; владельца аккаунта — никому, иначе компания
- * остаётся без того, кто ведёт тариф и настройки.
+ * остаётся без того, кто ведёт тариф и настройки. Владелец к тому же всегда
+ * руководитель («Администратор», 2026-12-18): и в заведующие его не перевести.
  */
 export function managementLossRefusal(input: {
   currentRole: string | null | undefined;
@@ -34,8 +35,10 @@ export function managementLossRefusal(input: {
   isSelf: boolean;
   isAccountOwner: boolean;
 }): ManagementLossRefusal | null {
-  if (!isManagementRole(input.currentRole) || isManagementRole(input.nextRole)) return null;
-  if (input.isSelf) return "self";
-  if (input.isAccountOwner) return "accountOwner";
+  const current = toCanonicalUserRole(input.currentRole);
+  const next = toCanonicalUserRole(input.nextRole);
+  if (current === next) return null;
+  if (input.isSelf && isManagementRole(current) && !isManagementRole(next)) return "self";
+  if (input.isAccountOwner && next !== "manager") return "accountOwner";
   return null;
 }

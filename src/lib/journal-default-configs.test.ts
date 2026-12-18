@@ -120,3 +120,24 @@ test("нормализаторы не возвращают фикстуры в �
   assert.deepEqual(traceability.rawMaterialList, []);
   assert.deepEqual(traceability.productList, []);
 });
+
+test("значения по умолчанию обходят наблюдателя и контроль-группу (2026-12-18)", () => {
+  const users = [
+    { id: "obs-mgr", name: "Олег Наблюдатель", role: "manager", positionTitle: "Директор", permissionPreset: "observer" },
+    { id: "cg-op", name: "Ирина Контроль", role: "operator", positionTitle: "Оператор", permissionPreset: "control_group" },
+    { id: "chef", name: "Пётр Шеф", role: "head_chef", positionTitle: "Шеф", permissionPreset: null },
+  ];
+  const orgData = {
+    users,
+    areas: [{ id: "a1", name: "Цех" }],
+    rooms: [],
+    equipment: [{ id: "e1", name: "Холодильник", type: "fridge" }],
+    products: [{ id: "p1", name: "Мука" }],
+    suppliers: [],
+  };
+  for (const code of ["cleaning_ventilation_checklist", "intensive_cooling", "ppe_issuance", "glass_items_list", "audit_plan", "cleaning"]) {
+    const text = JSON.stringify(getDefaultConfigForJournal(code, orgData));
+    assert.equal(text.includes("obs-mgr"), false, `${code}: наблюдатель`);
+    assert.equal(text.includes("cg-op"), false, `${code}: контроль-группа`);
+  }
+});

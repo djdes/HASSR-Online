@@ -43,8 +43,10 @@ import {
 
 type AccessPayload = {
   loginPrefix: string;
-  /** Явный набор прав; null — «по должности (автоматически)». */
+  /** Явная «Роль»; null — «по должности (автоматически)». */
   permissionPreset: PermissionPreset | null;
+  /** Что показывать сохранённым: явная «Роль» или действующая, если должность даёт другую. */
+  savedPreset: PermissionPreset | null;
   effectivePreset: PermissionPreset;
   defaultPreset: PermissionPreset;
   presets: PresetOption[];
@@ -55,6 +57,8 @@ type AccessPayload = {
   user: {
     id: string;
     name: string | null;
+    /** Роль в базе — окно «Роль» предупреждает о её смене и новом входе. */
+    role: string | null;
     positionTitle: string | null;
     contactEmail: string | null;
     hasBrowserAccess: boolean;
@@ -70,6 +74,11 @@ type AccessPayload = {
   /** Включённые журналы организации — их названия в строке журналов. */
   catalog: JournalOption[];
 };
+
+/** Наблюдатель и контроль-группа журналы не заполняют: QR у них выключен. */
+function isReadOnlyChoice(choice: PresetChoice): boolean {
+  return choice === "observer" || choice === "control_group";
+}
 
 const FIELD_CLASS =
   "h-11 w-full rounded-xl border border-[#dcdfed] bg-white px-3.5 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15";
@@ -105,6 +114,10 @@ export function StaffAccessDialog({
 
   const [qrOn, setQrOn] = useState(true);
   const [preset, setPreset] = useState<PresetChoice>(AUTO_PRESET);
+  // Роль выбрали в списке сами (даже ту, что уже отмечена): так закрепляют
+  // действующую роль, которую пока даёт должность, — смена должности её
+  // больше не поменяет.
+  const [presetPicked, setPresetPicked] = useState(false);
   const [observerSections, setObserverSections] = useState<string[] | null>(null);
   const tQr = useTranslations("staffManagement.qrAccess");
   const tObserver = useTranslations("staffManagement.access.observerSections");
@@ -121,7 +134,8 @@ export function StaffAccessDialog({
     }
     const payload: AccessPayload = await response.json();
     setData(payload);
-    setPreset(payload.permissionPreset ?? AUTO_PRESET);
+    setPreset(payload.savedPreset ?? AUTO_PRESET);
+    setPresetPicked(false);
     setObserverSections(payload.observer.sections);
     setContactEmail(payload.user.contactEmail ?? "");
     setBrowserOn(payload.user.hasBrowserAccess);
@@ -170,11 +184,13 @@ export function StaffAccessDialog({
 
       // Набор прав — отдельным запросом и только при изменении: сервер
       // не даст снять «Администратора» с себя и сбросит кэш ACL журналов.
-      const savedPreset: PresetChoice = data.permissionPreset ?? AUTO_PRESET;
+      const savedPreset: PresetChoice = data.savedPreset ?? AUTO_PRESET;
       const isObserver = preset === "observer";
       const sectionsChanged =
         isObserver && JSON.stringify(observerSections) !== JSON.stringify(data.observer.sections);
-      if (data.canChangePreset && (preset !== savedPreset || sectionsChanged)) {
+      const explicitPreset: PresetChoice = data.permissionPreset ?? AUTO_PRESET;
+      const pinsShownRole = presetPicked && preset !== AUTO_PRESET && preset !== explicitPreset;
+      if (data.canChangePreset && (preset !== savedPreset || sectionsChanged || pinsShownRole)) {
         const response = await fetch(`/api/staff/${userId}/preset`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -185,7 +201,17 @@ export function StaffAccessDialog({
         });
         const payload = await response.json().catch(() => null);
         if (!response.ok) {
-          throw new Error(payload?.code === "SELF_LOCKOUT" ? t("presetSelfLocked") : t("presetSaveFailed"));
+          throw new Error(
+            payload?.code === "SELF_LOCKOUT"
+              ? t("presetSelfLocked")
+              : payload?.code === "MANAGER_GRANT"
+                ? t("presetManagerGrant")
+                : payload?.code === "ACCOUNT_OWNER"
+                  ? t("presetAccountOwner")
+                  : payload?.code === "MANAGEMENT_LOSS"
+                    ? t("presetManagementLoss")
+                    : t("presetSaveFailed")
+          );
         }
       }
 
@@ -212,10 +238,11 @@ export function StaffAccessDialog({
 
       // «Доступ к QR» — в карточку сотрудника и только при изменении.
       // Журналы здесь не сохраняем: они берутся из должности.
-      // Наблюдателю QR выключает сама смена роли.
-      // Уход с роли «Наблюдатель» сервер сам включает QR — сверяем с этим.
-      const qrAfterPreset = savedPreset === "observer" && preset !== "observer" ? true : data.user.qrAccess !== false;
-      if (preset !== "observer" && qrOn !== qrAfterPreset) {
+      // Наблюдателю и контроль-группе QR выключает сама смена роли, уход с
+      // них сервер сам включает QR (observerPresetEffects) — сверяем с этим.
+      const qrAfterPreset =
+        isReadOnlyChoice(savedPreset) && !isReadOnlyChoice(preset) ? true : data.user.qrAccess !== false;
+      if (!isReadOnlyChoice(preset) && qrOn !== qrAfterPreset) {
         const qrResponse = await fetch(`/api/users/${userId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -429,9 +456,9 @@ export function StaffAccessDialog({
                 </div>
               ) : null}
 
-              {preset === "observer" ? (
+              {isReadOnlyChoice(preset) ? (
                 <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[12.5px] leading-snug text-[#6f7282]">
-                  {tObserver("qrOff")}
+                  {preset === "observer" ? tObserver("qrOff") : t("controlGroupQrOff")}
                 </p>
               ) : (
                 <QrAccessSwitch checked={qrOn} onChange={setQrOn} testId="staff-access-qr" />
@@ -441,15 +468,21 @@ export function StaffAccessDialog({
             <StaffPresetPicker
               presets={data.presets}
               value={preset}
-              saved={data.permissionPreset ?? AUTO_PRESET}
+              saved={data.savedPreset ?? AUTO_PRESET}
               defaultPreset={data.defaultPreset}
               onChange={(next) => {
-                // Уход с роли «Наблюдатель» включает QR — окно показывает это сразу.
-                if (preset === "observer" && next !== "observer") setQrOn(true);
+                // Уход с сохранённых «Наблюдателя» и контроль-группы включает
+                // QR — окно показывает это сразу; уход с одного лишь
+                // предпросмотра возвращает QR, как он сохранён.
+                if (isReadOnlyChoice(preset) && !isReadOnlyChoice(next)) {
+                  setQrOn(isReadOnlyChoice(data.savedPreset ?? AUTO_PRESET) ? true : data.user.qrAccess !== false);
+                }
                 setPreset(next);
+                setPresetPicked(next !== AUTO_PRESET);
               }}
               readOnly={!data.canChangePreset}
               isSelf={data.isSelf}
+              currentRole={data.user.role}
             />
 
             {preset === "observer" ? (

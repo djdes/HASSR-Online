@@ -73,7 +73,7 @@ import {
 } from "@/lib/cold-equipment-document";
 import { ColdEquipmentDocumentsClient } from "@/components/journals/cold-equipment-documents-client";
 import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
-import { isControlGroupMember, isObserverMember } from "@/lib/permission-presets";
+import { isControlGroupMember, isObserverMember, isReadOnlyMember } from "@/lib/permission-presets";
 import { isPointScoped } from "@/lib/point-scope";
 import {
   CLEANING_DOCUMENT_TEMPLATE_CODE,
@@ -606,7 +606,7 @@ async function ensureSourceStyleTrackedSampleDocuments({
 }) {
   if (!SOURCE_STYLE_TRACKED_DEMO_CODES.has(templateCode)) return;
 
-  const activeUser = pickPrimaryManager(users) || users[0];
+  const activeUser = pickPrimaryManager(users, { fallbackToFirst: true });
 
   if (!activeUser) return;
 
@@ -753,7 +753,7 @@ async function ensureSanitationDaySampleDocuments(params: {
   const previousYearDate = new Date(
     Date.UTC(new Date().getUTCFullYear() - 1, 0, 1)
   );
-  const responsibleUser = pickPrimaryManager(users) || users[0] || null;
+  const responsibleUser = pickPrimaryManager(users, { fallbackToFirst: true }) || null;
 
   const existing = await db.journalDocument.findMany({
     where: {
@@ -1482,7 +1482,7 @@ export default async function JournalDocumentsPage({
       organizationId: getActiveOrgId(session),
       ...ORG_ROSTER_WHERE,
     },
-    select: { id: true, name: true, role: true, email: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true, categoryKey: true } } },
+    select: { id: true, name: true, role: true, email: true, permissionPreset: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true, categoryKey: true } } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
   });
   // Кого предлагают диалоги создания и настроек на точке — её сотрудники
@@ -1534,7 +1534,7 @@ export default async function JournalDocumentsPage({
     point: pointChoice,
     defaultResponsibleUserId:
       savedPrimaryResponsibleId &&
-      orgUsers.some((user) => user.id === savedPrimaryResponsibleId)
+      orgUsers.some((user) => user.id === savedPrimaryResponsibleId && !isReadOnlyMember(user))
         ? savedPrimaryResponsibleId
         : null,
     columnDefaults: parseOrgColumnDefaults(orgSettings?.journalColumnsJson),
@@ -2607,7 +2607,7 @@ export default async function JournalDocumentsPage({
                 { sampleFallback: true }
               )
             : undefined;
-        const primaryUser = pickPrimaryManager(orgUsers) || orgUsers[0];
+        const primaryUser = pickPrimaryManager(orgUsers, { fallbackToFirst: true });
         const defaultResponsibleTitle = primaryUser
           ? getUserRoleLabel(primaryUser.role)
           : null;
@@ -2688,7 +2688,7 @@ export default async function JournalDocumentsPage({
             dateFrom: period.dateFrom,
             dateTo: period.dateTo,
           });
-          const responsibleUser = pickPrimaryManager(orgUsers) || orgUsers[0];
+          const responsibleUser = pickPrimaryManager(orgUsers, { fallbackToFirst: true });
 
           await db.journalDocument.create({
             data: {
@@ -2740,7 +2740,7 @@ export default async function JournalDocumentsPage({
             dateFrom: period.dateFrom,
             dateTo: period.dateTo,
           });
-          const responsibleUser = pickPrimaryManager(orgUsers) || orgUsers[0];
+          const responsibleUser = pickPrimaryManager(orgUsers, { fallbackToFirst: true });
 
           await db.journalDocument.create({
             data: {
@@ -3060,7 +3060,7 @@ export default async function JournalDocumentsPage({
           select: { status: true },
         });
         const disStatuses = new Set(existingDis.map((d) => d.status));
-        const disinfectantResponsibleUser = pickPrimaryManager(orgUsers) || orgUsers[0] || null;
+        const disinfectantResponsibleUser = pickPrimaryManager(orgUsers, { fallbackToFirst: true }) || null;
         const disinfectantConfig = (() => {
           const cfg = getDisinfectantSampleConfig();
           if (!disinfectantResponsibleUser) return cfg;
@@ -3154,7 +3154,7 @@ export default async function JournalDocumentsPage({
 
         if (existingTP.length === 0) {
           const now = new Date();
-          const approveUser = pickPrimaryManager(orgUsers) || orgUsers[0] || null;
+          const approveUser = pickPrimaryManager(orgUsers, { fallbackToFirst: true }) || null;
           const activeConfig = getTrainingPlanDefaultConfig(now);
           if (approveUser) {
             activeConfig.approveEmployeeId = approveUser.id;
@@ -3395,7 +3395,7 @@ export default async function JournalDocumentsPage({
             organizationId: getActiveOrgId(session),
             isActive: true,
           },
-          select: { id: true, name: true, role: true, positionTitle: true, jobPosition: { select: { name: true, categoryKey: true } } },
+          select: { id: true, name: true, role: true, permissionPreset: true, positionTitle: true, jobPosition: { select: { name: true, categoryKey: true } } },
           orderBy: [{ role: "asc" }, { name: "asc" }],
         }),
         db.product.findMany({
@@ -3424,7 +3424,7 @@ export default async function JournalDocumentsPage({
       const supplierNames = metalSuppliers
         .map((item) => item.supplier || "")
         .filter(Boolean);
-      const responsibleUser = pickPrimaryManager(metalUsers) || metalUsers[0] || null;
+      const responsibleUser = pickPrimaryManager(metalUsers, { fallbackToFirst: true }) || null;
 
       if (shouldNormalizeDemoSamples && !metalStatuses.has("active")) {
         const config = getDefaultMetalImpurityConfig({
@@ -3531,7 +3531,7 @@ export default async function JournalDocumentsPage({
               organizationId: getActiveOrgId(session),
               ...ORG_ROSTER_WHERE,
             },
-            select: { id: true, name: true, role: true, positionTitle: true, jobPosition: { select: { name: true, categoryKey: true } } },
+            select: { id: true, name: true, role: true, permissionPreset: true, positionTitle: true, jobPosition: { select: { name: true, categoryKey: true } } },
             orderBy: [{ role: "asc" }, { name: "asc" }],
           }),
           db.product.findMany({
@@ -3561,7 +3561,7 @@ export default async function JournalDocumentsPage({
         .map((item) => item.supplier || "")
         .filter(Boolean);
       const manufacturerNames = supplierNames;
-      const responsibleUser = pickPrimaryManager(acceptanceUsers) || acceptanceUsers[0] || null;
+      const responsibleUser = pickPrimaryManager(acceptanceUsers, { fallbackToFirst: true }) || null;
 
       // Sample docs only for the demo org — real customer orgs start empty.
       if (shouldNormalizeDemoSamples && !acceptanceStatuses.has("active")) {

@@ -139,3 +139,54 @@ test("без записей образца нет — ничего не созд
   assert.equal(result.sampleDateKey, null);
   assert.equal(result.created, 0);
 });
+
+test("контролёр образца: наблюдатель и ушедший в новые дни не переходят, контроль-группа остаётся (2026-12-18)", async () => {
+  const entries = [
+    { employeeId: "u-washer", date: new Date(), data: row("2026-12-14", "15:55", "котел 2") },
+    {
+      employeeId: "u-washer",
+      date: new Date(),
+      data: row("2026-12-14", "16:10", "котел 3", { controllerUserId: "u-ctl", controllerName: "Контроль" }),
+    },
+    {
+      employeeId: "u-washer",
+      date: new Date(),
+      // Ушёл из организации: запрос живых людей его не вернёт.
+      data: row("2026-12-14", "16:30", "котел 4", { controllerUserId: "u-gone", controllerName: "Ушедший" }),
+    },
+  ];
+  const createdRows: Array<{
+    data: { controllerUserId: string | null; controllerName: string; washerUserId: string | null; equipmentName?: string };
+  }> = [];
+  const db = {
+    journalDocumentEntry: {
+      findMany: async () => entries,
+      createMany: async ({ data }: { data: typeof createdRows }) => {
+        createdRows.push(...data);
+        return { count: data.length };
+      },
+    },
+    journalDocument: { findFirst: async () => null },
+    user: {
+      findMany: async () => [
+        { id: "u-washer", permissionPreset: null, isRoot: false },
+        { id: "u-boss", permissionPreset: "observer", isRoot: false },
+        { id: "u-ctl", permissionPreset: "control_group", isRoot: false },
+      ],
+    },
+  };
+  await applyEquipmentCleaningAutoFill(db as never, {
+    document: { id: "doc", organizationId: "org", buildingId: null, dateFrom: new Date("2026-12-01") },
+    fromKey: "2026-12-01",
+    toKey: "2026-12-12",
+    todayKey: "2026-12-14",
+  });
+  assert.ok(createdRows.length > 0);
+  const controllers = new Set(createdRows.map((created) => created.data.controllerUserId));
+  assert.deepEqual([...controllers].sort(), [null, "u-ctl"].sort());
+  for (const created of createdRows) {
+    if (created.data.controllerUserId === null) assert.equal(created.data.controllerName, "");
+    else assert.equal(created.data.controllerName, "Контроль");
+    assert.equal(created.data.washerUserId, "u-washer");
+  }
+});
