@@ -9,7 +9,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { buildColdEquipmentAutoFillUpdate } from "@/lib/cold-equipment-autofill-apply";
+import {
+  buildColdEquipmentAutoFillUpdate,
+  buildColdEquipmentDayAutoFillUpdate,
+} from "@/lib/cold-equipment-autofill-apply";
 import { normalizeColdEquipmentDocumentConfig } from "@/lib/cold-equipment-document";
 
 const config = normalizeColdEquipmentDocumentConfig({
@@ -61,6 +64,40 @@ test("действие apply_auto_fill берёт обновление из хе
     path.join(process.cwd(), "src/app/api/journal-documents/[id]/cold-equipment/route.ts"),
     "utf8"
   );
-  assert.match(route, /buildColdEquipmentAutoFillUpdate\(/);
+  assert.match(route, /buildColdEquipmentDayAutoFillUpdate\(/);
   assert.doesNotMatch(route, /employeeId:\s*responsibleUserId,\s*\n\s*data: merged/);
+});
+
+test("несколько строк за день: дописываем строку ответственного и только клетки, пустые у всех", () => {
+  const update = buildColdEquipmentDayAutoFillUpdate({
+    ...base,
+    dayEntries: [
+      { id: "seed", employeeId: "cook", data: { _autoSeeded: true } },
+      { id: "e2", employeeId: "chef", data: { responsibleTitle: null, temperatures: {} } },
+      { id: "e3", employeeId: "waiter", data: { responsibleTitle: null, temperatures: { f1: 3.5 } } },
+    ],
+  });
+  assert.ok(update);
+  assert.equal(update.where.id, "e2", "пишем в строку ответственного");
+  assert.equal(update.data.data.temperatures.f1, null, "замер коллеги не перекрываем выдумкой");
+  assert.equal(typeof update.data.data.temperatures.f2, "number");
+});
+
+test("несколько строк за день: отметка «обсл» коллеги тоже занимает клетку", () => {
+  const update = buildColdEquipmentDayAutoFillUpdate({
+    ...base,
+    dayEntries: [
+      { id: "e1", employeeId: "cook", data: { responsibleTitle: null, temperatures: { f1: 4 } } },
+      { id: "e2", employeeId: "waiter", data: { responsibleTitle: null, temperatures: {}, statuses: { f2: "service" } } },
+    ],
+  });
+  assert.equal(update, null, "день уже закрыт двумя строками");
+});
+
+test("журнал холодильников не отвечает 409 на несколько строк за день", () => {
+  const route = readFileSync(
+    path.join(process.cwd(), "src/app/api/journal-documents/[id]/cold-equipment/route.ts"),
+    "utf8"
+  );
+  assert.doesNotMatch(route, /дублирующиеся строки|status: 409/);
 });

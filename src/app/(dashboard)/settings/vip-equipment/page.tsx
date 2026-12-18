@@ -5,9 +5,20 @@ import { Lock, Truck } from "lucide-react";
 
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { VipEquipmentShop } from "@/components/settings/vip-equipment-shop";
+import {
+  EquipmentDevices,
+  EquipmentOrders,
+  EquipmentRentals,
+  EquipmentReturn,
+} from "@/components/settings/vip-equipment/equipment-account";
 import { getActiveOrgId, isImpersonating, requireAuth } from "@/lib/auth-helpers";
+import { isOfficeBuilding } from "@/lib/building-scope";
 import { cdekConfigured } from "@/lib/cdek.server";
 import { db } from "@/lib/db";
+import { readEquipmentSettings } from "@/lib/equipment-settings.server";
+import { listClientRentals } from "@/lib/equipment-rentals.server";
+import { listClientShipments } from "@/lib/equipment-shipments.server";
+import { fridgesWithoutSensor, listClientDevices, stockCounts } from "@/lib/kit-devices.server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { hasVipEquipment } from "@/lib/vip-equipment.server";
 
@@ -15,21 +26,45 @@ export const dynamic = "force-dynamic";
 
 /**
  * «Оборудование» (2026-12-17): докупка устройств комплекта ВИП с доставкой
- * СДЭК. Пункт в меню профиля видят только на ВИП; без ВИП здесь — замок со
- * ссылкой на тарифы. Заказывает руководитель (`admin.full`).
+ * СДЭК. С 2026-12-18 — аренда, посылки на несколько точек, «Мои заказы» с
+ * трек-номером, «Мои устройства» с заменой, возврат комплекта после ВИП.
+ * Заказ — только на ВИП; заказы, устройства и возврат видны и после него.
+ * Заказывает руководитель (`admin.full`).
  */
-export default async function VipEquipmentPage() {
+export default async function VipEquipmentPage({ searchParams }: { searchParams: Promise<{ sensors?: string }> }) {
   const t = await getTranslations("settingsUi.vipEquipment");
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) redirect("/dashboard");
   const organizationId = getActiveOrgId(session);
-  const [vip, org] = await Promise.all([
+  const params = await searchParams;
+  const [vip, org, settings, cdekEnabled, shipments, devices, rentals, buildings] = await Promise.all([
     hasVipEquipment(organizationId),
     db.organization.findUnique({
       where: { id: organizationId },
       select: { phone: true, address: true, city: true, balanceRub: true },
     }),
+    readEquipmentSettings(),
+    cdekConfigured(),
+    listClientShipments(organizationId),
+    listClientDevices(organizationId),
+    listClientRentals(organizationId),
+    db.building.findMany({
+      where: { organizationId },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, address: true, kind: true },
+    }),
   ]);
+  const [fridges, stock] = vip
+    ? await Promise.all([fridgesWithoutSensor(organizationId), settings.ops.stockTracking ? stockCounts() : Promise.resolve(null)])
+    : [[], null];
+  const points = buildings.filter((building) => !isOfficeBuilding(building)).map(({ id, name, address }) => ({ id, name, address }));
+  const contact = {
+    defaultName: session.user.name ?? "",
+    defaultPhone: org?.phone ?? "",
+    defaultCity: org?.city ?? "",
+    defaultAddress: org?.address ?? "",
+  };
+  const initialSensors = Math.max(0, Math.min(20, Math.floor(Number(params.sensors) || 0)));
 
   return (
     <DomainMessagesBoundary namespaces={["settingsUi"]}>
@@ -49,13 +84,17 @@ export default async function VipEquipmentPage() {
           </div>
         </div>
 
+        <EquipmentReturn devices={devices} cdekEnabled={cdekEnabled} {...contact} />
+
         {vip ? (
           <VipEquipmentShop
-            cdekEnabled={await cdekConfigured()}
-            defaultName={session.user.name ?? ""}
-            defaultPhone={org?.phone ?? ""}
-            defaultCity={org?.city ?? ""}
-            defaultAddress={org?.address ?? ""}
+            cdekEnabled={cdekEnabled}
+            prices={settings.prices}
+            points={points}
+            fridges={fridges}
+            stock={stock}
+            initialSensors={initialSensors}
+            {...contact}
             balanceRub={isImpersonating(session) ? null : (org?.balanceRub ?? null)}
           />
         ) : (
@@ -80,6 +119,10 @@ export default async function VipEquipmentPage() {
             </Link>
           </section>
         )}
+
+        <EquipmentOrders shipments={shipments} />
+        <EquipmentDevices devices={devices} cdekEnabled={cdekEnabled} {...contact} />
+        <EquipmentRentals rentals={rentals} />
       </div>
     </DomainMessagesBoundary>
   );

@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { RoiCalculator } from "@/components/landing/roi-calculator";
 import { Testimonials } from "@/components/landing/testimonials";
 import { VipKitStrip } from "@/components/landing/vip-kit-strip";
+import { readVipKitPrices } from "@/lib/equipment-settings.server";
 import { TariffComparison } from "@/components/pricing/tariff-comparison";
 import { DemoRequestButton } from "@/components/public/demo-request-button";
 import { PublicHeader, PublicFooter } from "@/components/public/public-chrome";
@@ -69,13 +70,14 @@ export const metadata = {
 export default async function PricingPage() {
   // Витрина с кнопками оплаты — не для приложения (правила магазинов).
   if (await isMobileAppRequest()) redirect(MOBILE_APP_HOME);
-  const [pricing, promotion, publicReviews] = await Promise.all([
+  const [pricing, promotion, publicReviews, kitPrices] = await Promise.all([
     readPromoPlanPricing(),
     readPromoActivePromotion().catch(() => null),
     readPromoPublicReviews().catch((error) => {
       console.error("[pricing] Failed to load reviews", error);
       return [];
     }),
+    readVipKitPrices().catch(() => null),
   ]);
   const standardFrom = applyPromotion(planMonthlyRub(pricing.rates, "standard", "year"), promotion);
 
@@ -132,6 +134,7 @@ export default async function PricingPage() {
         <VipKitStrip
             vipMonthRub={planMonthlyRub(pricing.rates, "vip", "month")}
             vipYearMonthRub={planMonthlyRub(pricing.rates, "vip", "year")}
+            addonPrices={kitPrices?.sale}
           />
 
         <p className="text-center text-[13px] leading-[1.6] text-[#6f7282]">

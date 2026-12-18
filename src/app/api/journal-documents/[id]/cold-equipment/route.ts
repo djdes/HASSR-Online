@@ -14,7 +14,7 @@ import {
   syncColdEquipmentEntryDataWithConfig,
   type ColdEquipmentDocumentConfig,
 } from "@/lib/cold-equipment-document";
-import { buildColdEquipmentAutoFillUpdate } from "@/lib/cold-equipment-autofill-apply";
+import { buildColdEquipmentDayAutoFillUpdate } from "@/lib/cold-equipment-autofill-apply";
 import { syncEquipmentDirectoryItem } from "@/lib/equipment-directory";
 import { documentRowsPointId } from "@/lib/document-point-rows";
 import { toDateKey } from "@/lib/hygiene-document";
@@ -123,21 +123,10 @@ export async function POST(
     entriesByDate.set(dateKey, [entry]);
   });
 
-  const duplicateDateKeys = Array.from(entriesByDate.entries())
-    .filter(([, entries]) => entries.length > 1)
-    .map(([dateKey]) => dateKey);
-
-  if (duplicateDateKeys.length > 0) {
-    return NextResponse.json(
-      {
-        error:
-          duplicateDateKeys.length === 1
-            ? `Обнаружено несколько строк с датой ${duplicateDateKeys[0]}. Удалите дубликаты и повторите действие.`
-            : `Обнаружены дублирующиеся строки по датам: ${duplicateDateKeys.join(", ")}. Удалите дубликаты и повторите действие.`,
-      },
-      { status: 409 }
-    );
-  }
+  // Несколько строк за день — норма: у каждого, кто мерил по QR, своя
+  // строка дня. Журнал сводит их в одну колонку, и ни конфиг, ни
+  // «Заполнить» не требуют одной строки на день (раньше тут был отказ
+  // «Удалите дубликаты» и не добавлялся даже холодильник, 2026-12-18).
 
   /** Подгоняет `temperatures` всех записей под состав строк конфига. */
   async function syncEntriesWith(nextConfig: ColdEquipmentDocumentConfig) {
@@ -284,12 +273,8 @@ export async function POST(
     responsibleUserId,
   });
 
-  const existingByDate = new Map<string, (typeof document.entries)[number]>(
-    Array.from(entriesByDate.entries()).map(([dateKey, entries]) => [dateKey, entries[0]])
-  );
-
   const rowsToCreate = generatedRows
-    .filter((row) => !existingByDate.has(toDateKey(row.date)))
+    .filter((row) => !entriesByDate.has(toDateKey(row.date)))
     .map((row) => ({
       documentId: document.id,
       employeeId: row.employeeId,
@@ -300,13 +285,13 @@ export async function POST(
   // Существующую строку только дописываем: её владелец (кто снял показание
   // по QR или в задаче) не меняется — см. cold-equipment-autofill-apply.ts.
   const rowsToUpdate = generatedRows.reduce<Promise<unknown>[]>((acc, row) => {
-      const existing = existingByDate.get(toDateKey(row.date));
-      if (!existing) {
+      const dayEntries = entriesByDate.get(toDateKey(row.date));
+      if (!dayEntries) {
         return acc;
       }
 
-      const update = buildColdEquipmentAutoFillUpdate({
-        existing,
+      const update = buildColdEquipmentDayAutoFillUpdate({
+        dayEntries,
         responsibleUserId,
         config,
         dateKey: toDateKey(row.date),

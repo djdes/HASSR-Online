@@ -145,6 +145,8 @@ export async function autoInspectGglPlacements(now: Date = new Date(), deps: Aut
   const isAutoAcceptEnabled = deps.isAutoAcceptEnabled ?? (() => readGglAutoAccept(store));
   const batchSize = deps.batchSize ?? 3;
 
+  let autoAcceptCached: Promise<boolean> | null = null;
+  const autoAcceptOn = () => (autoAcceptCached ??= isAutoAcceptEnabled().catch(() => false));
   const orders = await (deps.findOnCheckOrders ?? defaultFindOnCheckOrders)();
   let processed = 0, alerts = 0;
   for (const order of orders) {
@@ -152,7 +154,8 @@ export async function autoInspectGglPlacements(now: Date = new Date(), deps: Aut
     const key = `ggl:auto-inspect:${order.id}`;
     const round = `${order.gglReviewId}:${order.revisionRounds}:${order.publishedUrl}`;
     const state = parseSettingJson<AutoInspectState>(await store.get(key));
-    if (state?.round === round && state.status === "done") continue;
+    // A placement found ready before auto-accept was switched on gets one fresh check and is accepted.
+    if (state?.round === round && state.status === "done" && !(state.outcome === "ready" && (await autoAcceptOn()))) continue;
     if (processed >= batchSize) break;
     processed++;
     const attempts = state?.round === round ? state.attempts : 0;
@@ -188,7 +191,7 @@ export async function autoInspectGglPlacements(now: Date = new Date(), deps: Aut
       await save({ status: "done", attempts, outcome: "needs_attention" });
       continue;
     }
-    if (!(await isAutoAcceptEnabled())) {
+    if (!(await autoAcceptOn())) {
       // Ready-for-review alerts already go out from notifyGglPlacementEvents.
       await save({ status: "done", attempts, outcome: "ready" });
       continue;

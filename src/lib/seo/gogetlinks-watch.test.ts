@@ -373,3 +373,27 @@ test("runGglCronPass runs the watch steps isolated from each other and from the 
   const disabled = await runGglCronPass(base);
   assert.equal(disabled.operationalAlertsSent, 0, "an injected test sync disables the default watch steps");
 });
+
+test("a placement found ready while auto-accept was off is re-checked and accepted once the toggle is on", async () => {
+  const store = memorySettingStore();
+  const accepted: string[] = [];
+  let analyzeCalls = 0;
+  const deps = {
+    store,
+    findOnCheckOrders: async () => [onCheck()],
+    analyze: async () => { analyzeCalls++; return report(); },
+    accept: async (_id: string, key: string) => { accepted.push(key); return { status: "paid" }; },
+    writeAudit: async () => {},
+    notifyAdmins: async () => true,
+  };
+  await autoInspectGglPlacements(NOW, deps);
+  await autoInspectGglPlacements(NOW, deps);
+  assert.equal(analyzeCalls, 1, "ready + toggle off is not re-inspected");
+  assert.equal(accepted.length, 0);
+  await writeGglAutoAccept(true, store);
+  await autoInspectGglPlacements(NOW, deps);
+  assert.equal(analyzeCalls, 2, "fresh check before accepting");
+  assert.equal(accepted.length, 1);
+  await autoInspectGglPlacements(NOW, deps);
+  assert.equal(analyzeCalls, 2, "accepted round is final");
+});

@@ -37,6 +37,7 @@ import { isUvLampEquipment, lampRemainingHours } from "@/lib/uv-lamp";
 import { equipmentTemperatureHistory } from "@/lib/equipment-temperature-history";
 import { EquipmentSensorRefresh, SmartLifeConnect } from "@/components/settings/smartlife-connect";
 import { LampPlugCardButton } from "@/components/settings/lamp-plug-control";
+import { VipSensorUpsell } from "@/components/settings/vip-sensor-upsell";
 import { smartLifeBindingReading } from "@/lib/smartlife-policy";
 
 export const dynamic = "force-dynamic";
@@ -329,6 +330,9 @@ export default async function EquipmentSettingsPage({
         </div>
         ) : null}
       </div>
+
+      {/* Холодильники без датчика: на ВИП — докупка, без ВИП — ссылка на тарифы (2026-12-18). */}
+      {hasFullWorkspaceAccess(session.user) && !isPointScoped(session.user) ? <VipSensorUpsell organizationId={orgId} /> : null}
 
       {/* Чипы мест и список — одна область: нажатие на чип показывает
           скелет списка, пока не придут данные места (2026-10-29). */}
