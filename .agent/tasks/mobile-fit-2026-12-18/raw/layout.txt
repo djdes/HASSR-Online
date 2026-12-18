@@ -1,0 +1,10 @@
+Checked 320x568
+Checked 360x640
+Checked 390x844
+Checked 430x932
+Checked 640x360
+Checked 740x320
+Checked 768x1024
+Checked 1024x768
+PASS
+exit 0

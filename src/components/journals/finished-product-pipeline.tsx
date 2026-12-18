@@ -407,22 +407,24 @@ export function FinishedProductPipeline({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="@container/pipeline min-w-0 space-y-5 [overflow-wrap:anywhere]">
       {/* Step indicator */}
-      <div className="flex items-center justify-between gap-2 rounded-3xl border border-[#ececf4] bg-white p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-1.5 rounded-3xl border border-[#ececf4] bg-white p-2 @min-[640px]/pipeline:gap-2 @min-[640px]/pipeline:p-4">
         {STEPS.map((s, i) => {
           const isActive = s.id === step;
           const isDone = i < stepIndex;
           const Icon = s.icon;
           return (
-            <div key={s.id} className="flex flex-1 items-center gap-2">
+            <div key={s.id} className="flex min-w-0 flex-1 items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   if (i < stepIndex) setStep(s.id);
                 }}
                 disabled={i > stepIndex}
-                className={`flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1.5 transition-colors ${
+                aria-label={t(s.label)}
+                aria-current={isActive ? "step" : undefined}
+                className={`flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl px-1 py-1.5 transition-colors @min-[640px]/pipeline:flex-initial @min-[640px]/pipeline:gap-2 @min-[640px]/pipeline:px-2.5 ${
                   isActive
                     ? "bg-[#5566f6] text-white shadow-[0_8px_20px_-10px_rgba(85,102,246,0.55)]"
                     : isDone
@@ -445,16 +447,16 @@ export function FinishedProductPipeline({
                     <Icon className="size-4" />
                   )}
                 </span>
-                <span className="hidden whitespace-nowrap text-[12px] font-semibold sm:inline">
+                <span className="hidden text-[12px] font-semibold @min-[640px]/pipeline:inline">
                   {t(s.shortLabel)}
                 </span>
-                <span className="text-[10px] font-semibold opacity-70 sm:hidden">
+                <span className="text-[13px] font-semibold @min-[640px]/pipeline:hidden">
                   {s.num}
                 </span>
               </button>
               {i < STEPS.length - 1 ? (
                 <div
-                  className={`h-px flex-1 ${
+                  className={`hidden h-px flex-1 @min-[640px]/pipeline:block ${
                     i < stepIndex ? "bg-emerald-300" : "bg-[#ececf4]"
                   }`}
                 />
@@ -481,7 +483,7 @@ export function FinishedProductPipeline({
 
       {/* Daily counter for rolling */}
       {rollingMode ? (
-        <div className="flex items-center justify-between rounded-2xl border border-[#5566f6]/15 bg-[#f5f6ff]/50 px-4 py-2 text-[12px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#5566f6]/15 bg-[#f5f6ff]/50 px-4 py-2 text-[12px]">
           <span className="text-[#3848c7]">
             {t("pipeline.title")}</span>
           <span className="rounded-full bg-white px-2.5 py-1 font-semibold tabular-nums text-[#3848c7] ring-1 ring-[#5566f6]/15">
@@ -791,7 +793,7 @@ export function FinishedProductPipeline({
             {t("pipeline.next")}<ArrowRight className="size-4" />
           </Button>
         ) : (
-          <div className="ml-auto flex flex-wrap gap-2">
+          <div className="ml-auto flex min-w-0 max-w-full flex-wrap gap-2 [&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:whitespace-normal">
             {rollingMode ? (
               <>
                 <Button
@@ -886,7 +888,7 @@ function RatingPicker({
   const t = useTranslations("finishedProduct");
   return (
     <Field label={label} required error={error}>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
         {APPEARANCE_OPTS.map((opt) => {
           const isSel = value === opt.value;
           const isBad = opt.value === "unsatisfactory";
@@ -904,7 +906,7 @@ function RatingPicker({
               type="button"
               aria-pressed={isSel}
               onClick={() => onChange(isSel ? "" : opt.value)}
-              className={`rounded-2xl border-2 px-2.5 py-2 text-[12.5px] font-medium transition-all ${
+              className={`min-h-12 rounded-2xl border-2 px-2.5 py-2 text-[14px] font-medium transition-all ${
                 isSel ? tone : idle
               }`}
             >

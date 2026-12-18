@@ -1,0 +1,26 @@
+{
+  "base": "9af9a2f5",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": [
+      "raw/layout.cjs",
+      "raw/layout.txt"
+    ],
+    "AC2": [
+      "raw/layout.cjs",
+      "raw/layout.txt"
+    ],
+    "AC3": [
+      "raw/typecheck.txt",
+      "raw/gate.txt",
+      "raw/layout.txt"
+    ],
+    "AC4": [
+      "git diff --cached --check",
+      "scope review"
+    ]
+  },
+  "mobileEmulation": true,
+  "physicalDevices": false,
+  "tests": 132
+}

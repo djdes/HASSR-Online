@@ -60,7 +60,18 @@ const BK_LIST_CSS = `<style>
 .bk-l{display:block;font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#6f7282;margin:0 0 6px 2px}
 .bk-v{font-size:19px;font-weight:600;color:#0b1024;margin:0 2px;font-variant-numeric:tabular-nums}
 .bk-n{font-size:26px!important;font-weight:700;line-height:1.25;color:#0b1024;overflow-wrap:anywhere}
-.bk-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));column-gap:12px}
+.bk-g2 .bk-f{min-width:0}
+@supports (grid-template-rows:subgrid){
+.bk-g2 .bk-f{display:grid;grid-template-columns:minmax(0,1fr);grid-row:span 3;grid-template-rows:subgrid}
+}
+.bk-g2 .in{margin-bottom:0}
+.bk-g2 .muted{margin-top:4px;font-size:14px}
+.bk .bk-f .seg{margin-bottom:0}
+.bk .bk-f .segb{flex:1 1 auto;min-width:44%;max-width:100%;padding:10px;font-size:16px;line-height:1.3}
+.bk .segb span{min-width:0;overflow-wrap:anywhere}
+.bk .bk-l{letter-spacing:.02em;line-height:1.35;overflow-wrap:anywhere}
+@media (max-width:399px){.bk .bk-f .segb{flex-basis:100%}}
 .bk-adm{margin:4px 0 8px}
 .bk-adm .segb{min-height:56px;font-size:17px}
 .bk-adm .segb.yes:has(input:checked){border-color:#16a34a;background:#ecfdf5;color:#116b2a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
