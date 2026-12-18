@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, QrCode, RefreshCw, Store } from "lucide-react";
+import { Download, QrCode, RefreshCw, Smartphone, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -20,6 +20,7 @@ import {
   type AppDownloadQrTarget,
 } from "@/lib/app-links";
 import { brandQrHeightFor } from "@/lib/brand-qr-shared";
+import { iphoneInstallHref } from "@/lib/iphone-install";
 import { ymGoal } from "@/lib/signup-source";
 import { cn } from "@/lib/utils";
 
@@ -32,9 +33,13 @@ const QR_WIDTH = 220;
  * чтобы тексты не разъезжались.
  *
  * Android (владелец, 15.12.2026): основное приложение — то, которым сканируют
- * QR, — в RuStore и файлом APK по постоянной ссылке сайта. iPhone и Google Play
- * — словом «скоро» в описании, без кнопок-пустышек: рядом с настоящими
- * ссылками они читались бы как сломанные.
+ * QR, — в RuStore и файлом APK по постоянной ссылке сайта. Google Play —
+ * словом «скоро» в описании, без кнопки-пустышки: рядом с настоящими ссылками
+ * она читалась бы как сломанная.
+ *
+ * iPhone (владелец, 18.12.2026): приложения в App Store нет — WeSetup ставится
+ * с сайта на экран «Домой». Кнопка и QR ведут на инструкцию `/iphone`
+ * (`lib/iphone-install.ts`).
  *
  * «QR-код для скачивания» (владелец, 16.12.2026): чтобы не пересылать себе
  * ссылку, код открывается в окне сайта и сканируется телефоном. Это анкор, а
@@ -47,6 +52,7 @@ export function AppStoresTeaser({
   tone?: "footer" | "card";
 }) {
   const t = useTranslations("publicUi.appStores");
+  const locale = useLocale();
   const card = tone === "card";
   // В кабинете поверхности отличаются заливкой, а не рамкой (AGENTS.md, «без рамок»).
   const linkClass =
@@ -83,6 +89,12 @@ export function AppStoresTeaser({
           <Download className="size-3.5 shrink-0" aria-hidden="true" />
           {t("apk")}
         </a>
+        {/* Обычная ссылка, не переход внутри сайта: скрипт инструкции должен
+            выполниться до её отрисовки. */}
+        <a href={iphoneInstallHref(locale)} aria-label={t("iphoneLabel")} className={linkClass} data-app-iphone>
+          <Smartphone className="size-3.5 shrink-0" aria-hidden="true" />
+          iPhone
+        </a>
       </div>
       <AppDownloadQr place={tone} />
     </div>
@@ -91,8 +103,8 @@ export function AppStoresTeaser({
 
 /**
  * Анкор «QR-код для скачивания» и фирменное окно сайта (как «Перезвоните
- * мне» и «Записаться на демо»): переключатель «RuStore / Файл APK» и
- * фирменный QR WeSetup под ним. Анкор — `DialogTrigger`: после закрытия
+ * мне» и «Записаться на демо»): переключатель «RuStore / Файл APK / iPhone»
+ * и фирменный QR WeSetup под ним. Анкор — `DialogTrigger`: после закрытия
  * фокус возвращается на него.
  */
 function AppDownloadQr({ place }: { place: string }) {
@@ -104,10 +116,15 @@ function AppDownloadQr({ place }: { place: string }) {
   const [siteHost, setSiteHost] = useState("");
   const sourceRef = useRef<HTMLDivElement>(null);
   const rustore = target === "rustore";
-  // Под кодом — тот же адрес ссылкой: кто уже с телефона, просто нажмёт.
-  const address = rustore
-    ? ANDROID_RUSTORE_URL.replace(/^https:\/\/(www\.)?/, "")
-    : `${siteHost}${ANDROID_APK_PAGE}`;
+  const iphone = target === "iphone";
+  // Ссылка под кодом ведёт туда же, куда код: кто уже с телефона, просто нажмёт.
+  const href = rustore ? ANDROID_RUSTORE_URL : iphone ? iphoneInstallHref(locale) : ANDROID_APK_PAGE;
+  const address = rustore ? ANDROID_RUSTORE_URL.replace(/^https:\/\/(www\.)?/, "") : `${siteHost}${href}`;
+  const copy = {
+    rustore: { lead: t("qrLeadRustore"), alt: t("qrAltRustore") },
+    apk: { lead: t("qrLeadApk"), alt: t("qrAltApk") },
+    iphone: { lead: t("qrLeadIphone"), alt: t("qrAltIphone") },
+  }[target];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -140,14 +157,14 @@ function AppDownloadQr({ place }: { place: string }) {
             {t("qrTitle")}
           </DialogTitle>
           <DialogDescription className="text-[14px] leading-[1.55] text-[#6f7282]">
-            {rustore ? t("qrLeadRustore") : t("qrLeadApk")}
+            {copy.lead}
           </DialogDescription>
         </DialogHeader>
         <div
           ref={sourceRef}
           role="radiogroup"
           aria-label={t("qrSource")}
-          className="grid grid-cols-2 gap-1 rounded-2xl border border-[#dcdfed] bg-white p-1"
+          className="grid grid-cols-3 gap-1 rounded-2xl border border-[#dcdfed] bg-white p-1"
         >
           {APP_DOWNLOAD_QR_TARGETS.map((option) => (
             <button
@@ -162,18 +179,14 @@ function AppDownloadQr({ place }: { place: string }) {
               )}
               data-app-qr-target={option}
             >
-              {option === "rustore" ? "RuStore" : t("qrApkTab")}
+              {option === "rustore" ? "RuStore" : option === "apk" ? t("qrApkTab") : "iPhone"}
             </button>
           ))}
         </div>
         <div className="flex flex-col items-center gap-3 pb-1">
-          <QrImage
-            key={`${target}-${locale}`}
-            src={appDownloadQrImagePath(target, locale)}
-            alt={rustore ? t("qrAltRustore") : t("qrAltApk")}
-          />
+          <QrImage key={`${target}-${locale}`} src={appDownloadQrImagePath(target, locale)} alt={copy.alt} />
           <a
-            href={rustore ? ANDROID_RUSTORE_URL : ANDROID_APK_PAGE}
+            href={href}
             {...(rustore ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="max-w-full break-all text-center text-[13px] leading-snug text-[#6f7282] underline-offset-4 hover:text-[#0b1024] hover:underline"
             data-app-qr-address
@@ -183,22 +196,42 @@ function AppDownloadQr({ place }: { place: string }) {
         </div>
         {/* Владелец, 2026-12-17: «где QR для APK — напиши, что с автообновлением».
             Экраны и функции приложение берёт с сайта — новое приходит само,
-            без переустановки. У RuStore свои обновления — строка только у APK. */}
-        {rustore ? null : (
-          <p
-            className="-mt-1 flex items-start gap-2.5 rounded-2xl bg-[#eef6fd] px-3.5 py-3 text-[13.5px] leading-[1.5] text-[#3c4053]"
-            data-app-qr-autoupdate
-          >
-            <RefreshCw className="mt-0.5 size-4 shrink-0 text-[#2f80c9]" aria-hidden="true" />
-            <span>
-              <span className="font-semibold text-[#0b1024]">{t("qrAutoUpdateTitle")}</span>
-              {" · "}
-              {t("qrAutoUpdate")}
-            </span>
-          </p>
-        )}
+            без переустановки. У RuStore свои обновления — строки у него нет.
+            У iPhone — чем установка с сайта не хуже приложения из магазина. */}
+        {target === "apk" ? (
+          <QrNote icon={RefreshCw} title={t("qrAutoUpdateTitle")} text={t("qrAutoUpdate")} data-app-qr-autoupdate />
+        ) : iphone ? (
+          <QrNote icon={Smartphone} title={t("qrIphoneTitle")} text={t("qrIphone")} data-app-qr-iphone />
+        ) : null}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Сведения под кодом: светло-голубая полоса с пометкой «i»-цвета (AGENTS.md, «Новая»). */
+function QrNote({
+  icon: Icon,
+  title,
+  text,
+  ...data
+}: {
+  icon: typeof RefreshCw;
+  title: string;
+  text: string;
+  [dataAttribute: `data-${string}`]: boolean;
+}) {
+  return (
+    <p
+      className="-mt-1 flex items-start gap-2.5 rounded-2xl bg-[#eef6fd] px-3.5 py-3 text-[13.5px] leading-[1.5] text-[#3c4053]"
+      {...data}
+    >
+      <Icon className="mt-0.5 size-4 shrink-0 text-[#2f80c9]" aria-hidden="true" />
+      <span>
+        <span className="font-semibold text-[#0b1024]">{title}</span>
+        {" · "}
+        {text}
+      </span>
+    </p>
   );
 }
 

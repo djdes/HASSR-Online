@@ -9208,19 +9208,24 @@
     },
     "appStores": {
       "title": "Mobil ilova",
-      "description": "QR-stikerlarni skanerlang va jurnallarni telefonda yuriting. Android uchun — RuStore yoki APK fayl, iPhone va Google Play uchun — tez orada.",
+      "description": "QR-stikerlarni skanerlang va jurnallarni telefonda yuriting. Android uchun — RuStore yoki APK fayl, iPhone uchun — saytdan, App Store kerak emas. Google Play — tez orada.",
       "rustoreLabel": "WeSetup ilovasi — RuStore",
       "apk": "APK yuklab olish",
+      "iphoneLabel": "WeSetup'ni iPhone'ga qanday o‘rnatish mumkin",
       "qr": "Yuklab olish uchun QR-kod",
       "qrTitle": "WeSetup ilovasini telefonga yuklab oling",
       "qrLeadRustore": "Telefon kamerasini kodga qarating — WeSetup ilovasi RuStore'da ochiladi.",
       "qrLeadApk": "Telefon kamerasini kodga qarating — APK fayl yuklab olinadi. Telefon so'rasa, o'rnatishga ruxsat bering.",
+      "qrLeadIphone": "iPhone kamerasini kodga qarating — o‘rnatish sahifasi ochiladi. WeSetup oddiy ilova kabi bosh ekranga qo‘shiladi.",
       "qrSource": "Qayerdan yuklab olish",
       "qrApkTab": "APK fayl",
       "qrAutoUpdateTitle": "Avtomatik yangilanadi",
       "qrAutoUpdate": "Yangi ekranlar va imkoniyatlar o‘zi keladi — ilovani qayta o‘rnatish shart emas.",
+      "qrIphoneTitle": "Ilova kabi",
+      "qrIphone": "Bosh ekranda belgi, to‘liq ekran, o‘zi yangilanadi. App Store va Apple ID kerak emas.",
       "qrAltRustore": "RuStore'dagi WeSetup ilovasiga havola bilan QR-kod",
-      "qrAltApk": "WeSetup APK fayliga havola bilan QR-kod"
+      "qrAltApk": "WeSetup APK fayliga havola bilan QR-kod",
+      "qrAltIphone": "iPhone'ga WeSetup o‘rnatish havolasi bilan QR-kod"
     },
     "registrationErrors": {
       "invalidEmail": "To‘g‘ri elektron pochta manzilini kiriting",
@@ -38030,5 +38035,67 @@
     "restoredRecreated": "Hujjat yana jurnalda. {count, plural, one {# ta yozuv qaytarildi} other {# ta yozuv qaytarildi}}.",
     "restoredSkipped": "{count, plural, one {# ta yozuv qaytarilmadi: xodim tashkilotda yo‘q.} other {# ta yozuv qaytarilmadi: xodimlar tashkilotda yo‘q.}}",
     "yandexTitle": "Yandex Diskka nusxa"
+  },
+  "iphoneInstall": {
+    "metadata": {
+      "title": "WeSetup'ni iPhone'ga o‘rnatish",
+      "description": "WeSetup'ni App Store'siz iPhone'ga qanday o‘rnatish: Safari'da to‘rt qadam — va ilova bosh ekranda."
+    },
+    "back": "Saytga",
+    "hero": {
+      "eyebrow": "WeSetup iPhone uchun",
+      "title": "WeSetup'ni iPhone'ga o‘rnating",
+      "lead": "App Store'siz — to‘g‘ridan-to‘g‘ri saytdan, bir daqiqada. Bosh ekranda belgi paydo bo‘ladi va WeSetup oddiy ilova kabi ochiladi.",
+      "factFullscreen": "To‘liq ekranda, manzil satrisiz",
+      "factUpdates": "O‘zi yangilanadi — qayta o‘rnatish shart emas",
+      "factNoStore": "App Store va Apple ID kerak emas"
+    },
+    "steps": {
+      "title": "Qanday o‘rnatish — 4 qadam",
+      "share": {
+        "title": "«Share» (Ulashish) tugmasini bosing",
+        "classic": "Bu Safari panelidagi yuqoriga strelkali kvadrat. iOS 26 da avval sayt manzilining o‘ng tomonidagi «•••» tugmasini bosing.",
+        "ios26": "Sayt manzilining o‘ng tomonidagi «•••» tugmasini, so‘ng «Share» — yuqoriga strelkali kvadratni bosing."
+      },
+      "homeScreen": {
+        "title": "«Add to Home Screen» bandini tanlang",
+        "text": "Ro‘yxatni pastga suring. Bunday band bo‘lmasa, «Edit Actions» tugmasini bosib, uni qo‘shing.",
+        "action": "Add to Home Screen"
+      },
+      "add": {
+        "title": "«Add» tugmasini bosing",
+        "text": "Nomini «WeSetup» qoldiring. «Open as Web App» tugmachasi bo‘lsa, u yoqilgan bo‘lishi kerak.",
+        "webApp": "Open as Web App",
+        "button": "Add"
+      },
+      "open": {
+        "title": "WeSetup'ni bosh ekrandan oching",
+        "text": "Ilova to‘liq ekranda ochiladi. WeSetup kirishni so‘rasa, telefon yoki pochta va parol bilan kiring."
+      }
+    },
+    "tips": {
+      "title": "Agar nimadir noto‘g‘ri bo‘lsa",
+      "noButton": "«Add to Home Screen» bandi yo‘q bo‘lsa, sahifa Safari'da ochilmagan. Uni Safari'da oching va qaytadan urinib ko‘ring.",
+      "openedInSafari": "WeSetup alohida oynada emas, Safari varag‘ida ochildimi? Belgini o‘chiring va «Open as Web App» yoqilgan holda qaytadan qo‘shing.",
+      "camera": "WeSetup kamerani so‘raganda «Allow» (Ruxsat berish) tugmasini bosing: u QR orqali kirish va stikerlarni skanerlash uchun kerak."
+    },
+    "otherBrowser": {
+      "title": "Bu sahifani Safari'da oching",
+      "text": "WeSetup'ni bosh ekranga Safari'dan qo‘shish mumkin. Menyuda «Open in Safari» ni tanlang yoki havolani nusxalab, Safari manzil satriga qo‘ying.",
+      "copy": "Havolani nusxalash",
+      "copied": "Havola nusxalandi",
+      "copyFailed": "Nusxalab bo‘lmadi. Pastdagi manzilni bosib turing."
+    },
+    "android": {
+      "title": "Sizda Android",
+      "text": "Android uchun WeSetup ilovasi bor — uni RuStore'dan yoki APK fayl orqali o‘rnating."
+    },
+    "desktop": {
+      "title": "Bu sahifani iPhone'da oching",
+      "text": "iPhone kamerasini kodga qarating — shu yo‘riqnoma ochiladi. Keyin pastdagi to‘rt qadamni bajaring.",
+      "qrAlt": "Shu sahifaga havola bilan QR-kod",
+      "print": "Chop etish uchun QR-kodni yuklab olish"
+    },
+    "standalone": "WeSetup ochilmoqda…"
   }
 }

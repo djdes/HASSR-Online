@@ -1,0 +1,9 @@
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+
+real	4m1.944s
+user	4m48.487s
+sys	0m6.414s
+# exit status 0 — printed by the shell right after this run (npm run typecheck on 13dbd2399, after merging origin/master 05c93d09b)

@@ -4764,19 +4764,24 @@
     },
     "appStores": {
       "title": "Mobile App",
-      "description": "QR-Aufkleber scannen und Journale auf dem Telefon führen. Android: im RuStore oder als APK-Datei. iPhone und Google Play: demnächst.",
+      "description": "QR-Aufkleber scannen und Journale auf dem Telefon führen. Android: im RuStore oder als APK-Datei. iPhone: über die Website, ohne App Store. Google Play: demnächst.",
       "rustoreLabel": "WeSetup im RuStore",
       "apk": "APK herunterladen",
+      "iphoneLabel": "So installieren Sie WeSetup auf dem iPhone",
       "qr": "QR-Code zum Herunterladen",
       "qrTitle": "WeSetup aufs Telefon holen",
       "qrLeadRustore": "Richten Sie die Handykamera auf den Code – WeSetup öffnet sich im RuStore.",
       "qrLeadApk": "Richten Sie die Handykamera auf den Code – die APK-Datei wird heruntergeladen. Wenn das Telefon fragt, erlauben Sie die Installation.",
+      "qrLeadIphone": "Richten Sie die iPhone-Kamera auf den Code – die Installationsseite öffnet sich. WeSetup kommt wie eine normale App auf den Home-Bildschirm.",
       "qrSource": "Woher herunterladen",
       "qrApkTab": "APK-Datei",
       "qrAutoUpdateTitle": "Mit automatischen Updates",
       "qrAutoUpdate": "Neue Bildschirme und Funktionen kommen von selbst – die App muss nicht neu installiert werden.",
+      "qrIphoneTitle": "Wie eine App",
+      "qrIphone": "Ein Symbol auf dem Home-Bildschirm, im Vollbild, aktualisiert sich selbst. Kein App Store und keine Apple-ID nötig.",
       "qrAltRustore": "QR-Code mit Link zu WeSetup im RuStore",
-      "qrAltApk": "QR-Code mit Link zur WeSetup-APK-Datei"
+      "qrAltApk": "QR-Code mit Link zur WeSetup-APK-Datei",
+      "qrAltIphone": "QR-Code mit einem Link zur Installation von WeSetup auf dem iPhone"
     },
     "registrationErrors": {
       "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein",

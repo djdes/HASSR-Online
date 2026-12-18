@@ -170,6 +170,8 @@ const NON_CACHEABLE_PUBLIC_PREFIXES = [
   "/kiosk",
   "/payment",
   "/b/",
+  // Ведёт на инструкцию для iPhone на языке из куки посетителя.
+  "/download/ios",
 ];
 
 /**

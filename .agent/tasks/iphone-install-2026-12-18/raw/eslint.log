@@ -1,0 +1,10 @@
+
+/home/user/HASSR-Online/src/i18n/public-ui-localization.test.ts
+  16:39  error  Do not pass children as props. Instead, pass them as additional arguments to React.createElement  react/no-children-prop
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+real	0m3.419s
+user	0m3.305s
+sys	0m0.510s
