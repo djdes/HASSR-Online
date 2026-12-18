@@ -1,0 +1,12 @@
+
+> haccp-online@0.1.0 test:gate
+> bash scripts/test-with-baseline.sh
+
+→ [test:changed] Эскалация до полного прогона: Найдено 93 связанных тестовых файлов (порог 80)
+
+=== Test stats: pass=9882, fail=0 ===
+✓ Все тесты прошли.
+
+real	5m14.921s
+user	14m5.894s
+sys	1m43.723s

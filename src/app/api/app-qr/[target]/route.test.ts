@@ -1,61 +1,56 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ANDROID_RUSTORE_URL } from "@/lib/app-links";
-import { brandQrSvg } from "@/lib/brand-qr";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import jsQR from "jsqr";
 
 import { GET } from "./route";
 
-function call(target: string, query = ""): Promise<Response> {
-  return GET(new Request(`https://wesetup.ru/api/app-qr/${target}${query}`), {
-    params: Promise.resolve({ target }),
-  });
+function get(target: string, locale?: string) {
+  const url = `https://wesetup.ru/api/app-qr/${target}${locale ? `?locale=${locale}` : ""}`;
+  return GET(new Request(url), { params: Promise.resolve({ target }) });
 }
 
-async function withSiteUrl<T>(value: string | undefined, run: () => Promise<T>): Promise<T> {
-  const saved = process.env.NEXTAUTH_URL;
-  if (value === undefined) delete process.env.NEXTAUTH_URL;
-  else process.env.NEXTAUTH_URL = value;
+/** Прочитать код из SVG так же, как камера телефона, — по пикселям. */
+async function decode(svg: string): Promise<string | null> {
+  const image = await loadImage(Buffer.from(svg));
+  const scale = 4;
+  const canvas = createCanvas(image.width * scale, image.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return jsQR(data.data, data.width, data.height)?.data ?? null;
+}
+
+test("QR «iPhone» ведёт на инструкцию установки на языке окна", async () => {
+  const previous = process.env.NEXTAUTH_URL;
+  process.env.NEXTAUTH_URL = "https://wesetup.ru";
   try {
-    return await run();
+    for (const [locale, expected] of [
+      [undefined, "https://wesetup.ru/iphone"],
+      ["ru", "https://wesetup.ru/iphone"],
+      ["en", "https://wesetup.ru/en/iphone"],
+      ["uz", "https://wesetup.ru/uz/iphone"],
+      ["de", "https://wesetup.ru/iphone"],
+    ] as const) {
+      const response = await get("iphone", locale);
+      assert.equal(response.status, 200, String(locale));
+      assert.equal(response.headers.get("content-type"), "image/svg+xml; charset=utf-8");
+      assert.equal(response.headers.get("content-security-policy"), "default-src 'none'");
+      assert.equal(await decode(await response.text()), expected, String(locale));
+    }
   } finally {
-    if (saved === undefined) delete process.env.NEXTAUTH_URL;
-    else process.env.NEXTAUTH_URL = saved;
+    if (previous === undefined) delete process.env.NEXTAUTH_URL;
+    else process.env.NEXTAUTH_URL = previous;
   }
-}
-
-test("QR для скачивания: RuStore — фирменный SVG ровно со страницей приложения, подпись на языке страницы", async () => {
-  const response = await call("rustore", "?locale=en");
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^image\/svg\+xml/);
-  assert.match(response.headers.get("cache-control") ?? "", /^public, max-age=\d+/);
-  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
-  assert.equal(await response.text(), await brandQrSvg(ANDROID_RUSTORE_URL, { locale: "en" }));
 });
 
-test("QR для скачивания: APK — абсолютная ссылка сайта на /download/android", async () => {
-  await withSiteUrl("https://wesetup.ru/", async () => {
-    const response = await call("apk", "?locale=uz");
-    assert.equal(response.status, 200);
-    const svg = await response.text();
-    assert.equal(svg, await brandQrSvg("https://wesetup.ru/download/android", { locale: "uz" }));
-    assert.notEqual(svg, await brandQrSvg(ANDROID_RUSTORE_URL, { locale: "uz" }));
-  });
-  // Адрес сайта не задан — публичный wesetup.ru, как у остальных QR (`resolveQrPosterOrigin`).
-  await withSiteUrl(undefined, async () => {
-    const response = await call("apk");
-    assert.equal(await response.text(), await brandQrSvg("https://wesetup.ru/download/android", { locale: "ru" }));
-  });
-});
-
-test("QR для скачивания: только два постоянных адреса, неизвестный язык — русская подпись", async () => {
-  for (const target of ["ios", "RUSTORE", "rustore.svg", "https%3A%2F%2Fevil.example", "%2e%2e"]) {
-    const response = await call(target);
+test("другие адреса QR не рисует: это не открытый генератор", async () => {
+  for (const target of ["ios", "IPHONE", "anything", "%2e%2e"]) {
+    const response = await get(target);
     assert.equal(response.status, 404, target);
-    assert.equal(response.headers.get("cache-control"), "no-store", target);
+    assert.equal(response.headers.get("cache-control"), "no-store");
   }
-  const russian = await brandQrSvg(ANDROID_RUSTORE_URL, { locale: "ru" });
-  assert.equal(await (await call("rustore", "?locale=xx")).text(), russian);
-  assert.equal(await (await call("rustore", "?locale=%3Cscript%3E")).text(), russian);
-  assert.equal(await (await call("rustore")).text(), russian);
 });

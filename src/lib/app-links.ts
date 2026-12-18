@@ -12,6 +12,9 @@
  * на сервере без правки кода.
  */
 
+import type { Locale } from "@/i18n/locales";
+import { iphoneInstallHref } from "@/lib/iphone-install";
+
 /** Идентификатор приложения на обеих платформах. */
 export const APP_BUNDLE_ID = "ru.wesetup.app";
 
@@ -146,9 +149,10 @@ export const ANDROID_RUSTORE_URL = `https://www.rustore.ru/catalog/app/${APP_BUN
 /**
  * Окно «QR-код для скачивания» в блоке приложения (подвал сайта, настройки
  * уведомлений): куда ведёт код. RuStore — основное место приложения, APK —
- * для телефонов без RuStore.
+ * для телефонов без RuStore, iPhone — инструкция установки с сайта на экран
+ * «Домой» (`/iphone`, приложения в App Store нет).
  */
-export const APP_DOWNLOAD_QR_TARGETS = ["rustore", "apk"] as const;
+export const APP_DOWNLOAD_QR_TARGETS = ["rustore", "apk", "iphone"] as const;
 export type AppDownloadQrTarget = (typeof APP_DOWNLOAD_QR_TARGETS)[number];
 
 export function isAppDownloadQrTarget(value: string): value is AppDownloadQrTarget {
@@ -156,12 +160,15 @@ export function isAppDownloadQrTarget(value: string): value is AppDownloadQrTarg
 }
 
 /**
- * Адрес внутри QR. Ссылку на APK телефон открывает сам, поэтому она
- * абсолютная: `siteOrigin` — публичный адрес сайта, как у других QR
- * (`resolveQrPosterOrigin`).
+ * Адрес внутри QR. Ссылки сайта телефон открывает сам, поэтому они
+ * абсолютные: `siteOrigin` — публичный адрес сайта, как у других QR
+ * (`resolveQrPosterOrigin`). Инструкция для iPhone — на языке окна: у
+ * телефона, который сканирует код, своего выбора языка на сайте ещё нет.
  */
-export function appDownloadQrPayload(target: AppDownloadQrTarget, siteOrigin: string): string {
-  return target === "rustore" ? ANDROID_RUSTORE_URL : `${siteOrigin.replace(/\/+$/, "")}${ANDROID_APK_PAGE}`;
+export function appDownloadQrPayload(target: AppDownloadQrTarget, siteOrigin: string, locale: Locale = "ru"): string {
+  if (target === "rustore") return ANDROID_RUSTORE_URL;
+  const origin = siteOrigin.replace(/\/+$/, "");
+  return target === "iphone" ? `${origin}${iphoneInstallHref(locale)}` : `${origin}${ANDROID_APK_PAGE}`;
 }
 
 /**

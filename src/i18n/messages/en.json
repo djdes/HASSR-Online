@@ -9208,19 +9208,24 @@
     },
     "appStores": {
       "title": "Mobile app",
-      "description": "Scan QR stickers and keep logs from your phone. Android: on RuStore or as an APK file. iPhone and Google Play: coming soon.",
+      "description": "Scan QR stickers and keep logs from your phone. Android: on RuStore or as an APK file. iPhone: from the website, no App Store needed. Google Play: coming soon.",
       "rustoreLabel": "WeSetup on RuStore",
       "apk": "Download APK",
+      "iphoneLabel": "How to install WeSetup on iPhone",
       "qr": "QR code to download",
       "qrTitle": "Get WeSetup on your phone",
       "qrLeadRustore": "Point your phone camera at the code to open WeSetup on RuStore.",
       "qrLeadApk": "Point your phone camera at the code to download the APK file. If your phone asks, allow the installation.",
+      "qrLeadIphone": "Point your iPhone camera at the code to open the install page. WeSetup goes on your Home Screen like a regular app.",
       "qrSource": "Where to download",
       "qrApkTab": "APK file",
       "qrAutoUpdateTitle": "Updates automatically",
       "qrAutoUpdate": "New screens and features arrive on their own — no need to reinstall the app.",
+      "qrIphoneTitle": "Like an app",
+      "qrIphone": "An icon on your Home Screen, full screen, updates on its own. No App Store or Apple ID needed.",
       "qrAltRustore": "QR code with a link to WeSetup on RuStore",
-      "qrAltApk": "QR code with a link to the WeSetup APK file"
+      "qrAltApk": "QR code with a link to the WeSetup APK file",
+      "qrAltIphone": "QR code with a link to install WeSetup on iPhone"
     },
     "registrationErrors": {
       "invalidEmail": "Enter a valid email address",
@@ -38031,5 +38036,67 @@
     "restoredRecreated": "The document is back in the journal. {count, plural, one {# entry returned} other {# entries returned}}.",
     "restoredSkipped": "{count, plural, one {# entry was not returned: the employee has left the organization.} other {# entries were not returned: the employees have left the organization.}}",
     "yandexTitle": "Copy to Yandex Disk"
+  },
+  "iphoneInstall": {
+    "metadata": {
+      "title": "Install WeSetup on iPhone",
+      "description": "How to put WeSetup on your iPhone without the App Store: four steps in Safari and the app is on your Home Screen."
+    },
+    "back": "To the website",
+    "hero": {
+      "eyebrow": "WeSetup for iPhone",
+      "title": "Install WeSetup on your iPhone",
+      "lead": "No App Store: right from the website, in a minute. An icon appears on your Home Screen and WeSetup opens like a regular app.",
+      "factFullscreen": "Full screen, no address bar",
+      "factUpdates": "Updates on its own, no need to reinstall",
+      "factNoStore": "No App Store or Apple ID needed"
+    },
+    "steps": {
+      "title": "How to install: 4 steps",
+      "share": {
+        "title": "Tap Share",
+        "classic": "It’s the square with an arrow pointing up in the Safari toolbar. On iOS 26, first tap “•••” to the right of the site address.",
+        "ios26": "Tap “•••” to the right of the site address, then Share, the square with an arrow pointing up."
+      },
+      "homeScreen": {
+        "title": "Choose “Add to Home Screen”",
+        "text": "Scroll down the list. Not there? Tap “Edit Actions” and add it.",
+        "action": "Add to Home Screen"
+      },
+      "add": {
+        "title": "Tap “Add”",
+        "text": "Keep the name “WeSetup”. If there is an “Open as Web App” switch, leave it on.",
+        "webApp": "Open as Web App",
+        "button": "Add"
+      },
+      "open": {
+        "title": "Open WeSetup from your Home Screen",
+        "text": "The app opens full screen. Sign in with your phone or email and password: a Safari sign-in doesn’t carry over."
+      }
+    },
+    "tips": {
+      "title": "If something is wrong",
+      "noButton": "No “Add to Home Screen” item means the page isn’t open in Safari. Open it in Safari and try again.",
+      "openedInSafari": "WeSetup opened as a Safari tab, not in its own window? Delete the icon and add it again with “Open as Web App” left on.",
+      "camera": "When WeSetup asks for the camera, tap “Allow”: it is needed to sign in with a QR code and to scan stickers."
+    },
+    "otherBrowser": {
+      "title": "Open this page in Safari",
+      "text": "WeSetup can be added to the Home Screen from Safari. Choose “Open in Safari” in the menu, or copy the link and paste it into the Safari address bar.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Couldn’t copy. Touch and hold the address below."
+    },
+    "android": {
+      "title": "You have an Android phone",
+      "text": "There is a WeSetup app for Android: install it from RuStore or as an APK file."
+    },
+    "desktop": {
+      "title": "Open this page on your iPhone",
+      "text": "Point your iPhone camera at the code to open these instructions. Then follow the four steps below.",
+      "qrAlt": "QR code with a link to this page",
+      "print": "Download the QR code to print"
+    },
+    "standalone": "Opening WeSetup…"
   }
 }

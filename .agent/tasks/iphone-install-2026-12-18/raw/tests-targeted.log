@@ -1,0 +1,907 @@
+TAP version 13
+# Subtest: QR «iPhone» ведёт на инструкцию установки на языке окна
+ok 1 - QR «iPhone» ведёт на инструкцию установки на языке окна
+  ---
+  duration_ms: 2028.966129
+  type: 'test'
+  ...
+# Subtest: другие адреса QR не рисует: это не открытый генератор
+ok 2 - другие адреса QR не рисует: это не открытый генератор
+  ---
+  duration_ms: 1.182354
+  type: 'test'
+  ...
+# Subtest: borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+ok 3 - borderless.css собран из текущих цветов рамок в src/ (npm run borderless)
+  ---
+  duration_ms: 305.331446
+  type: 'test'
+  ...
+# Subtest: рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет
+ok 4 - рамка-коробка — светло-серая, серо-голубая или бледно-индиговая; статус и акцент — нет
+  ---
+  duration_ms: 2.837353
+  type: 'test'
+  ...
+# Subtest: рамка остаётся у полей ввода, в таблицах, у картинок и у состояний
+ok 5 - рамка остаётся у полей ввода, в таблицах, у картинок и у состояний
+  ---
+  duration_ms: 0.35547
+  type: 'test'
+  ...
+# Subtest: правило действует только в кабинете и не в печати
+ok 6 - правило действует только в кабинете и не в печати
+  ---
+  duration_ms: 0.248269
+  type: 'test'
+  ...
+# Subtest: окна, меню и прилипающие панели не становятся полупрозрачными
+ok 7 - окна, меню и прилипающие панели не становятся полупрозрачными
+  ---
+  duration_ms: 0.301743
+  type: 'test'
+  ...
+# Subtest: CSS freshness ignores unrelated source additions but still detects new style tokens
+ok 8 - CSS freshness ignores unrelated source additions but still detects new style tokens
+  ---
+  duration_ms: 244.899673
+  type: 'test'
+  ...
+# Subtest: /download/android перенаправляет на подписанный APK в выпуске GitHub
+ok 9 - /download/android перенаправляет на подписанный APK в выпуске GitHub
+  ---
+  duration_ms: 1.85822
+  type: 'test'
+  ...
+# Subtest: /download/ios ведёт на инструкцию установки для iPhone относительным адресом
+ok 10 - /download/ios ведёт на инструкцию установки для iPhone относительным адресом
+  ---
+  duration_ms: 3.711167
+  type: 'test'
+  ...
+# Subtest: /download/ios — на языке посетителя; языки без своей страницы — русская
+ok 11 - /download/ios — на языке посетителя; языки без своей страницы — русская
+  ---
+  duration_ms: 1.016622
+  type: 'test'
+  ...
+# Subtest: ответ зависит от куки — proxy не ставит ему публичный кэш
+ok 12 - ответ зависит от куки — proxy не ставит ему публичный кэш
+  ---
+  duration_ms: 0.283603
+  type: 'test'
+  ...
+# Subtest: FAQ на главной — шесть вопросов; убранные ключи удалены из словарей (правки 21.11.2026)
+ok 13 - FAQ на главной — шесть вопросов; убранные ключи удалены из словарей (правки 21.11.2026)
+  ---
+  duration_ms: 112.964582
+  type: 'test'
+  ...
+# Subtest: «Покажем за 15 минут» — из словарей, не строкой в коде
+ok 14 - «Покажем за 15 минут» — из словарей, не строкой в коде
+  ---
+  duration_ms: 50.402896
+  type: 'test'
+  ...
+# Subtest: кнопка чёрно-белой печати плакатов читается без «Ч/б» (её путали с «4/6»)
+ok 15 - кнопка чёрно-белой печати плакатов читается без «Ч/б» (её путали с «4/6»)
+  ---
+  duration_ms: 27.860791
+  type: 'test'
+  ...
+# Subtest: git-хуки исполняемые: pre-commit запускается при коммите
+ok 16 - git-хуки исполняемые: pre-commit запускается при коммите
+  ---
+  duration_ms: 6.881399
+  type: 'test'
+  ...
+# Subtest: npm run screens:landing — съёмка только на локальной базе
+ok 17 - npm run screens:landing — съёмка только на локальной базе
+  ---
+  duration_ms: 0.478144
+  type: 'test'
+  ...
+# Subtest: лёгкий режим: что выключено
+    # Subtest: размытие подложки — у всех элементов, их псевдоэлементов и подложки окон
+    ok 1 - размытие подложки — у всех элементов, их псевдоэлементов и подложки окон
+      ---
+      duration_ms: 1.068437
+      type: 'test'
+      ...
+    # Subtest: каждая анимация с blur() в globals.css снимается в лёгком режиме
+    ok 2 - каждая анимация с blur() в globals.css снимается в лёгком режиме
+      ---
+      duration_ms: 2.165276
+      type: 'test'
+      ...
+    # Subtest: размытие в переходах (кнопка отправки, подпись кнопки контактов, секции лендинга)
+    ok 3 - размытие в переходах (кнопка отправки, подпись кнопки контактов, секции лендинга)
+      ---
+      duration_ms: 0.813467
+      type: 'test'
+      ...
+    # Subtest: каскады появления и блик скелетонов
+    ok 4 - каскады появления и блик скелетонов
+      ---
+      duration_ms: 0.635971
+      type: 'test'
+      ...
+    # Subtest: атрибут тот же, что ставит скрипт
+    ok 5 - атрибут тот же, что ставит скрипт
+      ---
+      duration_ms: 0.23654
+      type: 'test'
+      ...
+    1..5
+ok 18 - лёгкий режим: что выключено
+  ---
+  duration_ms: 5.736476
+  type: 'suite'
+  ...
+# Subtest: переход между страницами
+    # Subtest: включён для полных переходов и только без «Уменьшить движение»
+    ok 1 - включён для полных переходов и только без «Уменьшить движение»
+      ---
+      duration_ms: 0.147536
+      type: 'test'
+      ...
+    # Subtest: длится PAGE_TRANSITION_MS (≤ 240 мс): старая страница гаснет, новая поднимается
+    ok 2 - длится PAGE_TRANSITION_MS (≤ 240 мс): старая страница гаснет, новая поднимается
+      ---
+      duration_ms: 0.246281
+      type: 'test'
+      ...
+    # Subtest: старая и новая страницы складываются (plus-lighter): середина перехода не темнеет
+    ok 3 - старая и новая страницы складываются (plus-lighter): середина перехода не темнеет
+      ---
+      duration_ms: 0.179535
+      type: 'test'
+      ...
+    # Subtest: шапка, нижнее меню и панель планшета — свои слои, каждый с одним именем
+    ok 4 - шапка, нижнее меню и панель планшета — свои слои, каждый с одним именем
+      ---
+      duration_ms: 0.38653
+      type: 'test'
+      ...
+    1..4
+ok 19 - переход между страницами
+  ---
+  duration_ms: 1.251972
+  type: 'suite'
+  ...
+# Subtest: смена экрана планшета без загрузки страницы
+    # Subtest: проявление за 0,2 с, только прозрачность — fixed внутри экрана не съезжает
+    ok 1 - проявление за 0,2 с, только прозрачность — fixed внутри экрана не съезжает
+      ---
+      duration_ms: 0.21407
+      type: 'test'
+      ...
+    # Subtest: его надевают экраны планшета со связью и без неё — со второго экрана
+    ok 2 - его надевают экраны планшета со связью и без неё — со второго экрана
+      ---
+      duration_ms: 0.36878
+      type: 'test'
+      ...
+    1..2
+ok 20 - смена экрана планшета без загрузки страницы
+  ---
+  duration_ms: 0.667286
+  type: 'suite'
+  ...
+# Subtest: подключение
+    # Subtest: стили и скрипт — в корневом layout, скрипт сразу после «Удобства чтения»
+    ok 1 - стили и скрипт — в корневом layout, скрипт сразу после «Удобства чтения»
+      ---
+      duration_ms: 0.126022
+      type: 'test'
+      ...
+    1..1
+ok 21 - подключение
+  ---
+  duration_ms: 0.176949
+  type: 'suite'
+  ...
+# Subtest: страница журнала по QR (без React): тот же переход и лёгкий режим
+    # Subtest: стили — в CSS страницы, скрипт лёгкого режима — в <head>, до стилей
+    ok 1 - стили — в CSS страницы, скрипт лёгкого режима — в <head>, до стилей
+      ---
+      duration_ms: 0.306883
+      type: 'test'
+      ...
+    # Subtest: лёгкий режим снимает размытие подложки (панель планшета, листы)
+    ok 2 - лёгкий режим снимает размытие подложки (панель планшета, листы)
+      ---
+      duration_ms: 0.047164
+      type: 'test'
+      ...
+    # Subtest: одно правило перехода — с той же длительностью, кривой и кадрами, что у сайта
+    ok 3 - одно правило перехода — с той же длительностью, кривой и кадрами, что у сайта
+      ---
+      duration_ms: 0.44479
+      type: 'test'
+      ...
+    # Subtest: панель планшета — тот же слой wesetup-dock, что [data-kiosk-dock] > div экранов React
+    ok 4 - панель планшета — тот же слой wesetup-dock, что [data-kiosk-dock] > div экранов React
+      ---
+      duration_ms: 0.195347
+      type: 'test'
+      ...
+    1..4
+ok 22 - страница журнала по QR (без React): тот же переход и лёгкий режим
+  ---
+  duration_ms: 1.118671
+  type: 'suite'
+  ...
+# Subtest: AC1: слой подключён после app-theme.css, рантайм — в корневом layout
+ok 23 - AC1: слой подключён после app-theme.css, рантайм — в корневом layout
+  ---
+  duration_ms: 3.808804
+  type: 'test'
+  ...
+# Subtest: AC1: правила слоя начинаются с :root и держат списки в :where()
+ok 24 - AC1: правила слоя начинаются с :root и держат списки в :where()
+  ---
+  duration_ms: 0.702747
+  type: 'test'
+  ...
+# Subtest: AC1: общее правило кабинета не трогает элементы со своим движением
+ok 25 - AC1: общее правило кабинета не трогает элементы со своим движением
+  ---
+  duration_ms: 0.8729
+  type: 'test'
+  ...
+# Subtest: AC2: нажатие — три ступени сжатия, пружинный возврат, без серой вспышки
+ok 26 - AC2: нажатие — три ступени сжатия, пружинный возврат, без серой вспышки
+  ---
+  duration_ms: 0.310847
+  type: 'test'
+  ...
+# Subtest: AC3: кольцо поля распускается на пружине, каретка — в акцент
+ok 27 - AC3: кольцо поля распускается на пружине, каретка — в акцент
+  ---
+  duration_ms: 0.200985
+  type: 'test'
+  ...
+# Subtest: AC4, AC5: ручка переключателя и галочка
+ok 28 - AC4, AC5: ручка переключателя и галочка
+  ---
+  duration_ms: 0.178217
+  type: 'test'
+  ...
+# Subtest: AC6: фигура перетекания — псевдоэлемент группы, у краёв свои пружины
+ok 29 - AC6: фигура перетекания — псевдоэлемент группы, у краёв свои пружины
+  ---
+  duration_ms: 0.295861
+  type: 'test'
+  ...
+# Subtest: AC7: самодельные окна появляются, лист на телефоне — без перелёта
+ok 30 - AC7: самодельные окна появляются, лист на телефоне — без перелёта
+  ---
+  duration_ms: 1.855866
+  type: 'test'
+  ...
+# Subtest: AC8: страница проявляется только прозрачностью
+ok 31 - AC8: страница проявляется только прозрачностью
+  ---
+  duration_ms: 7.644076
+  type: 'test'
+  ...
+# Subtest: AC9: мини-приложение на тех же пружинах, знак «готово» без подпрыгивания
+ok 32 - AC9: мини-приложение на тех же пружинах, знак «готово» без подпрыгивания
+  ---
+  duration_ms: 0.841639
+  type: 'test'
+  ...
+# Subtest: AC9: форма журнала по QR-коду — те же пружины, что у сайта
+ok 33 - AC9: форма журнала по QR-коду — те же пружины, что у сайта
+  ---
+  duration_ms: 155.893463
+  type: 'test'
+  ...
+# Subtest: браузер без linear() получает обычное замедление, а не теряет переходы
+ok 34 - браузер без linear() получает обычное замедление, а не теряет переходы
+  ---
+  duration_ms: 0.774016
+  type: 'test'
+  ...
+# Subtest: AC10: сдержанность — перелёт пружин не больше 5 %, без свечений, градиентов и will-change
+ok 35 - AC10: сдержанность — перелёт пружин не больше 5 %, без свечений, градиентов и will-change
+  ---
+  duration_ms: 0.609235
+  type: 'test'
+  ...
+# Subtest: AC11: «Без анимации» и «Уменьшить движение» выключают слой, рантайм молчит
+ok 36 - AC11: «Без анимации» и «Уменьшить движение» выключают слой, рантайм молчит
+  ---
+  duration_ms: 0.381108
+  type: 'test'
+  ...
+# Subtest: круг 2: модуль появления и ухода запускается из рантайма и останавливается вместе с ним
+ok 37 - круг 2: модуль появления и ухода запускается из рантайма и останавливается вместе с ним
+  ---
+  duration_ms: 0.173104
+  type: 'test'
+  ...
+# Subtest: круг 2, AC2: новая строка — появление и гаснущая подсветка
+ok 38 - круг 2, AC2: новая строка — появление и гаснущая подсветка
+  ---
+  duration_ms: 0.246651
+  type: 'test'
+  ...
+# Subtest: круг 2, AC3: отметка «сохранено» — только после принятого сохранения, запрос не трогаем
+ok 39 - круг 2, AC3: отметка «сохранено» — только после принятого сохранения, запрос не трогаем
+  ---
+  duration_ms: 0.150021
+  type: 'test'
+  ...
+# Subtest: круг 2, AC4: копия уходящего окна не ловит нажатия и фокус и не остаётся на странице
+ok 40 - круг 2, AC4: копия уходящего окна не ловит нажатия и фокус и не остаётся на странице
+  ---
+  duration_ms: 0.236038
+  type: 'test'
+  ...
+# Subtest: круг 2, AC5: лист тянут за верх, закрывает его собственная кнопка
+ok 41 - круг 2, AC5: лист тянут за верх, закрывает его собственная кнопка
+  ---
+  duration_ms: 0.085977
+  type: 'test'
+  ...
+# Subtest: круг 2, AC6: сегменты — общие стили и шесть переведённых групп
+ok 42 - круг 2, AC6: сегменты — общие стили и шесть переведённых групп
+  ---
+  duration_ms: 1.097443
+  type: 'test'
+  ...
+# Subtest: круг 2, AC7: пустое состояние журнала — значок и тот же текст, без пунктирной рамки
+ok 43 - круг 2, AC7: пустое состояние журнала — значок и тот же текст, без пунктирной рамки
+  ---
+  duration_ms: 1.693549
+  type: 'test'
+  ...
+# Subtest: круг 2, AC9: сдержанность нового модуля
+ok 44 - круг 2, AC9: сдержанность нового модуля
+  ---
+  duration_ms: 0.41929
+  type: 'test'
+  ...
+# Subtest: круг 3, AC2: жест листа ведёт непассивный touchmove самого листа и отменяет действие браузера
+ok 45 - круг 3, AC2: жест листа ведёт непассивный touchmove самого листа и отменяет действие браузера
+  ---
+  duration_ms: 0.167485
+  type: 'test'
+  ...
+# Subtest: круг 3, AC3: одна живая ручка — полоска из двух половин, под пальцем стрелка вниз
+ok 46 - круг 3, AC3: одна живая ручка — полоска из двух половин, под пальцем стрелка вниз
+  ---
+  duration_ms: 2.695167
+  type: 'test'
+  ...
+# Subtest: круг 3, AC4: шаг мастера отвечает на тап — сохраняет анкету и переходит либо объясняет
+ok 47 - круг 3, AC4: шаг мастера отвечает на тап — сохраняет анкету и переходит либо объясняет
+  ---
+  duration_ms: 87.709456
+  type: 'test'
+  ...
+# Subtest: круг 3, AC5: подсказки помощника — переводом, не ключом
+ok 48 - круг 3, AC5: подсказки помощника — переводом, не ключом
+  ---
+  duration_ms: 0.575022
+  type: 'test'
+  ...
+# Subtest: круг 3, AC6: поле отвечает на фокус, подпись берёт акцент, ошибка вздрагивает
+ok 49 - круг 3, AC6: поле отвечает на фокус, подпись берёт акцент, ошибка вздрагивает
+  ---
+  duration_ms: 1.982346
+  type: 'test'
+  ...
+# Subtest: neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+ok 50 - neutral-palette.css matches the indigo classes in src/ (npm run palette:neutral)
+  ---
+  duration_ms: 1385.438656
+  type: 'test'
+  ...
+# Subtest: у пунктов меню один тон: своих цветов по `data-tone` нет
+ok 51 - у пунктов меню один тон: своих цветов по `data-tone` нет
+  ---
+  duration_ms: 61.652646
+  type: 'test'
+  ...
+# Subtest: иконки меню и кнопки шапки не двигаются и не светятся
+ok 52 - иконки меню и кнопки шапки не двигаются и не светятся
+  ---
+  duration_ms: 0.788522
+  type: 'test'
+  ...
+# Subtest: заливка основной кнопки в тёмной теме та же, что в светлой
+ok 53 - заливка основной кнопки в тёмной теме та же, что в светлой
+  ---
+  duration_ms: 0.396258
+  type: 'test'
+  ...
+# Subtest: светлая вуаль на фирменной заливке остаётся светлой в тёмной теме
+ok 54 - светлая вуаль на фирменной заливке остаётся светлой в тёмной теме
+  ---
+  duration_ms: 0.218989
+  type: 'test'
+  ...
+# Subtest: цветное свечение под кнопками гасится для каждого разброса тени из кода
+ok 55 - цветное свечение под кнопками гасится для каждого разброса тени из кода
+  ---
+  duration_ms: 274.86302
+  type: 'test'
+  ...
+# Subtest: аватар, бейдж «Премиум» и «Начальная настройка» — без градиента
+ok 56 - аватар, бейдж «Премиум» и «Начальная настройка» — без градиента
+  ---
+  duration_ms: 0.486481
+  type: 'test'
+  ...
+# Subtest: на одном уровне пути нет двух имён динамического сегмента
+ok 57 - на одном уровне пути нет двух имён динамического сегмента
+  ---
+  duration_ms: 40.388879
+  type: 'test'
+  ...
+# Subtest: страж действительно ловит коллизию
+ok 58 - страж действительно ловит коллизию
+  ---
+  duration_ms: 0.278454
+  type: 'test'
+  ...
+# Subtest: в CSS нет одноколоночной сетки с колонкой `1fr` или `auto`: только `minmax(0, 1fr)`
+ok 59 - в CSS нет одноколоночной сетки с колонкой `1fr` или `auto`: только `minmax(0, 1fr)`
+  ---
+  duration_ms: 62.201775
+  type: 'test'
+  ...
+# Subtest: телефон: одна колонка кабинета не шире экрана, даже если внутри длинное название
+ok 60 - телефон: одна колонка кабинета не шире экрана, даже если внутри длинное название
+  ---
+  duration_ms: 1.023825
+  type: 'test'
+  ...
+# Subtest: literal next-intl namespaces in current production sources exist in the canonical catalog
+ok 61 - literal next-intl namespaces in current production sources exist in the canonical catalog
+  ---
+  duration_ms: 2565.362914
+  type: 'test'
+  ...
+# Subtest: namespace scanner follows imports and ignores comments and unrelated functions
+ok 62 - namespace scanner follows imports and ignores comments and unrelated functions
+  ---
+  duration_ms: 0.374852
+  type: 'test'
+  ...
+# Subtest: catalog keys cannot hide dotted literal IDs that next-intl treats as nested paths
+ok 63 - catalog keys cannot hide dotted literal IDs that next-intl treats as nested paths
+  ---
+  duration_ms: 0.457161
+  type: 'test'
+  ...
+# Subtest: public store teaser and pricing calculator render real localized catalogs
+ok 64 - public store teaser and pricing calculator render real localized catalogs
+  ---
+  duration_ms: 366.492671
+  type: 'test'
+  ...
+# Subtest: API email locale comes from the request cookie or explicit authenticated preference without server render state
+ok 65 - API email locale comes from the request cookie or explicit authenticated preference without server render state
+  ---
+  duration_ms: 17.443939
+  type: 'test'
+  ...
+# Subtest: only explicit supported locale values are accepted
+ok 66 - only explicit supported locale values are accepted
+  ---
+  duration_ms: 0.131743
+  type: 'test'
+  ...
+# Subtest: translated public URLs round-trip without losing queries or hashes
+ok 67 - translated public URLs round-trip without losing queries or hashes
+  ---
+  duration_ms: 0.730799
+  type: 'test'
+  ...
+# Subtest: blog aliases preserve slugs and filters while explicit URLs override saved preferences
+ok 68 - blog aliases preserve slugs and filters while explicit URLs override saved preferences
+  ---
+  duration_ms: 0.452291
+  type: 'test'
+  ...
+# Subtest: language URLs cannot target private routes, callbacks or other origins
+ok 69 - language URLs cannot target private routes, callbacks or other origins
+  ---
+  duration_ms: 0.169894
+  type: 'test'
+  ...
+# Subtest: language alternates use canonical HTTPS URLs
+ok 70 - language alternates use canonical HTTPS URLs
+  ---
+  duration_ms: 0.145433
+  type: 'test'
+  ...
+# Subtest: Uzbek auth aliases round-trip and only advertise existing translated routes
+ok 71 - Uzbek auth aliases round-trip and only advertise existing translated routes
+  ---
+  duration_ms: 0.182484
+  type: 'test'
+  ...
+# Subtest: about, partners and privacy expose only explicit reciprocal public aliases
+ok 72 - about, partners and privacy expose only explicit reciprocal public aliases
+  ---
+  duration_ms: 0.880488
+  type: 'test'
+  ...
+# Subtest: файл Apple содержит приложение, пути и ключи доступа
+ok 73 - файл Apple содержит приложение, пути и ключи доступа
+  ---
+  duration_ms: 1.32092
+  type: 'test'
+  ...
+# Subtest: Team ID чистится от пробелов
+ok 74 - Team ID чистится от пробелов
+  ---
+  duration_ms: 0.177887
+  type: 'test'
+  ...
+# Subtest: файл Android содержит пакет и отпечатки
+ok 75 - файл Android содержит пакет и отпечатки
+  ---
+  duration_ms: 0.139865
+  type: 'test'
+  ...
+# Subtest: отпечатки из переменной окружения: через запятую, без пустых и повторов, в верхнем регистре
+ok 76 - отпечатки из переменной окружения: через запятую, без пустых и повторов, в верхнем регистре
+  ---
+  duration_ms: 0.152069
+  type: 'test'
+  ...
+# Subtest: Android открывает в приложении ровно те пути, что и iOS: «/x» → path, «/x/*» → pathPrefix «/x/»
+ok 77 - Android открывает в приложении ровно те пути, что и iOS: «/x» → path, «/x/*» → pathPrefix «/x/»
+  ---
+  duration_ms: 0.775203
+  type: 'test'
+  ...
+# Subtest: QR, вход и кабинет открываются в приложении на обеих платформах, витрина — в браузере
+ok 78 - QR, вход и кабинет открываются в приложении на обеих платформах, витрина — в браузере
+  ---
+  duration_ms: 0.981435
+  type: 'test'
+  ...
+# Subtest: assetlinks никогда не пуст: ключ загрузки есть всегда, ключ из Play Console добавляется
+ok 79 - assetlinks никогда не пуст: ключ загрузки есть всегда, ключ из Play Console добавляется
+  ---
+  duration_ms: 0.49072
+  type: 'test'
+  ...
+# Subtest: ссылка на APK с сайта совпадает с тем, что публикует workflow «APK на сайт»
+ok 80 - ссылка на APK с сайта совпадает с тем, что публикует workflow «APK на сайт»
+  ---
+  duration_ms: 0.345208
+  type: 'test'
+  ...
+# Subtest: ссылки на приложение с сайта: RuStore — основное приложение, APK — маршрут сайта
+ok 81 - ссылки на приложение с сайта: RuStore — основное приложение, APK — маршрут сайта
+  ---
+  duration_ms: 0.238072
+  type: 'test'
+  ...
+# Subtest: QR для скачивания: RuStore — основное приложение, APK и iPhone — абсолютные ссылки сайта
+ok 82 - QR для скачивания: RuStore — основное приложение, APK и iPhone — абсолютные ссылки сайта
+  ---
+  duration_ms: 3.44776
+  type: 'test'
+  ...
+# Subtest: чем открыта страница: Safari, другой браузер или окно мессенджера, Android, компьютер, уже приложение
+ok 83 - чем открыта страница: Safari, другой браузер или окно мессенджера, Android, компьютер, уже приложение
+  ---
+  duration_ms: 3.071714
+  type: 'test'
+  ...
+# Subtest: скрипт страницы считает так же, как classifyInstallDevice, — по всей таблице
+ok 84 - скрипт страницы считает так же, как classifyInstallDevice, — по всей таблице
+  ---
+  duration_ms: 11.397638
+  type: 'test'
+  ...
+# Subtest: скрипт ставит странице тему устройства и не падает без её корня и без matchMedia
+ok 85 - скрипт ставит странице тему устройства и не падает без её корня и без matchMedia
+  ---
+  duration_ms: 1.979034
+  type: 'test'
+  ...
+# Subtest: скрипт — ES5 без стрелок, let/const и шаблонных строк: откроется и в старом Safari
+ok 86 - скрипт — ES5 без стрелок, let/const и шаблонных строк: откроется и в старом Safari
+  ---
+  duration_ms: 0.458142
+  type: 'test'
+  ...
+# Subtest: приписку приложения скрипт узнаёт так же, как сайт (`isMobileAppUserAgent`)
+ok 87 - приписку приложения скрипт узнаёт так же, как сайт (`isMobileAppUserAgent`)
+  ---
+  duration_ms: 0.431325
+  type: 'test'
+  ...
+# Subtest: значок на экране «Домой» ведёт туда же, куда start_url манифеста
+ok 88 - значок на экране «Домой» ведёт туда же, куда start_url манифеста
+  ---
+  duration_ms: 0.369791
+  type: 'test'
+  ...
+# Subtest: адрес инструкции: своя страница у ru, en, uz; остальные языки — русская
+ok 89 - адрес инструкции: своя страница у ru, en, uz; остальные языки — русская
+  ---
+  duration_ms: 0.60586
+  type: 'test'
+  ...
+# Subtest: manifest.json
+    # Subtest: scope — весь сайт, а не только кабинет
+    ok 1 - scope — весь сайт, а не только кабинет
+      ---
+      duration_ms: 1.19418
+      type: 'test'
+      ...
+    # Subtest: start_url лежит внутри scope и без завершающего слеша
+    ok 2 - start_url лежит внутри scope и без завершающего слеша
+      ---
+      duration_ms: 0.335325
+      type: 'test'
+      ...
+    # Subtest: цвет запуска совпадает с шапкой приложения
+    ok 3 - цвет запуска совпадает с шапкой приложения
+      ---
+      duration_ms: 0.229881
+      type: 'test'
+      ...
+    # Subtest: иконки на месте и обе нужных размера
+    ok 4 - иконки на месте и обе нужных размера
+      ---
+      duration_ms: 0.156466
+      type: 'test'
+      ...
+    1..4
+ok 90 - manifest.json
+  ---
+  duration_ms: 3.082649
+  type: 'suite'
+  ...
+# Subtest: картинки манифеста
+    # Subtest: каждая иконка и иконка ярлыка лежит в public/ и её размер совпадает с заявленным
+    ok 1 - каждая иконка и иконка ярлыка лежит в public/ и её размер совпадает с заявленным
+      ---
+      duration_ms: 4.200738
+      type: 'test'
+      ...
+    # Subtest: есть иконки 512 и для «any», и для maskable — maskable без прозрачности
+    ok 2 - есть иконки 512 и для «any», и для maskable — maskable без прозрачности
+      ---
+      duration_ms: 0.596506
+      type: 'test'
+      ...
+    # Subtest: у ярлыков «Сегодня» и «Журналы» есть свои иконки
+    ok 3 - у ярлыков «Сегодня» и «Журналы» есть свои иконки
+      ---
+      duration_ms: 0.262143
+      type: 'test'
+      ...
+    # Subtest: скриншоты для окна установки Android: файлы на месте, размер как заявлен, одна пропорция
+    ok 4 - скриншоты для окна установки Android: файлы на месте, размер как заявлен, одна пропорция
+      ---
+      duration_ms: 0.906683
+      type: 'test'
+      ...
+    # Subtest: значок iPhone (apple-icon.png) 180×180 и без прозрачности — iOS залил бы её чёрным
+    ok 5 - значок iPhone (apple-icon.png) 180×180 и без прозрачности — iOS залил бы её чёрным
+      ---
+      duration_ms: 1.694826
+      type: 'test'
+      ...
+    1..5
+ok 91 - картинки манифеста
+  ---
+  duration_ms: 8.116855
+  type: 'suite'
+  ...
+# Subtest: манифесты на английском и узбекском
+    # Subtest: manifest-en.json отличается от русского только текстами
+    ok 1 - manifest-en.json отличается от русского только текстами
+      ---
+      duration_ms: 0.580843
+      type: 'test'
+      ...
+    # Subtest: manifest-uz.json отличается от русского только текстами
+    ok 2 - manifest-uz.json отличается от русского только текстами
+      ---
+      duration_ms: 0.244463
+      type: 'test'
+      ...
+    1..2
+ok 92 - манифесты на английском и узбекском
+  ---
+  duration_ms: 0.928857
+  type: 'suite'
+  ...
+# Subtest: уведомления кабинета
+    # Subtest: service worker показывает push с той же иконкой и значком-силуэтом, что и страница
+    ok 1 - service worker показывает push с той же иконкой и значком-силуэтом, что и страница
+      ---
+      duration_ms: 0.362813
+      type: 'test'
+      ...
+    1..1
+ok 93 - уведомления кабинета
+  ---
+  duration_ms: 0.422135
+  type: 'suite'
+  ...
+# Subtest: заставки iPhone
+    # Subtest: каждая картинка совпадает с экраном из своего media-запроса до пикселя
+    ok 1 - каждая картинка совпадает с экраном из своего media-запроса до пикселя
+      ---
+      duration_ms: 1.250933
+      type: 'test'
+      ...
+    1..1
+ok 94 - заставки iPhone
+  ---
+  duration_ms: 1.318774
+  type: 'suite'
+  ...
+# Subtest: теги установки: манифест на языке страницы, подпись «WeSetup», полный экран и заставки
+ok 95 - теги установки: манифест на языке страницы, подпись «WeSetup», полный экран и заставки
+  ---
+  duration_ms: 1.658678
+  type: 'test'
+  ...
+# Subtest: кабинет и страница установки на iPhone ставят один и тот же набор тегов
+ok 96 - кабинет и страница установки на iPhone ставят один и тот же набор тегов
+  ---
+  duration_ms: 1.083343
+  type: 'test'
+  ...
+# Subtest: every localized PWA retains installation identity, launch URLs, scope and all non-copy fields
+ok 97 - every localized PWA retains installation identity, launch URLs, scope and all non-copy fields
+  ---
+  duration_ms: 6.598835
+  type: 'test'
+  ...
+# Subtest: PWA output cannot mutate the shared base or another locale result
+ok 98 - PWA output cannot mutate the shared base or another locale result
+  ---
+  duration_ms: 0.334686
+  type: 'test'
+  ...
+# Subtest: safeInternalPath
+    # Subtest: пропускает обычный путь с параметрами
+    ok 1 - пропускает обычный путь с параметрами
+      ---
+      duration_ms: 0.360648
+      type: 'test'
+      ...
+    # Subtest: режет протокол-относительный адрес — это уход на чужой домен
+    ok 2 - режет протокол-относительный адрес — это уход на чужой домен
+      ---
+      duration_ms: 0.088228
+      type: 'test'
+      ...
+    # Subtest: режет абсолютные адреса и мусор
+    ok 3 - режет абсолютные адреса и мусор
+      ---
+      duration_ms: 0.066558
+      type: 'test'
+      ...
+    1..3
+ok 99 - safeInternalPath
+  ---
+  duration_ms: 1.079945
+  type: 'suite'
+  ...
+# Subtest: relativeRedirect
+    # Subtest: отдаёт 307 и относительный Location
+    ok 1 - отдаёт 307 и относительный Location
+      ---
+      duration_ms: 0.960804
+      type: 'test'
+      ...
+    # Subtest: умеет 308 для постоянного переезда
+    ok 2 - умеет 308 для постоянного переезда
+      ---
+      duration_ms: 0.1373
+      type: 'test'
+      ...
+    # Subtest: не отдаёт абсолютный адрес даже если его попросили
+    ok 3 - не отдаёт абсолютный адрес даже если его попросили
+      ---
+      duration_ms: 0.117343
+      type: 'test'
+      ...
+    # Subtest: на ответе можно ставить cookie — партнёрская метка едет с редиректом
+    ok 4 - на ответе можно ставить cookie — партнёрская метка едет с редиректом
+      ---
+      duration_ms: 0.636157
+      type: 'test'
+      ...
+    1..4
+ok 100 - relativeRedirect
+  ---
+  duration_ms: 2.114176
+  type: 'suite'
+  ...
+# Subtest: redirects from route handlers and server code
+    # Subtest: never send an absolute Location built from the request
+    ok 1 - never send an absolute Location built from the request
+      ---
+      duration_ms: 236.982262
+      type: 'test'
+      ...
+    1..1
+ok 101 - redirects from route handlers and server code
+  ---
+  duration_ms: 237.116213
+  type: 'suite'
+  ...
+# Subtest: robots.txt crawl rules
+    # Subtest: renders Yandex Clean-param, Host, and Sitemap directives
+    ok 1 - renders Yandex Clean-param, Host, and Sitemap directives
+      ---
+      duration_ms: 0.851621
+      type: 'test'
+      ...
+    # Subtest: allows every public route in sitemap and social preview endpoints
+    ok 2 - allows every public route in sitemap and social preview endpoints
+      ---
+      duration_ms: 13.950321
+      type: 'test'
+      ...
+    # Subtest: blocks private workspace, admin, API, and tokenized routes
+    ok 3 - blocks private workspace, admin, API, and tokenized routes
+      ---
+      duration_ms: 1.388886
+      type: 'test'
+      ...
+    # Subtest: marks only public marketing and content pages as cacheable
+    ok 4 - marks only public marketing and content pages as cacheable
+      ---
+      duration_ms: 1.712608
+      type: 'test'
+      ...
+    1..4
+ok 102 - robots.txt crawl rules
+  ---
+  duration_ms: 18.700378
+  type: 'suite'
+  ...
+# Subtest: SEO metadata hygiene
+    # Subtest: no page metadata string title appends '— WeSetup' without { absolute }
+    ok 1 - no page metadata string title appends '— WeSetup' without { absolute }
+      ---
+      duration_ms: 58.82491
+      type: 'test'
+      ...
+    # Subtest: /register sets noindex, follow like /login
+    ok 2 - /register sets noindex, follow like /login
+      ---
+      duration_ms: 0.402867
+      type: 'test'
+      ...
+    # Subtest: core public landing pages define canonical, openGraph, and twitter metadata
+    ok 3 - core public landing pages define canonical, openGraph, and twitter metadata
+      ---
+      duration_ms: 2.543079
+      type: 'test'
+      ...
+    1..3
+ok 103 - SEO metadata hygiene
+  ---
+  duration_ms: 62.626669
+  type: 'suite'
+  ...
+1..103
+# tests 132
+# suites 15
+# pass 132
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5252.34419
