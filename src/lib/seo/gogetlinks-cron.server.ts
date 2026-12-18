@@ -18,6 +18,13 @@ import {
 import { isGglSlotReadyForApproval } from "@/lib/seo/gogetlinks-site-fit";
 import { reopenClosedGglCampaign } from "@/lib/seo/gogetlinks-client.server";
 import { runGglAutopilot } from "@/lib/seo/gogetlinks-autopilot.server";
+import {
+  isGglAutomationOn,
+  type GglAutomationId,
+  type GglAutomationRun,
+  type GglAutomationSettings,
+} from "@/lib/seo/gogetlinks-automation";
+import { readGglAutomationSettings, recordGglAutomationRuns } from "@/lib/seo/gogetlinks-automation.server";
 import { type GglSyncSummary, syncGglCabinet } from "@/lib/seo/gogetlinks-sync.server";
 import {
   autoInspectGglPlacements,
@@ -80,6 +87,10 @@ export interface GglCronDeps {
   autoInspectPlacements?: (now: Date) => Promise<number>;
   recheckLiveLinks?: (now: Date) => Promise<number>;
   remindWebmasters?: (now: Date) => Promise<number>;
+  /** On/off switches from the «Автоматика» tab; all on with a custom `syncCabinet` unless provided. */
+  readAutomation?: () => Promise<GglAutomationSettings>;
+  /** Stores per-step results for the «Автоматика» tab. */
+  recordAutomationRuns?: (now: Date, steps: Partial<Record<GglAutomationId, GglAutomationRun>>) => Promise<void>;
 }
 
 export interface GglCronResult {
@@ -423,6 +434,7 @@ export function buildGglDailyDigestMessage(args: GglDailyDigestStats & {
       ["📆", "Нужно на 7 дней", `${formatRub(args.next7DaysSumRub)} ₽${short > 0 ? ` (не хватает ${formatRub(short)} ₽)` : ""}`],
       args.failedSlots > 0 && ["⚠️", "Ошибки закупки (слоты)", String(args.failedSlots)],
     ],
+    note: "Что работает само и как это выключить — вкладка «Автоматика».",
     action: { label: "Открыть закупку ссылок", url: resolveLinksAdminUrl() },
   });
 }
@@ -691,8 +703,34 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       };
     }
 
+    // Switches from the «Автоматика» tab. If they cannot be read, every automatic step stays off.
+    const readAutomation = resolved?.readAutomation ?? (resolved?.syncCabinet ? undefined : () => readGglAutomationSettings());
+    const automation: GglAutomationSettings = readAutomation
+      ? await readAutomation().catch((error: unknown) => {
+          console.error("[gogetlinks-cron] automation settings unreadable, pausing steps:", error);
+          return { paused: true, off: [], updatedAt: null, updatedByName: null };
+        })
+      : { paused: false, off: [], updatedAt: null, updatedByName: null };
+    const on = (id: GglAutomationId) => isGglAutomationOn(automation, id);
+    const runs: Partial<Record<GglAutomationId, GglAutomationRun>> = {};
+    const mark = (id: GglAutomationId, ok: boolean, note?: string | null) => {
+      runs[id] = { at: now.toISOString(), ok, note: note ?? null };
+    };
+    const errorNote = (error: unknown) => (error instanceof Error ? error.message.slice(0, 200) : "ошибка");
+
     const syncCabinet = resolved?.syncCabinet ?? (() => syncGglCabinet({ now }));
-    const recycleRejected = resolved?.recycleRejected ?? (() => recycleRejectedSlotOrders());
+    const recycleRejectedStep = resolved?.recycleRejected ?? (() => recycleRejectedSlotOrders());
+    const recycleRejected = async () => {
+      if (!on("recycle")) return { recycledSlotIds: [] as string[], exhaustedSlotIds: [] as string[] };
+      try {
+        const result = await recycleRejectedStep();
+        mark("recycle", true, `заменено доноров: ${result.recycledSlotIds.length}`);
+        return result;
+      } catch (error) {
+        mark("recycle", false, errorNote(error));
+        throw error;
+      }
+    };
     const materializeSlots = resolved?.materializeSlots ?? ((runNow) => materializePlanSlots(runNow));
     const prepareSlots =
       resolved?.prepareSlots ?? ((runNow) => prepareUpcomingPlannedSlots(runNow, 7));
@@ -711,17 +749,40 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
     const syncSummary = await syncCabinet();
     const notifyNewReplies = resolved?.notifyNewReplies ??
       (resolved?.syncCabinet ? undefined : (runNow: Date) => notifyGglWebmasterReplies(runNow, { generateDraft: generateGglWebmasterReplyDraft }));
-    let operationalAlertsSent = await notifyNewReplies?.(now).catch((error: unknown) => {
-      console.error("[gogetlinks-cron] webmaster reply notifications failed:", error);
+    let operationalAlertsSent = 0;
+    if (notifyNewReplies && on("replies")) {
+      operationalAlertsSent += await notifyNewReplies(now).then((count) => {
+        mark("replies", true, `уведомлений: ${count}`);
+        return count;
+      }).catch((error: unknown) => {
+        console.error("[gogetlinks-cron] webmaster reply notifications failed:", error);
+        mark("replies", false, errorNote(error));
+        return 0;
+      });
+    }
+    const notifyPlacementsStep = resolved?.notifyPlacements ?? (resolved?.syncCabinet ? undefined : notifyGglPlacementEvents);
+    const notifyPlacements = notifyPlacementsStep && on("placements") ? notifyPlacementsStep : undefined;
+    operationalAlertsSent += await notifyPlacements?.(now).then((count) => {
+      mark("placements", true, `уведомлений: ${count}`);
+      return count;
+    }).catch((error: unknown) => {
+      console.error("[gogetlinks-cron] placement notifications failed:", error);
+      mark("placements", false, errorNote(error));
       return 0;
     }) ?? 0;
-    const notifyPlacements = resolved?.notifyPlacements ?? (resolved?.syncCabinet ? undefined : notifyGglPlacementEvents);
-    operationalAlertsSent += await notifyPlacements?.(now).catch((error: unknown)=>{ console.error("[gogetlinks-cron] placement notifications failed:",error); return 0; }) ?? 0;
-    const reopenCampaign = resolved?.reopenCampaign ?? (resolved?.syncCabinet ? undefined : reopenWesetupCampaignIfClosed);
+    const reopenCampaignStep = resolved?.reopenCampaign ?? (resolved?.syncCabinet ? undefined : reopenWesetupCampaignIfClosed);
+    const reopenCampaign = reopenCampaignStep && on("reopen") ? reopenCampaignStep : undefined;
     const campaignState = await reopenCampaign?.().catch((error: unknown) => {
       console.error("[gogetlinks-cron] campaign reopen failed:", error);
       return "failed" as const;
     });
+    if (campaignState) {
+      mark(
+        "reopen",
+        campaignState !== "failed",
+        campaignState === "reopened" ? "кампания открыта снова" : campaignState === "open" ? "кампания открыта" : "не удалось открыть",
+      );
+    }
     if (campaignState === "reopened" || campaignState === "failed") {
       const dedupeKey = `campaign-${campaignState}-${formatUtcDateKey(toUtcMidnightMs(now))}`;
       if (!(await wasAlertSentRecently("ggl-campaign-closed", dedupeKey, now).catch(() => false))) {
@@ -743,12 +804,29 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
       }
     }
     const recycled = await recycleRejected();
-    await materializeSlots(now);
-    const preparation = await prepareSlots(now);
-    const runAutopilot = resolved?.runAutopilot ?? (resolved?.syncCabinet ? undefined : runGglAutopilot);
-    await runAutopilot?.(now).catch((error: unknown) => {
-      console.error("[gogetlinks-cron] autopilot failed:", error);
-    });
+    let preparation = { prepared: 0, skipped: 0 };
+    if (on("prepare")) {
+      try {
+        await materializeSlots(now);
+        preparation = await prepareSlots(now);
+        mark("prepare", true, `подготовлено: ${preparation.prepared}, не удалось: ${preparation.skipped}`);
+      } catch (error) {
+        mark("prepare", false, errorNote(error));
+        throw error;
+      }
+    }
+    const runAutopilotStep = resolved?.runAutopilot ?? (resolved?.syncCabinet ? undefined : runGglAutopilot);
+    if (runAutopilotStep && on("autopilot")) {
+      await runAutopilotStep(now).then((result) => {
+        const summary = result as { scheduled?: number; bought?: number; skipped?: number } | undefined;
+        mark("autopilot", true, summary
+          ? `запланировано: ${summary.scheduled ?? 0}, куплено: ${summary.bought ?? 0}, пропущено: ${summary.skipped ?? 0}`
+          : null);
+      }).catch((error: unknown) => {
+        console.error("[gogetlinks-cron] autopilot failed:", error);
+        mark("autopilot", false, errorNote(error));
+      });
+    }
 
     // Step 5: Evaluate operational & financial alerts (fire-and-forget safe)
     let lowBalanceAlertSent = false;
@@ -839,27 +917,41 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
     }
 
     // Placement watch: independent, failure-isolated, disabled with an injected test sync.
-    const watchSteps: Array<[string, ((runNow: Date) => Promise<number>) | undefined]> = [
-      ["placement auto-inspection", resolved?.autoInspectPlacements ?? (resolved?.syncCabinet ? undefined : autoInspectGglPlacements)],
-      ["live link recheck", resolved?.recheckLiveLinks ?? (resolved?.syncCabinet ? undefined : recheckLiveGglLinks)],
-      ["webmaster reminders", resolved?.remindWebmasters ?? (resolved?.syncCabinet ? undefined : remindOverdueGglWebmasters)],
+    const watchSteps: Array<[GglAutomationId, string, ((runNow: Date) => Promise<number>) | undefined]> = [
+      ["inspect", "placement auto-inspection", resolved?.autoInspectPlacements ?? (resolved?.syncCabinet ? undefined : autoInspectGglPlacements)],
+      ["recheck", "live link recheck", resolved?.recheckLiveLinks ?? (resolved?.syncCabinet ? undefined : recheckLiveGglLinks)],
+      ["remind", "webmaster reminders", resolved?.remindWebmasters ?? (resolved?.syncCabinet ? undefined : remindOverdueGglWebmasters)],
     ];
-    const watchResults = await Promise.all(watchSteps.map(async ([label, step]) => {
-      try { return (await step?.(now)) ?? 0; }
-      catch (error) { console.error(`[gogetlinks-cron] ${label} failed:`, error instanceof Error ? error.message : "unknown"); return 0; }
+    const watchResults = await Promise.all(watchSteps.map(async ([id, label, step]) => {
+      if (!step || !on(id)) return 0;
+      try {
+        const count = await step(now);
+        mark(id, true, `уведомлений: ${count}`);
+        return count;
+      } catch (error) {
+        console.error(`[gogetlinks-cron] ${label} failed:`, error instanceof Error ? error.message : "unknown");
+        mark(id, false, errorNote(error));
+        return 0;
+      }
     }));
     operationalAlertsSent += watchResults.reduce((sum, count) => sum + count, 0);
     // Per-slot approve buttons (admins only); custom test syncs opt in explicitly.
-    const notifySlotApprovals = resolved?.notifySlotApprovals ??
+    const notifySlotApprovalsStep = resolved?.notifySlotApprovals ??
       (resolved?.syncCabinet ? undefined : (runNow: Date, dateKey: string) => notifyGglSlotsReadyForApproval(runNow, dateKey));
-    operationalAlertsSent += await notifySlotApprovals?.(now, pendingSummary.dateKey).catch((error: unknown) => {
+    const notifySlotApprovals = notifySlotApprovalsStep && on("approval_buttons") ? notifySlotApprovalsStep : undefined;
+    operationalAlertsSent += await notifySlotApprovals?.(now, pendingSummary.dateKey).then((count) => {
+      mark("approval_buttons", true, `сообщений: ${count}`);
+      return count;
+    }).catch((error: unknown) => {
       console.error("[gogetlinks-cron] slot approval notifications failed:", error);
+      mark("approval_buttons", false, errorNote(error));
       return 0;
     }) ?? 0;
 
     // Daily 10:00 MSK digest, once per Moscow date.
     let dailyDigestSent = false;
-    const loadDailyDigest = resolved?.loadDailyDigest ?? (resolved?.syncCabinet ? undefined : defaultLoadDailyDigest);
+    const loadDailyDigestStep = resolved?.loadDailyDigest ?? (resolved?.syncCabinet ? undefined : defaultLoadDailyDigest);
+    const loadDailyDigest = loadDailyDigestStep && on("digest") ? loadDailyDigestStep : undefined;
     const digestWindow = loadDailyDigest ? resolveGglDigestWindow(now) : null;
     if (loadDailyDigest && digestWindow && !(await safeCheckRecent("ggl-daily-digest", digestWindow.dateKey))) {
       try {
@@ -877,10 +969,18 @@ export async function runGglCronPass(deps?: GglCronDeps): Promise<GglCronResult>
           notifyDelegatedSeoUsers(digestText, digestOpts).catch(() => false),
         ]);
         dailyDigestSent = adminOk || seoOk;
+        mark("digest", dailyDigestSent, dailyDigestSent ? "сводка отправлена" : "не удалось отправить");
       } catch (error) {
         console.error("[gogetlinks-cron] daily digest failed:", error);
+        mark("digest", false, errorNote(error));
       }
     }
+
+    const recordAutomationRuns = resolved?.recordAutomationRuns ??
+      (resolved?.syncCabinet ? undefined : (runNow: Date, steps: typeof runs) => recordGglAutomationRuns(runNow, steps));
+    await recordAutomationRuns?.(now, runs).catch((error: unknown) => {
+      console.error("[gogetlinks-cron] failed to record automation runs:", error);
+    });
 
     return {
       skipped: false,
