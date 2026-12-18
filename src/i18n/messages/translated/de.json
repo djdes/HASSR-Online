@@ -7312,6 +7312,14 @@
       "hint": "Organisationen des Kontos: heutige Journale, Salden, eigene 14 Tage"
     }
   },
+  "miniAppUpdates": {
+    "android": {
+      "title": "Version {version} ist verfügbar · Build {build}",
+      "hint": "Öffnen Sie die heruntergeladene APK-Datei und bestätigen Sie das Update.",
+      "update": "Aktualisieren",
+      "later": "Später"
+    }
+  },
   "miniToday": {
     "title": "Heute",
     "loading": "Aufgaben werden geladen…",

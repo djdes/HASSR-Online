@@ -24192,6 +24192,12 @@ export type MessageContract = {
     }
   },
   "miniAppUpdates": {
+    "android": {
+      "title": "Доступна версия {version} · сборка {build}",
+      "hint": "Откройте скачанный APK и подтвердите установку обновления.",
+      "update": "Обновить",
+      "later": "Позже"
+    },
     "gate": {
       "title": "Обновите приложение",
       "description": "Эта версия устарела. Обновите WeSetup в {store} — это займёт минуту.",

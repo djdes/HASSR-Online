@@ -25,6 +25,7 @@ import type { MiniRoleGroup } from "@/lib/mini-role";
 import type { MiniNavItem } from "@/app/mini/_lib/nav-items";
 
 import { AppUpdateGate } from "./app-update-gate";
+import { AndroidUpdateOffer } from "./android-update-offer";
 import { EdgeBack } from "./edge-back";
 import { MiniNav } from "./mini-nav";
 import { MiniServiceWorkerRegister } from "./mini-sw-register";
@@ -187,6 +188,7 @@ export async function MiniAppShell({
                 paddingBottom: "max(7rem, calc(var(--mini-safe-b) + 6rem))",
               }}
             >
+              <AndroidUpdateOffer />
               <AnnouncementBanner
                 announcement={announcement}
                 variant="mini"
