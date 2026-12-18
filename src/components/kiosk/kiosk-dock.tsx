@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { House, QrCode, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { KIOSK_DOCK_ID } from "@/lib/kiosk-links";
+
 /** Куда ведёт кнопка: адрес (`native` — обычная ссылка, со страниц вне приложения) или действие на месте. */
 export type KioskDockAction = { href: string; native?: boolean } | { onClick: () => void };
 
@@ -42,6 +44,7 @@ export function KioskDock({
   const t = useTranslations("navigation.kiosk.dock");
   return (
     <nav
+      id={KIOSK_DOCK_ID}
       aria-label={t("label")}
       data-kiosk-dock
       data-testid="kiosk-dock"
@@ -61,6 +64,14 @@ export function KioskDock({
       </div>
     </nav>
   );
+}
+
+/**
+ * Первый кадр новой страницы ждёт панель (`KIOSK_DOCK_ID`): React поднимает эту ссылку в `<head>`.
+ * Только там, где панель точно есть в HTML страницы, — иначе первый кадр ждал бы конца страницы.
+ */
+export function KioskDockExpect() {
+  return <link rel="expect" href={`#${KIOSK_DOCK_ID}`} blocking="render" />;
 }
 
 function DockButton({

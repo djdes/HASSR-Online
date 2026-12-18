@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Планшет: кнопки и текст крупнее — экран смотрят с расстояния. -->
+<resources>
+    <dimen name="qr_button">56dp</dimen>
+    <dimen name="qr_torch">68dp</dimen>
+    <dimen name="qr_title_text">24sp</dimen>
+    <dimen name="qr_hint_text">18sp</dimen>
+    <dimen name="qr_frame_max">440dp</dimen>
+</resources>

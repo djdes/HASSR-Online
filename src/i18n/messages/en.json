@@ -18135,7 +18135,12 @@
       "point": "Point at a QR code",
       "close": "Close scanner",
       "starting": "Starting camera…",
-      "hint": "The code on a journal or equipment sticker"
+      "hint": "The code on a journal or equipment sticker",
+      "torchOn": "Turn on the flashlight",
+      "torchOff": "Turn off the flashlight",
+      "wrongCode": "That is not the right code — point at a WeSetup sticker",
+      "deniedApp": "Camera access is blocked. Allow the camera for WeSetup in your phone settings.",
+      "openSettings": "Open settings"
     },
     "uv": {
       "title": "UV lamp operating log",
@@ -29324,7 +29329,10 @@
       "geoUnsupported": "Geolocation is not supported by the browser",
       "geoDenied": "Allow location access in the browser settings and try again.",
       "addLocation": "Add current location",
-      "uploadsDuringInspection": "File upload is available while taking an inspection."
+      "uploadsDuringInspection": "File upload is available while taking an inspection.",
+      "scanClose": "Close the scanner",
+      "torchOn": "Turn on the flashlight",
+      "torchOff": "Turn off the flashlight"
     },
     "checklistInspectionClient": {
       "loadFailed": "Could not load the inspection",
@@ -36381,7 +36389,10 @@
       "close": "Close the scanner",
       "dialog": "QR scanner",
       "hint": "A sticker on a fridge, a room, a lamp or a journal poster.",
-      "cameraError": "Could not start the camera. Allow the app to use the camera in the device settings or pick the object from the list."
+      "cameraError": "Could not start the camera. Allow the app to use the camera in the device settings or pick the object from the list.",
+      "torchOn": "Turn on the flashlight",
+      "torchOff": "Turn off the flashlight",
+      "wrongCode": "This is not a WeSetup sticker — point at the QR code of a fridge, a room or a journal"
     },
     "status": {
       "ready": "Ready to work offline",
@@ -36401,7 +36412,8 @@
       "sent": "Offline records sent: {count}",
       "stuck": "Records not sent: {count}",
       "stuckHint": "Open the list and decide what to do with them.",
-      "open": "Open"
+      "open": "Open",
+      "backgroundSent": "Sent while the app was closed: {count}"
     },
     "manager": {
       "title": "Offline work",

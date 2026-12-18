@@ -77,7 +77,7 @@ export function KioskScannerProvider({ children }: { children: ReactNode }) {
   return (
     <ScannerContext.Provider value={value}>
       {children}
-      <QrCameraSheet open={open} onClose={() => setOpen(false)} onResult={onResult} />
+      <QrCameraSheet open={open} onClose={() => setOpen(false)} onResult={onResult} wrongMessage={t("wrongQr")} />
       {open && wrongQr
         ? createPortal(
             <div

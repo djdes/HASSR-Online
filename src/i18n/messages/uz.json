@@ -18135,7 +18135,12 @@
       "point": "QR kodga qarating",
       "close": "Skanerni yopish",
       "starting": "Kamera yoqilmoqda…",
-      "hint": "Jurnal yoki uskuna yorlig‘idagi kod"
+      "hint": "Jurnal yoki uskuna yorlig‘idagi kod",
+      "torchOn": "Chiroqni yoqish",
+      "torchOff": "Chiroqni o‘chirish",
+      "wrongCode": "Bu kerakli kod emas — WeSetup yorlig‘iga qarating",
+      "deniedApp": "Kameraga ruxsat berilmagan. Telefon sozlamalarida WeSetup uchun kameraga ruxsat bering.",
+      "openSettings": "Sozlamalarni ochish"
     },
     "uv": {
       "title": "UV chiroq ishlashini hisobga olish jurnali",
@@ -29324,7 +29329,10 @@
       "geoUnsupported": "Brauzer geolokatsiyani qo‘llab-quvvatlamaydi",
       "geoDenied": "Brauzer sozlamalarida geolokatsiyaga ruxsat bering va qayta urinib ko‘ring.",
       "addLocation": "Joriy geolokatsiyani qo‘shish",
-      "uploadsDuringInspection": "Fayllarni yuklash tekshiruv o‘tkazilayotganda mavjud."
+      "uploadsDuringInspection": "Fayllarni yuklash tekshiruv o‘tkazilayotganda mavjud.",
+      "scanClose": "Skanerni yopish",
+      "torchOn": "Chiroqni yoqish",
+      "torchOff": "Chiroqni o‘chirish"
     },
     "checklistInspectionClient": {
       "loadFailed": "Tekshiruvni yuklab bo‘lmadi",
@@ -36381,7 +36389,10 @@
       "close": "Skanerni yopish",
       "dialog": "QR skaneri",
       "hint": "Muzlatgich, xona, lampadagi stiker yoki jurnal plakati.",
-      "cameraError": "Kamerani yoqib boʻlmadi. Qurilma sozlamalarida ilovaga kameradan foydalanishga ruxsat bering yoki obyektni roʻyxatdan tanlang."
+      "cameraError": "Kamerani yoqib boʻlmadi. Qurilma sozlamalarida ilovaga kameradan foydalanishga ruxsat bering yoki obyektni roʻyxatdan tanlang.",
+      "torchOn": "Chiroqni yoqish",
+      "torchOff": "Chiroqni oʻchirish",
+      "wrongCode": "Bu WeSetup stikeri emas — muzlatgich, xona yoki jurnal QR-kodiga qarating"
     },
     "status": {
       "ready": "Aloqasiz ishlashga tayyor",
@@ -36401,7 +36412,8 @@
       "sent": "Aloqasiz yozuvlar yuborildi: {count}",
       "stuck": "Ketmagan yozuvlar: {count}",
       "stuckHint": "Roʻyxatni oching va ular bilan nima qilishni hal qiling.",
-      "open": "Ochish"
+      "open": "Ochish",
+      "backgroundSent": "Ilova yopiq paytida yuborilgan yozuvlar: {count}"
     },
     "manager": {
       "title": "Aloqasiz ishlash",

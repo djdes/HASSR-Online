@@ -1,0 +1,11 @@
+## npm run i18n:types (generated files unchanged after regeneration)
+28f7a5da28bf380e8edac6fec78adb55d45bdc3713188159ea9d8c9e58f9cd53  src/i18n/message-contract.d.ts
+841bd56d3bde8c6ff1a2dfd3c6029fd05a894bda82e879c2c22654b6cc1adaec  src/i18n/equipment-fill-ru.generated.ts
+
+## npm run i18n:check
+# tests 109
+# suites 1
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0

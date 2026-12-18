@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Родной сканер QR (QrScannerPlugin). Заголовок и подсказку обычно присылает
+     сайт на языке человека; здесь — русские тексты на случай, если не прислал. -->
+<resources>
+    <string name="qr_scanner_title">Наведите камеру на QR-код</string>
+    <string name="qr_scanner_hint">Код в рамке прочитается сам</string>
+    <string name="qr_scanner_close">Закрыть сканер</string>
+    <string name="qr_scanner_torch_on">Включить фонарик</string>
+    <string name="qr_scanner_torch_off">Выключить фонарик</string>
+    <string name="qr_scanner_wrong">Это не тот код — наведите на наклейку WeSetup</string>
+
+    <dimen name="qr_button">48dp</dimen>
+    <dimen name="qr_torch">60dp</dimen>
+    <dimen name="qr_title_text">20sp</dimen>
+    <dimen name="qr_hint_text">16sp</dimen>
+    <dimen name="qr_frame_max">340dp</dimen>
+</resources>

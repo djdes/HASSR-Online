@@ -1,0 +1,43 @@
+{
+  "webScanner": {
+    "nativeBridge": false,
+    "dialog": "Сканирование QR-кода",
+    "video": [
+      640,
+      480
+    ]
+  },
+  "toast": {
+    "text": "Пока приложение было закрыто, отправлено записей: 3",
+    "calls": [
+      [
+        "consumeReport"
+      ],
+      [
+        "setQueue",
+        {
+          "pending": 0
+        }
+      ],
+      [
+        "consumeReport"
+      ],
+      [
+        "consumeReport"
+      ],
+      [
+        "setQueue",
+        {
+          "pending": 0
+        }
+      ]
+    ]
+  },
+  "syncPage": {
+    "status": 200,
+    "reports": [
+      "{\"sent\":0,\"pending\":0,\"stuck\":0}"
+    ],
+    "visibleText": ""
+  }
+}

@@ -1,0 +1,131 @@
+/*
+ * Лёгкий режим и переходы между страницами
+ * (спека `.agent/tasks/app-native-smooth-2026-12-17`, AC8–AC9).
+ *
+ * `data-lite` на <html> ставит скрипт до первой отрисовки
+ * (`src/lib/device-lite.ts`): слабые планшеты и телефоны — 2–3 ГБ памяти,
+ * 4 ядра. Здесь выключено то, что на них стоит дороже всего. `!important`
+ * нужен, чтобы перебить и значения анимаций (они сильнее обычных правил), и
+ * стили, которые подключаются позже этого файла (`mini-theme.css`).
+ */
+
+/* 1. Без «матового стекла». Размытие того, что под поверхностью, считается
+ *    заново на каждом кадре прокрутки. Нижнее меню, нижняя панель планшета и
+ *    тосты и так почти непрозрачные (96–97 %) — без размытия они выглядят так
+ *    же; подложка окон просто затемняет страницу. */
+html[data-lite] *,
+html[data-lite] *::before,
+html[data-lite] *::after,
+html[data-lite] ::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 2. Без «проявления через размытие»: остаются прозрачность и сдвиг.
+ *    Список сверяет `lite-mode.test.ts` со всеми анимациями `blur()` в
+ *    `globals.css`. Вкладки (`MotionRuntime`) не размываются в самом скрипте. */
+html[data-lite]
+  :is(
+    .motion-swap,
+    .motion-swap-block,
+    .motion-pop,
+    .motion-spinner,
+    .motion-faq-body,
+    .tariff-cell,
+    .hero-mark,
+    .hero-title,
+    .hero-point,
+    .hero-cta,
+    .hero-trust,
+    .motion-submit-label,
+    .motion-fab-label
+  ),
+html[data-lite].landing-motion-ready .landing-page > :is(section, footer) {
+  filter: none !important;
+}
+
+/* 3. Без каскадов появления: экран сразу в конечном виде. */
+html[data-lite] :is([data-motion-stagger], [data-mini-stagger]) > * {
+  animation: none !important;
+}
+
+/* 4. Скелетон — ровная серая плашка без бегущего блика: блик перерисовывает
+ *    каждую полосу на каждом кадре. */
+html[data-lite] .skeleton-shimmer::after {
+  content: none !important;
+}
+html[data-lite] .mini-skeleton-bar {
+  animation: none !important;
+  background: var(--mini-skeleton-base) !important;
+}
+
+/* 5. Переход между страницами (полная загрузка в пределах сайта): старая
+ *    страница растворяется, новая проявляется с лёгким подъёмом за 200 мс
+ *    (`PAGE_TRANSITION_MS`). Шапка, нижнее меню и панель планшета —
+ *    отдельные слои: они не едут вместе со страницей, меняется только их
+ *    содержимое. Лёгкий режим, «Без анимации» и «Уменьшить движение»
+ *    переход пропускают (`pageswap` / `pagereveal` в `device-lite.ts`;
+ *    системное «Уменьшить движение» — ещё и этим `@media`). Браузер без View
+ *    Transitions правило не понимает и просто открывает страницу. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  html:not([data-lite]):not([data-view-still]) :is(.mini-topbar, [data-testid="offline-app"] > header) {
+    view-transition-name: wesetup-topbar;
+  }
+  html:not([data-lite]):not([data-view-still]) .mini-nav-rail {
+    view-transition-name: wesetup-nav;
+  }
+  html:not([data-lite]):not([data-view-still]) [data-kiosk-dock] > div {
+    view-transition-name: wesetup-dock;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    animation-fill-mode: both;
+  }
+  ::view-transition-old(root) {
+    animation-name: wesetup-page-out;
+  }
+  ::view-transition-new(root) {
+    animation-name: wesetup-page-in;
+  }
+  /* Сложение, как у перехода браузера по умолчанию (его анимации заменены своими): прозрачности
+   * старой и новой страниц в сумме дают 1, и середина перехода не темнеет и не светлеет. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: plus-lighter;
+  }
+}
+
+/* 6. Смена экрана общего планшета без загрузки страницы — главная, проверка,
+ *    настройки (`mini/kiosk/template.tsx`) и экраны работы без связи
+ *    (`offline-app.tsx`): новый экран проявляется за 0,2 с. Только прозрачность:
+ *    сдвиг или фильтр сделали бы обёртку опорой для `position: fixed` внутри
+ *    экрана. Это дёшево и в лёгком режиме; «Без анимации» и «Уменьшить
+ *    движение» обнуляют длительность (`view-prefs.css`). */
+.kiosk-page-enter {
+  animation: kiosk-page-in 0.2s ease-out backwards;
+}
+@keyframes kiosk-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wesetup-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wesetup-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

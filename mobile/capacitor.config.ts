@@ -43,8 +43,14 @@ const config: CapacitorConfig = {
     allowsLinkPreview: false,
   },
   plugins: {
+    // Заставка держится, пока страница не готова: сайт сам закрывает её по
+    // DOMContentLoaded (src/lib/device-lite.ts, offline.html). Раньше она
+    // уходила ровно через 0,8 с и на медленной сети открывала пустой экран;
+    // 4 с — потолок на случай, если страница так и не ответила (дальше —
+    // полоса загрузки сверху и экран «Нет связи»). Уход — растворение 200 мс.
     SplashScreen: {
-      launchShowDuration: 800,
+      launchShowDuration: 4000,
+      launchFadeOutDuration: 200,
       launchAutoHide: true,
       backgroundColor: "#0b1024",
       showSpinner: false,

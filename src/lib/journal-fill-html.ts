@@ -13,8 +13,9 @@ import { TIME_OFFSET_CHIPS } from "@/lib/journal-fill-hints";
 import { suggestionKey, type NameSuggestionMeta } from "@/lib/name-suggestions";
 import type { TaskFormField, TaskFormSchema } from "@/lib/tasksflow-adapters/task-form";
 import { QR_PIN_OK_HTML, QR_PIN_UI_CSS, QR_REMEMBER_LABEL, qrCheckHtml } from "@/lib/qr-pin-ui";
-import { QR_MOTION_CSS } from "@/lib/qr-motion-css";
-import { KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
+import { QR_MOTION_CSS, QR_PAGE_TRANSITION_CSS } from "@/lib/qr-motion-css";
+import { deviceLiteBootstrapCode } from "@/lib/device-lite";
+import { KIOSK_DOCK_ID, KIOSK_HOME_HREF, KIOSK_INSPECTION_HREF, KIOSK_SCAN_HREF } from "@/lib/kiosk-links";
 
 /**
  * QR-форма журнала как обычный серверный HTML: без React-загрузчика,
@@ -216,7 +217,8 @@ h2{font-size:21px;letter-spacing:-.02em;margin:0;font-weight:600}
 .os-empty h2{margin-bottom:8px}
 .os-empty .muted{margin-bottom:14px}
 ${QR_PIN_UI_CSS}
-${QR_MOTION_CSS}`;
+${QR_MOTION_CSS}
+${QR_PAGE_TRANSITION_CSS}`;
 
 /** Подпись под полем с отметкой «Обслуживание»/«Ремонт» — одна для сервера и инлайн-скрипта. */
 export function statusMarkNote(status: ColdEquipmentStatus): string {
@@ -409,6 +411,7 @@ export function renderPage(params: {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1024">
+<script>${deviceLiteBootstrapCode()}</script>
 <title>${esc(params.title)} — ${esc(params.orgName)}</title>
 <style>${QR_FILL_CSS}</style>
 </head>
@@ -446,7 +449,7 @@ const DOCK_SCAN = DOCK_SVG(`<rect width="5" height="5" x="3" y="3" rx="1"/><rect
  */
 export function renderKioskDock(labels: KioskDockLabels): string {
   return `<div class="kd-space" aria-hidden="true"></div>
-<nav class="kd" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
+<nav class="kd" id="${KIOSK_DOCK_ID}" aria-label="${esc(labels.label)}" data-kiosk-dock data-testid="kiosk-dock"><div class="kd-bar">
 <a class="kd-btn" href="${KIOSK_HOME_HREF}" data-testid="kiosk-dock-home">${DOCK_HOME}<span>${esc(labels.home)}</span></a>
 <a class="kd-btn kd-scan" href="${esc(KIOSK_SCAN_HREF)}" data-testid="kiosk-dock-scan">${DOCK_SCAN}<span>${esc(labels.scan)}</span></a>
 <a class="kd-btn" href="${KIOSK_INSPECTION_HREF}" data-testid="kiosk-dock-inspection">${DOCK_INSPECTION}<span>${esc(labels.inspection)}</span></a>
@@ -466,11 +469,18 @@ export function renderKioskDock(labels: KioskDockLabels): string {
 </style>`;
 }
 
-/** Ставит панель планшета в конец готовой страницы (перед `</body>`). */
+/**
+ * Ставит панель планшета в конец готовой страницы (перед `</body>`), а в `<head>` — ожидание панели:
+ * первый кадр не рисуется, пока она не прочитана, и переход между страницами снимает её на обеих
+ * сторонах — панель стоит на месте (`KIOSK_DOCK_ID`).
+ */
 export function withKioskDock(page: string, labels: KioskDockLabels): string {
   const at = page.lastIndexOf("</body>");
   if (at < 0) return page;
-  return `${page.slice(0, at)}${renderKioskDock(labels)}\n${page.slice(at)}`;
+  let out = `${page.slice(0, at)}${renderKioskDock(labels)}\n${page.slice(at)}`;
+  const head = out.indexOf("</head>");
+  if (head >= 0) out = `${out.slice(0, head)}<link rel="expect" href="#${KIOSK_DOCK_ID}" blocking="render">\n${out.slice(head)}`;
+  return out;
 }
 
 const BACK_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`;

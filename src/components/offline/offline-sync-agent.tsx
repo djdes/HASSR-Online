@@ -6,10 +6,13 @@ import { toast } from "sonner";
 
 import { useTranslations } from "next-intl";
 
+import { refreshNativeOfflineShell } from "@/lib/offline/native-agent";
 import { noteDeliveredRecords, refreshOfflineData, sendOfflineHeartbeat } from "@/lib/offline/refresh";
 import { setOfflineValue, isOfflineStoreAvailable } from "@/lib/offline/store";
 import { flushOfflineQueue } from "@/lib/offline/sync";
 import { OFFLINE_APP_PATH } from "@/lib/offline/types";
+
+import { NativeOfflineQueueReporter } from "./native-offline-queue-reporter";
 
 /** Device-side state of the cached offline screen, read by the status line in the profile. */
 export const OFFLINE_SHELL_STATE_KEY = "shell";
@@ -82,6 +85,8 @@ export function OfflineSyncAgent({ deviceUserId }: { deviceUserId?: string | nul
       void setOfflineValue(OFFLINE_SHELL_STATE_KEY, { ok: data.ok === true, at: Date.now(), error: data.error } satisfies OfflineShellState).catch(() => undefined);
       // A failed download is retried on the next tick (new deploy mid-download, flaky network).
       if (data.ok !== true) shellAsked.current = false;
+      // Android app: its own copy of the screen in app files, independent of the WebView cache.
+      else void refreshNativeOfflineShell();
     }
 
     const onVisible = () => {
@@ -103,5 +108,6 @@ export function OfflineSyncAgent({ deviceUserId }: { deviceUserId?: string | nul
     };
   }, [userId]);
 
-  return null;
+  // Android app: queue size for background delivery, and what left while the app was closed.
+  return <NativeOfflineQueueReporter announce />;
 }
