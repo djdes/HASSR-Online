@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { authOptions } from "@/lib/auth";
 import { signBrakerageRows, type BrakerageSignEntry } from "@/lib/brakerage-signatures";
+import { canEditDishNames } from "@/lib/brakerage-qr-role";
 import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
@@ -36,6 +37,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .slice(0, 200)
     .map((item) => ({
       rowId: String(item.rowId),
+      ...(typeof item.productName === "string" ? { productName: item.productName.replace(/\s+/g, " ").trim() } : {}),
+      ...(typeof item.originalProductName === "string" ? { originalProductName: item.originalProductName } : {}),
       ...(typeof item.grade === "string" && item.grade.trim() ? { grade: item.grade.trim().slice(0, 80) } : {}),
       ...(item.releaseAllowed === "yes" || item.releaseAllowed === "no" ? { releaseAllowed: item.releaseAllowed } : {}),
       ...(typeof item.portionWeight === "string" ? { portionWeight: item.portionWeight.slice(0, 20) } : {}),
@@ -45,7 +48,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const org = await db.organization.findUnique({ where: { id: organizationId }, select: { timezone: true } });
   const signer = await db.user.findFirst({
     where: { id: session.user.id, organizationId },
-    select: { id: true, name: true },
+    select: { id: true, name: true, role: true, canEditBrakerageDishes: true },
   });
   if (!signer) return NextResponse.json({ error: "Подписывают только члены комиссии этого журнала" }, { status: 403 });
   const target = await db.journalDocument.findFirst({ where: { id, organizationId }, select: { buildingId: true } });
@@ -56,6 +59,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     documentId: id,
     organizationId,
     signer,
+    canRenameDish: canEditDishNames(signer),
     method: "session",
     entries,
     timeZone: org?.timezone,
@@ -79,6 +83,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       journalTimes: result.rows,
     },
   });
-  const document = await db.journalDocument.findUnique({ where: { id }, select: { config: true } });
+  const document = await db.journalDocument.findUnique({ where: { id, organizationId }, select: { config: true } });
   return NextResponse.json({ signed: result.signed, config: document?.config ?? null });
 }

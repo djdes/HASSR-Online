@@ -148,8 +148,7 @@ export async function handleBrakerageList(ctx: {
       const value = posted.get(name);
       return typeof value === "string" ? value : undefined;
     };
-    // Права по ролям: зав правит блюдо/время/выход/оценку, комиссия — оценку
-    // и время бракеража; «Допущено»/«Не допущено» — подпись (brakerage-qr-post).
+    // Name corrections by authorized signers are applied in the signing transaction.
     const { editsByDoc, signsByDoc, error } = parseBrakerageListPost(field, list.rows, role, {
       isFinished: ctx.isFinished,
       gradeValues: list.gradeOptions.map((option) => option.value),
@@ -179,6 +178,7 @@ export async function handleBrakerageList(ctx: {
         organizationId: ctx.orgId,
         signer: { id: employee.id, name: employee.name },
         method: "qr",
+        canRenameDish: role.canRenameDish,
         entries,
         timeZone: ctx.timezone,
         ip: clientIp(ctx.request),

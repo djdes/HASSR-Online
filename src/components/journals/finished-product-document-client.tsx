@@ -172,6 +172,7 @@ type Props = {
   serverTodayKey?: string;
   /** Руководитель: в прошлых днях окна отмечает подписи комиссии сам. */
   canManagePastSignatures?: boolean;
+  canRenameDish?: boolean;
   /** Кто открыл документ: член комиссии видит «Подписать» в полосе выделения. */
   currentUserId?: string | null;
   commissionDeclined?: boolean;
@@ -422,6 +423,7 @@ export function FinishedProductDocumentClient({
   pastDays = null,
   serverTodayKey = "",
   canManagePastSignatures = false,
+  canRenameDish = false,
 }: Props) {
   const t = useTranslations("finishedProduct");
   const locale = useLocale() as Locale;
@@ -1007,9 +1009,13 @@ export function FinishedProductDocumentClient({
             {withProductName ? (
               <div className="space-y-2">
                 <Label className="text-[13px] font-medium text-[#3c4053]">{t("fields.product")}</Label>
-                <SuggestInput ariaLabel={t("fields.product")} value={draftRow.productName} options={productOptions} onChange={pickProductName} />
+                {signAsMember && !canRenameDish ? (
+                  <p>{draftRow.productName}</p>
+                ) : (
+                  <SuggestInput ariaLabel={t("fields.product")} value={draftRow.productName} options={productOptions} onChange={pickProductName} />
+                )}
                 {/* Последние блюда — одним касанием, без открытия списка. */}
-                {productOptions.length > 0 ? (
+                {(!signAsMember || canRenameDish) && productOptions.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5" aria-label={t("fields.recentNames")}>
                     {productOptions.slice(0, 6).map((name) => {
                       const current = draftRow.productName === name;
@@ -1632,7 +1638,14 @@ export function FinishedProductDocumentClient({
     if (signAsMember && brakerageCommentRequired(draftRow.organoleptic) && !draftNoteEdited) { toast.error(jt("ownCommentRequired")); return; }
     if (canSign && !editingRowId) return;
     if (signAsMember && canSign && withCommission && !manualSignOpen) {
-      const signed = await signRows([{ rowId: draftRow.id, grade: draftRow.organoleptic, note: draftNoteEdited ? draftRow.note : "", rejectionTime: brakerageTimeDigits(draftRow.rejectionTime) }]);
+      const originalProductName = config.rows.find(row => row.id === draftRow.id)?.productName;
+      const signed = await signRows([{
+        rowId: draftRow.id,
+        ...(canRenameDish && draftRow.productName !== originalProductName ? { productName: draftRow.productName, originalProductName } : {}),
+        grade: draftRow.organoleptic,
+        note: draftNoteEdited ? draftRow.note : "",
+        rejectionTime: brakerageTimeDigits(draftRow.rejectionTime),
+      }]);
       if (signed === null) return;
       toast.success(t("commission.signedDish", { name: draftRow.productName || t("commission.dishFallback") }));
       setSignAsMember(false);

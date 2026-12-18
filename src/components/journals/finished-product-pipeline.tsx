@@ -902,7 +902,8 @@ function RatingPicker({
             <button
               key={opt.value}
               type="button"
-              onClick={() => onChange(opt.value)}
+              aria-pressed={isSel}
+              onClick={() => onChange(isSel ? "" : opt.value)}
               className={`rounded-2xl border-2 px-2.5 py-2 text-[12.5px] font-medium transition-all ${
                 isSel ? tone : idle
               }`}
