@@ -55,7 +55,7 @@
     {
       "round": 9,
       "run": "wf_b57de026-77f",
-      "result": "R8-1, R8-2 PASS; 2 confirmed low items (sanitary-day checker key; departed equipment-cleaning controller)",
+      "result": "R8-1, R8-2 PASS; 2 confirmed low items (sanitary-day checker key; departed equipment-cleaning controller) — fixed; final state: every AC PASS",
       "fixes": "problems.md R9-1, R9-2"
     }
   ],
@@ -146,7 +146,7 @@
     "eslint_changed": "0 errors, warnings only in untouched lines (same as master)",
     "targeted_unit_tests": "raw/unit-tests-fix9.txt — 256 files, 1829 tests, 0 failures",
     "test_gate_first_run": "full suite pass 9777 fail 6, all 6 fixed (raw/test-gate.log)",
-    "test_gate_final": "pending — after merging origin/master",
+    "test_gate_final": "raw/test-gate-final.log — npm run test:gate after merging origin/master (0156043e2): escalated to the full suite (core file src/lib/user-roles.ts), pass=9915, fail=0; typecheck exit 0 after prisma generate",
     "ac8_probe": "raw/ac8-probe-round3.txt, raw/ac8-probe-round4-defaults.txt"
   },
   "deviations": [

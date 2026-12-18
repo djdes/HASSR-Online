@@ -216,6 +216,9 @@ plus 4 regressions; all are fixed (`problems.md`), the sections below describe t
   untouched lines); `raw/unit-tests-fix8.txt` — 256 files, 1829 tests, 0 failures.
 - After the round-8 fixes: typecheck exit 0; eslint on changed files 0 errors;
   `raw/unit-tests-fix9.txt` — 256 files, 1829 tests, 0 failures.
+- After the round-9 fixes, committed and merged with `origin/master` (0156043e2): `prisma generate`,
+  typecheck exit 0; `npm run test:gate` escalated to the full suite (core file
+  `src/lib/user-roles.ts`) — `raw/test-gate-final.log`: pass=9915, fail=0.
 
 ## Noted for Phase 3
 - The «Заведующий / Шеф» description says journals are hidden, but the section table shows the
