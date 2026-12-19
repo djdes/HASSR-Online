@@ -250,7 +250,15 @@
         ]
       }
     },
-    "commands": {},
+    "commands": {
+      "typecheck": "exit 0 after round-2 fixes (raw/phase2-typecheck-r2.log) and after merging origin/master 143294ec9 (raw/phase2-typecheck-final.log)",
+      "pre_commit_full_suite": "pass=10110 fail=0 (escalated: 237 related test files)",
+      "test_gate_final": "raw/phase2-test-gate-final.log — npm run test:gate after merging origin/master 143294ec9, escalated (core src/lib/auth.ts), pass=10133 fail=0",
+      "test_gate_r1": "raw/phase2-test-gate-r1.log — pass=10092 fail=0",
+      "eslint_changed": "0 errors on 152 changed files (raw/phase2-eslint-r1.log)",
+      "i18n": "npm run i18n:locales, npm run i18n:types, generate-qr-fill-fallback after merge — no diff; i18n-types --check clean",
+      "live_probes": "raw/phase2-live-probe.txt, raw/phase2-max-probe.txt"
+    },
     "deviations": [
       "Phase 2 readings P2-A … P2-K (problems.md): home «Роль» in member organizations, master cabinet is not a channel workspace, canManageSettings ignored, control group / observer channel rules."
     ]

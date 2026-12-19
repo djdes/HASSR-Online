@@ -307,8 +307,10 @@ Tests: `management-recipients`, `org-alert-delivery`, `telegram-delivery-policy`
 
 ## Commands (Phase 2)
 - `npm run typecheck` — exit 0 (`raw/phase2-typecheck-r1.log`, again after round-1 fixes).
-- `npm run test:gate` — escalated to the full suite (core `auth.ts`), pass=10092 fail=0
-  (`raw/phase2-test-gate-r1.log`); rerun before merge.
+- `npm run test:gate` — escalated to the full suite (core `auth.ts`): round 1 pass=10092 fail=0
+  (`raw/phase2-test-gate-r1.log`); pre-commit full run pass=10110 fail=0; final run after merging
+  `origin/master` 143294ec9 pass=10133 fail=0 (`raw/phase2-test-gate-final.log`).
+- `npm run typecheck` after the merge — exit 0 (`raw/phase2-typecheck-final.log`).
 - eslint on 152 changed files — 0 errors (`raw/phase2-eslint-r1.log`).
 - `node scripts/i18n-types.mjs --check`, `i18n-seed-locales.ts --check` — clean.
 - Live probes on the local smoke DB: `raw/phase2-live-probe.txt`, `raw/phase2-max-probe.txt`.
