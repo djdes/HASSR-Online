@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Plug, RefreshCw, X } from "lucide-react";
+import { Check, Loader2, Plug, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { formatDate, isLocale } from "@/i18n/locales";
@@ -35,7 +35,7 @@ export function PosterSettingsClient({
   const [editing, setEditing] = useState(view === null);
   const [token, setToken] = useState("");
   const [options, setOptions] = useState<IikoOptions>(initialOptions);
-  const [busy, setBusy] = useState<"connect" | "disconnect" | "sync" | null>(null);
+  const [busy, setBusy] = useState<"connect" | "disconnect" | null>(null);
 
   async function connect() {
     setBusy("connect");
@@ -68,25 +68,6 @@ export function PosterSettingsClient({
       if (!res.ok) throw new Error("disconnect");
       toast.success(t("disconnected"));
       setEditing(true);
-      router.refresh();
-    } catch {
-      toast.error(t("errors.failed"));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function sync() {
-    setBusy("sync");
-    try {
-      const res = await fetch("/api/edo/sync", { method: "POST" });
-      const body = (await res.json().catch(() => null)) as
-        | { results?: Array<{ provider: string; ok: boolean; error: string | null; created: number; losses?: number; products?: number }> }
-        | null;
-      const result = body?.results?.find((item) => item.provider === "poster");
-      if (!res.ok || !result) throw new Error("sync");
-      if (!result.ok) toast.error(result.error ?? t("errors.failed"));
-      else toast.success(t("synced", { invoices: String(result.created), losses: String(result.losses ?? 0), products: String(result.products ?? 0) }));
       router.refresh();
     } catch {
       toast.error(t("errors.failed"));
@@ -176,16 +157,6 @@ export function PosterSettingsClient({
             </form>
           ) : (
             <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void sync()}
-                disabled={busy !== null}
-                className="inline-flex h-10 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#4a5bf0] disabled:opacity-60"
-                data-poster-sync
-              >
-                {busy === "sync" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
-                {busy === "sync" ? t("syncing") : t("sync")}
-              </button>
               <button
                 type="button"
                 onClick={() => setEditing(true)}

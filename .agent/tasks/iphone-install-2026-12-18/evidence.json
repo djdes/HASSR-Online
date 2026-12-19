@@ -1,0 +1,194 @@
+{
+  "task": "iphone-install-2026-12-18",
+  "branch": "claude/iphone-install-179762397318950",
+  "base": "0156043e2 (origin/master when the branch was cut); origin/master 05c93d09b (#614) merged in 13dbd2399 without conflicts",
+  "checkedAt": "2026-12-18T23:50Z",
+  "verifier": "Fresh read-only verification (verdict.json): PASS with minor findings F1-F4; fixes and decisions in problems.md; all checks rerun on 8ed7ed855 (after the master merge)",
+  "acceptance": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/iphone/page.tsx:54",
+        "src/app/en/iphone/page.tsx",
+        "src/app/uz/iphone/page.tsx",
+        "src/i18n/site-locale.ts:26",
+        "src/lib/iphone-install.ts:33",
+        "src/lib/iphone-install.test.ts",
+        "raw/web/dev-http/http-results.json#pages",
+        "raw/web/dev-http/http-results.json#sitemap-mentions-iphone",
+        "raw/web/dev/results.json#iphone-en",
+        "raw/web/dev/results.json#iphone-uz",
+        "raw/web/dev-after-merge/results.json",
+        "raw/web/dev-http-after-merge/http-results.json"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/pwa-install-metadata.ts",
+        "src/lib/pwa-install-metadata.test.ts",
+        "src/app/mini/layout.tsx",
+        "src/app/iphone/page.tsx:63",
+        "raw/web/dev-http/http-results.json#pages",
+        "raw/web/mini-head-dev-vs-prod.txt",
+        "raw/web/dev-after-merge/results.json",
+        "raw/web/dev-http-after-merge/http-results.json"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/iphone-install.ts:116",
+        "src/app/iphone/page.tsx:94",
+        "src/app/iphone/iphone-install-client.tsx",
+        "src/lib/iphone-install.test.ts",
+        "raw/web/dev/results.json#standalone-ios",
+        "raw/web/dev/results.json#standalone-display-mode",
+        "raw/web/dev/results.json#wesetup-app",
+        "raw/web/dev-after-merge/results.json",
+        "raw/web/dev-http-after-merge/http-results.json"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/iphone-install.ts:92",
+        "src/lib/iphone-install.test.ts",
+        "src/app/iphone/iphone-install.css",
+        "raw/web/dev/results.json",
+        "raw/web/iphone-browser.js",
+        "raw/web/dev-after-merge/results.json",
+        "raw/web/dev-http-after-merge/http-results.json"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "src/lib/app-links.ts:155",
+        "src/lib/app-links.ts:168",
+        "src/lib/app-links.test.ts",
+        "src/app/api/app-qr/[target]/route.ts",
+        "src/app/api/app-qr/[target]/route.test.ts",
+        "src/components/public/app-stores-teaser.tsx",
+        "raw/web/dev-http/http-results.json#qr",
+        "raw/web/dev-http/qr-iphone-ru.svg",
+        "raw/web/dev/results.json#landing",
+        "raw/web/dev-after-merge/results.json",
+        "raw/web/dev-http-after-merge/http-results.json"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "src/components/public/app-stores-teaser.tsx:94",
+        "src/i18n/public-ui-localization.test.ts",
+        "raw/web/dev/results.json#landing",
+        "src/i18n/messages/translated/de.json",
+        "src/i18n/messages/translated/fr.json",
+        "src/i18n/messages/translated/tg.json",
+        "src/i18n/messages/translated/hy.json",
+        "problems.md#F1"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/download/ios/route.ts",
+        "src/app/download/ios/route.test.ts",
+        "src/lib/robots-txt.ts:174",
+        "src/lib/relative-redirect.test.ts",
+        "raw/web/dev-http/http-results.json#redirects",
+        "raw/web/dev-after-merge/results.json",
+        "raw/web/dev-http-after-merge/http-results.json"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "evidence": [
+        "src/i18n/messages/ru.json",
+        "src/i18n/messages/en.json",
+        "src/i18n/messages/uz.json",
+        "src/i18n/message-contract.d.ts",
+        "raw/i18n-check.tail.log",
+        "raw/i18n-check-after-merge.tail.log",
+        "raw/i18n-seed-locales-check-after-merge.log"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "evidence": [
+        "src/app/iphone/iphone-install.css",
+        "raw/web/dev/results.json#iphone-safari18",
+        "raw/web/dev/results.json#iphone-dark",
+        "raw/web/dev/results.json#iphone-320",
+        "raw/web/f3-measure.json",
+        "raw/web/f3-measure.js",
+        "raw/web/dev-after-merge/results.json#iphone-320",
+        "raw/web/dev-after-merge/results.json#iphone-dark",
+        "problems.md#F3"
+      ]
+    },
+    "AC10": {
+      "status": "PASS",
+      "evidence": [
+        "raw/typecheck-npm.log",
+        "raw/typecheck-full-12gb.log",
+        "raw/test-gate.log",
+        "raw/tests-targeted.log",
+        "raw/eslint.log",
+        "raw/typecheck-after-merge.log",
+        "raw/test-gate-after-merge.log",
+        "raw/tests-targeted-after-merge.log",
+        "raw/tests-targeted-after-merge.files.txt",
+        "raw/prod/extra-checks.md#deploy-run-50411326852 (Type-check & Targeted tests, Full Tests 1/4-4/4: success)"
+      ]
+    },
+    "AC11": {
+      "status": "PASS",
+      "evidence": [
+        "raw/prod/extra-checks.md",
+        "raw/prod/http/http-results.json",
+        "raw/prod/http/qr-iphone-ru.svg",
+        "raw/prod/browser/results.json",
+        "raw/prod/f3-measure.json",
+        "raw/prod/http-check.log",
+        "raw/prod/browser.log"
+      ]
+    }
+  },
+  "commands": {
+    "npm run typecheck": "exit 0",
+    "tsc --max-old-space-size=12288 -p tsconfig.typecheck.json": "exit 0",
+    "npm run test:gate": "escalated to full suite: pass=9882 fail=0",
+    "targeted node --test (23 files)": "132/132",
+    "npm run i18n:check": "109/109",
+    "npx eslint (18 files)": "1 pre-existing error in src/i18n/public-ui-localization.test.ts (also on master)",
+    "node raw/web/iphone-browser.js http://localhost:3000 raw/web/dev": "problems: []",
+    "python3 raw/web/http-check.py http://localhost:3000 raw/web/dev-http": "problems: []",
+    "after merge: npm run i18n:types": "no changes",
+    "after merge: npm run i18n:check": "109/109",
+    "after merge: npx tsx scripts/i18n-seed-locales.ts --check": "exit 0",
+    "after merge: npm run typecheck": "exit 0",
+    "after merge: npm run test:gate": "escalated to full suite: pass=9926 fail=0",
+    "after merge: targeted node --test (24 files)": "103/103",
+    "after merge: node raw/web/iphone-browser.js http://localhost:3000 raw/web/dev-after-merge": "problems: []",
+    "after merge: python3 raw/web/http-check.py http://localhost:3000 raw/web/dev-http-after-merge": "problems: []",
+    "F3: SHOTS=raw/web/dev node raw/web/f3-measure.js > raw/web/f3-measure.json": "320px: icon 47.1x47.1, label one line, scrollWidth 320; 360/390px: 52x52",
+    "prod: python3 raw/web/http-check.py https://wesetup.ru raw/prod/http": "problems: []",
+    "prod: VIA_CURL=1 node raw/web/iphone-browser.js https://wesetup.ru raw/prod/browser": "problems: []",
+    "prod: VIA_CURL=1 node raw/web/f3-measure.js https://wesetup.ru": "320px: 47.1x47.1, one-line label, scrollWidth 320"
+  },
+  "headChecked": "8ed7ed855",
+  "problems": "problems.md: F1 fixed (6492b4e8d), F2 fixed (6492b4e8d), F3 fixed (8ed7ed855), F4 kept as specified in AC5",
+  "production": {
+    "mergedAs": "bdbfe52aa27b6ada258a1226b9c586dfbb02e1de (squash of PR #615)",
+    "deployRun": "50411326852 success",
+    "buildInfo": "fullBuildId bdbfe52aa27b6ada258a1226b9c586dfbb02e1de",
+    "checkedAt": "2026-12-19T00:28Z",
+    "http": "problems: [] (pages 200 with install tags, QR decodes to https://wesetup.ru/iphone|/en/iphone|/uz/iphone, /download/ios 307 by cookie, IPHONE 404, sitemap without iphone)",
+    "browser": "problems: [] (14 device scenarios + landing dialog), via curl",
+    "dialogQrDecoded": "https://wesetup.ru/iphone",
+    "appleIcon": "200 image/png, 180x180 RGB",
+    "f3": "320px icon 47.1x47.1, label one line, no horizontal scroll"
+  }
+}

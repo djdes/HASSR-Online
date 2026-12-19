@@ -4764,19 +4764,24 @@
     },
     "appStores": {
       "title": "Բջջային հավելված",
-      "description": "Սկանավորեք QR կպչուկները և վարեք մատյանները հեռախոսից։ Android՝ RuStore-ում կամ APK ֆայլով, iPhone և Google Play՝ շուտով։",
+      "description": "Սկանավորեք QR կպչուկները և վարեք մատյանները հեռախոսից։ Android՝ RuStore-ում կամ APK ֆայլով, iPhone՝ կայքից, առանց App Store-ի։ Google Play՝ շուտով։",
       "rustoreLabel": "WeSetup-ը RuStore-ում",
       "apk": "Ներբեռնել APK",
+      "iphoneLabel": "Ինչպես տեղադրել WeSetup-ը iPhone-ում",
       "qr": "QR կոդ՝ ներբեռնելու համար",
       "qrTitle": "Ներբեռնեք WeSetup-ը հեռախոսում",
       "qrLeadRustore": "Հեռախոսի տեսախցիկն ուղղեք կոդին — WeSetup-ը կբացվի RuStore-ում։",
       "qrLeadApk": "Հեռախոսի տեսախցիկն ուղղեք կոդին — կներբեռնվի APK ֆայլը։ Եթե հեռախոսը հարցնի, թույլատրեք տեղադրումը։",
+      "qrLeadIphone": "iPhone-ի տեսախցիկն ուղղեք կոդին — կբացվի տեղադրման էջը։ WeSetup-ը կհայտնվի գլխավոր էկրանին՝ սովորական հավելվածի պես։",
       "qrSource": "Որտեղից ներբեռնել",
       "qrApkTab": "APK ֆայլ",
       "qrAutoUpdateTitle": "Ինքնաշխատ թարմացումով",
       "qrAutoUpdate": "Նոր էկրաններն ու գործառույթները գալիս են ինքնուրույն — հավելվածը նորից տեղադրելու կարիք չկա։",
+      "qrIphoneTitle": "Հավելվածի պես",
+      "qrIphone": "Պատկերակ գլխավոր էկրանին, ամբողջ էկրանով, թարմացվում է ինքնուրույն։ App Store և Apple ID պետք չեն։",
       "qrAltRustore": "QR կոդ՝ RuStore-ում WeSetup-ի հղումով",
-      "qrAltApk": "QR կոդ՝ WeSetup-ի APK ֆայլի հղումով"
+      "qrAltApk": "QR կոդ՝ WeSetup-ի APK ֆայլի հղումով",
+      "qrAltIphone": "QR կոդ՝ WeSetup-ը iPhone-ում տեղադրելու հղումով"
     },
     "registrationErrors": {
       "invalidEmail": "Նշեք էլեկտրոնային փոստի ճիշտ հասցե",
@@ -7263,6 +7268,10 @@
     "android": {
       "title": "Հասանելի է {version} տարբերակը · հավաքածու {build}",
       "hint": "Բացեք ներբեռնված APK ֆայլը և հաստատեք թարմացումը։",
+      "direct": "Թարմացումը կներբեռնվի այստեղ։ Այնուհետև հաստատեք տեղադրումը Android-ում։",
+      "downloading": "Թարմացումը ներբեռնվում է · {percent}%",
+      "failed": "Չհաջողվեց թարմացնել հավելվածը։ Կրկին փորձեք։",
+      "permission": "Սեղմեք «Թարմացնել» և Android-ի կարգավորումներում թույլատրեք տեղադրումը WeSetup-ից։",
       "update": "Թարմացնել",
       "later": "Ավելի ուշ"
     }

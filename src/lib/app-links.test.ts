@@ -165,16 +165,27 @@ test("ссылки на приложение с сайта: RuStore — осно
   assert.ok(existsSync(new URL("../app/download/android/route.ts", import.meta.url)), "маршрут /download/android есть");
 });
 
-test("QR для скачивания: RuStore — основное приложение, APK — абсолютная ссылка сайта", () => {
+test("QR для скачивания: RuStore — основное приложение, APK и iPhone — абсолютные ссылки сайта", () => {
   // Переключатель в окне идёт в этом порядке: RuStore — по умолчанию.
-  assert.deepEqual([...APP_DOWNLOAD_QR_TARGETS], ["rustore", "apk"]);
+  assert.deepEqual([...APP_DOWNLOAD_QR_TARGETS], ["rustore", "apk", "iphone"]);
   assert.equal(appDownloadQrPayload("rustore", "https://wesetup.ru"), ANDROID_RUSTORE_URL);
+  assert.equal(appDownloadQrPayload("rustore", "https://wesetup.ru", "en"), ANDROID_RUSTORE_URL);
   // Телефон открывает ссылку из QR сам — путь без адреса сайта ему ничего не скажет.
   assert.equal(appDownloadQrPayload("apk", "https://wesetup.ru"), "https://wesetup.ru/download/android");
   assert.equal(appDownloadQrPayload("apk", "https://wesetup.ru/"), "https://wesetup.ru/download/android");
+  assert.equal(appDownloadQrPayload("apk", "https://wesetup.ru", "uz"), "https://wesetup.ru/download/android");
+  // iPhone: инструкция на языке окна — у телефона, который сканирует, своего выбора ещё нет.
+  assert.equal(appDownloadQrPayload("iphone", "https://wesetup.ru"), "https://wesetup.ru/iphone");
+  assert.equal(appDownloadQrPayload("iphone", "https://wesetup.ru/", "ru"), "https://wesetup.ru/iphone");
+  assert.equal(appDownloadQrPayload("iphone", "https://wesetup.ru", "en"), "https://wesetup.ru/en/iphone");
+  assert.equal(appDownloadQrPayload("iphone", "https://wesetup.ru", "uz"), "https://wesetup.ru/uz/iphone");
+  // У этих языков своей страницы нет (`/de/…` на сайте — 404) — русская.
+  assert.equal(appDownloadQrPayload("iphone", "https://wesetup.ru", "de"), "https://wesetup.ru/iphone");
   for (const target of APP_DOWNLOAD_QR_TARGETS) assert.ok(isAppDownloadQrTarget(target), target);
-  for (const other of ["ios", "RUSTORE", "", "toString", "constructor"]) assert.equal(isAppDownloadQrTarget(other), false, other);
+  for (const other of ["ios", "RUSTORE", "IPHONE", "", "toString", "constructor"]) assert.equal(isAppDownloadQrTarget(other), false, other);
   assert.equal(appDownloadQrImagePath("apk", "uz"), "/api/app-qr/apk?locale=uz");
   assert.equal(appDownloadQrImagePath("rustore", "ru"), "/api/app-qr/rustore?locale=ru");
+  assert.equal(appDownloadQrImagePath("iphone", "en"), "/api/app-qr/iphone?locale=en");
   assert.ok(existsSync(new URL("../app/api/app-qr/[target]/route.ts", import.meta.url)), "маршрут картинки QR есть");
+  assert.ok(existsSync(new URL("../app/iphone/page.tsx", import.meta.url)), "страница /iphone есть");
 });

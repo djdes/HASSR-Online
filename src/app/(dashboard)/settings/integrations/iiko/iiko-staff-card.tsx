@@ -1,6 +1,8 @@
 "use client";
+import { ManualMatches } from "./manual-matches";
+import { ImportSteps,field } from "@/components/shared/import-controls";
 
-import { useState } from "react";
+import { useState,useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Loader2, Users } from "lucide-react";
@@ -8,6 +10,7 @@ import { toast } from "sonner";
 
 type Kind = "hire" | "link" | "update" | "dismiss";
 type RunResult = {
+  version:string;
   mode: "preview" | "apply";
   summary: { unchanged: number };
   actions: Array<{ kind: Kind | "points"; fullName: string; detail: string | null }>;
@@ -36,6 +39,10 @@ const PROBLEMS = new Set(["no_position", "dismissed_in_wesetup", "ambiguous_name
 export function IikoStaffCard({ positions }: { positions: Array<{ id: string; name: string }> }) {
   const t = useTranslations("supplyEdo.iiko.staff");
   const router = useRouter();
+  const c=useTranslations("importCenter");
+  const match=useRef<((name:string)=>void)|null>(null);
+  const [filter,setFilter]=useState({name:"",position:"",status:"linkOnly"});
+  const [confirmDismiss,confirm]=useState(false);
   const [defaultPositionId, setDefaultPositionId] = useState("");
   const [busy, setBusy] = useState<"preview" | "apply" | null>(null);
   const [result, setResult] = useState<RunResult | null>(null);
@@ -46,16 +53,17 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
       const res = await fetch("/api/settings/supply/iiko/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, defaultPositionId: defaultPositionId || null }),
+        body: JSON.stringify({ mode,...filter,version:result?.version,confirmDismiss, defaultPositionId: defaultPositionId || null }),
       });
       const body = (await res.json().catch(() => null)) as (RunResult & { error?: string }) | null;
       if (!res.ok || !body?.summary) {
-        toast.error(body?.error ?? t("failed"));
+        setResult(null);toast.error(res.status===409?c("conflict"):body?.error ?? t("failed"));
         return;
       }
-      setResult(body);
+      setResult(body);confirm(false);
       if (mode === "apply") {
-        toast.success(t("applied"));
+        window.dispatchEvent(new Event("imports-changed"));
+        if(body.errors.length)toast.error(t("failed"));else toast.success(t("applied"));
         router.refresh();
       }
     } catch {
@@ -68,20 +76,27 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
   const actions = result?.actions.filter((action): action is RunResult["actions"][number] & { kind: Kind } => action.kind !== "points") ?? [];
 
   return (
-    <section className={CARD} data-iiko-staff>
+    <section id="iiko-staff" className={CARD} data-iiko-staff>
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#eef1ff] text-[#5566f6]">
           <Users className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-[#0b1024]">{t("title")}</h2>
-          <p className="mt-1 text-[14px] leading-relaxed text-[#6f7282]">{t("hint")}</p>
+          <ManualMatches domain="staff" ref={match}/>
+          <p className="mt-1 text-[14px] leading-relaxed text-[#6f7282]">{filter.status==="linkOnly"?c("linkHelp"):t("hint")}</p>
 
-          <label className="mt-4 block max-w-[420px] text-[13px] text-[#3c4053]">
+          <ImportSteps step={result?.mode==="apply"?3:result?2:1}/>
+          <fieldset disabled={!!busy} className="flex flex-wrap gap-2" onChange={()=>{setResult(null);confirm(false)}}>
+            <select className={field} aria-label={c("status")} value={filter.status} onChange={e=>setFilter({...filter,status:e.target.value})}>{(["linkOnly","active","new","dismissed","all"] as const).map(k=><option key={k} value={k}>{c(k)}</option>)}</select>
+            <input maxLength={200} className={field} aria-label={c("person")} placeholder={c("person")} value={filter.name} onChange={e=>setFilter({...filter,name:e.target.value})}/>
+            <input maxLength={200} className={field} aria-label={c("position")} placeholder={c("position")} value={filter.position} onChange={e=>setFilter({...filter,position:e.target.value})}/>
+          </fieldset>
+          <label hidden={filter.status==="linkOnly"} className="mt-4 block max-w-[420px] text-[13px] text-[#3c4053]">
             {t("defaultPosition")}
             <select
               value={defaultPositionId}
-              onChange={(event) => setDefaultPositionId(event.target.value)}
+              disabled={!!busy} onChange={(event) => {setDefaultPositionId(event.target.value);setResult(null);confirm(false)}}
               className="mt-1 h-11 w-full rounded-2xl border border-[#dcdfed] bg-white px-3 text-[14px] text-[#0b1024] outline-none focus:border-[#5566f6] focus:ring-4 focus:ring-[#5566f6]/15"
               data-iiko-staff-default
             >
@@ -94,13 +109,14 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
             </select>
           </label>
 
+          {result?.mode==="preview"&&actions.some(a=>a.kind==="dismiss")&&<label className="mt-3 block"><input type="checkbox" checked={confirmDismiss} onChange={e=>confirm(e.target.checked)}/> {c("confirmDismiss")}</label>}
           <div className="mt-4 flex flex-wrap gap-2">
             {(["preview", "apply"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => void run(mode)}
-                disabled={busy !== null || (mode === "apply" && !result)}
+                disabled={busy !== null || (mode === "apply" && (result?.mode!=="preview"||!actions.length||(!confirmDismiss&&actions.some(a=>a.kind==="dismiss"))))}
                 className={`inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-[14px] font-medium transition-colors disabled:opacity-60 ${
                   mode === "apply"
                     ? "bg-[#5566f6] text-white hover:bg-[#4a5bf0]"
@@ -131,8 +147,8 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
                     </div>
                     <ul className="mt-1.5 flex flex-wrap gap-1.5">
                       {items.map((item, index) => (
-                        <li key={`${item.fullName}-${index}`} className={`rounded-full px-3 py-1 text-[13px] ${KIND_TONE[kind]}`}>
-                          {item.fullName}
+                        <li key={`$<button type="button" className="underline" title={c("manual")} onClick={()=>match.current?.(item.fullName)}>{item.fullName}</button>-${index}`} className={`rounded-full px-3 py-1 text-[13px] ${KIND_TONE[kind]}`}>
+                          <button type="button" className="underline" title={c("manual")} onClick={()=>match.current?.(item.fullName)}>{item.fullName}</button>
                           {item.detail ? <span className="opacity-75"> · {item.detail}</span> : null}
                         </li>
                       ))}
@@ -153,7 +169,7 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
                   <ul className="mt-1.5 space-y-1 text-[13px] text-[#3c4053]">
                     {result.problems.map((problem, index) => (
                       <li key={`${problem.fullName}-${index}`}>
-                        <b className="font-medium">{problem.fullName}</b> —{" "}
+                        <button type="button" className="font-medium underline" title={c("manual")} onClick={()=>match.current?.(problem.fullName)}>{problem.fullName}</button> —{" "}
                         {PROBLEMS.has(problem.reason) ? t(`problem.${problem.reason as "no_position"}`) : problem.reason}
                       </li>
                     ))}

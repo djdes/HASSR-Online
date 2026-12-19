@@ -1,7 +1,9 @@
+import { withDirectory } from "@/lib/imports/directory";
 import type { SabyAppSession } from "@/lib/edo/saby/rpc";
 import { SabyRpcError, describeSabyError } from "@/lib/edo/saby/rpc";
 import { createSabyCaller, type SabySessionStore } from "@/lib/edo/saby/session";
 import { buildingTargets } from "@/lib/building-targets";
+import { mappedProducts } from "@/lib/imports/matching.server";
 import { db } from "@/lib/db";
 import { decryptSecret, encryptSecret } from "@/lib/integration-crypto";
 
@@ -120,8 +122,9 @@ export async function syncSupplyConnection(
       // Склад документа → точка (настройки iiko, 2026-11-01).
       const storeMap = readIikoStorePoints(connection.storePoints).map;
       const livePoints = new Set((await buildingTargets(organizationId)).filter((id): id is string => id !== null));
-      counters = await syncIikoData({
-        client: createIikoClient({ ...creds, serverUrl }, { fetch: fetchImpl }),
+      const client=createIikoClient({ ...creds, serverUrl }, { fetch: fetchImpl });
+      counters = await syncIikoData({ mapProducts:await mappedProducts(organizationId),
+        client:{withSession:work=>client.withSession(session=>work(withDirectory(session,organizationId,connection.credentialsEnc)))},
         fromDate,
         toDate: now.toISOString().slice(0, 10),
         options: readIikoOptions(creds.options),
@@ -221,10 +224,12 @@ export async function syncOrganizationSupply(
   const now = options.now ?? new Date();
   const connections = await db.supplyConnection.findMany({
     where: { organizationId },
-    select: { id: true, lastSyncAt: true },
+    select: { id: true, provider:true, lastSyncAt: true },
   });
   const results: ConnectionSyncResult[] = [];
   for (const connection of connections) {
+    // When the manager configured a schedule, opening the inbox must not trigger other feeds.
+    if (options.minIntervalMs && connection.provider==="iiko" && await db.platformSetting.findUnique({where:{key:"imports:schedule:"+organizationId+":"+connection.id},select:{key:true}})) continue;
     if (
       options.minIntervalMs &&
       connection.lastSyncAt &&

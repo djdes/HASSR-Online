@@ -8,10 +8,13 @@ import { performOffboarding } from "@/lib/offboarding";
 import { bumpSessionVersion } from "@/lib/session-version";
 import { createStaffMember } from "@/lib/staff-create";
 import { assertPublicBaseUrl, UnsafeUrlError } from "@/lib/supply/safe-url";
+import { recordImport,personnelState,personnelDigest } from "@/lib/imports/history.server";
 import { orgTodayKey } from "@/lib/timezone";
 
 import { createZupClient, ZupError, type FetchLike } from "./odata";
-import { planHrSync, summarizePlan, type HrAction, type HrEmployee, type HrPlan, type HrPlanSummary } from "./plan";
+import { reviewEmployees } from "../imports/matching";
+import { decisions } from "../imports/matching.server";
+import { normalizeName,planHrSync, summarizePlan, type HrAction, type HrEmployee, type HrPlan, type HrPlanSummary } from "./plan";
 import {
   collectDepartments,
   departmentKey,
@@ -170,19 +173,41 @@ export async function runHrSync(input: {
   defaultPositionId: string | null;
   actor?: HrActor | null;
   source?: HrSource;
+  updatesOnly?: boolean;
+  pendingReview?:number;
+  roster?: HrEmployee[];
+  only?: "link"|"hire";
+  verifyPlan?: (actions:HrAction[],updates:HrPointUpdate[])=>void;
 }): Promise<HrRunResult> {
   const { organizationId } = input;
   const source = input.source ?? "1c";
   const meta = SOURCE[source];
   const state = await loadState(organizationId, source);
+  const manual=source==="iiko"?await decisions(organizationId,"staff"):{};
+  const review=source==="iiko"?reviewEmployees((input.roster??input.employees).filter(e=>manual[e.externalId]!=="-")):new Set<string>();
+  const linked=new Map(state.links.map(l=>[l.externalId,l.userId]));
+  const reserved=new Set(state.links.map(l=>l.userId));
+  const held:HrEmployee[]=[];
+  const employees=source!=="iiko"?input.employees:input.employees.filter(e=>{
+    if(Object.hasOwn(manual,e.externalId))return false;
+    const existing=linked.get(e.externalId);
+    if(e.archived&&!existing)return false;
+    if(review.has(e.externalId)||(!existing&&state.users.some(u=>reserved.has(u.id)&&normalizeName(u.name)===normalizeName(e.fullName)))){
+      held.push(e);return false;
+    }
+    return true;
+  });
   const plan = planHrSync({
-    employees: input.employees,
+    employees,
     links: state.links,
     users: state.users,
     positions: state.positions,
     defaultPositionId: input.defaultPositionId,
     today: state.today,
   });
+  for(const employee of held)plan.problems.push({employee,reason:"ambiguous_name"});
+  if(source==="iiko")plan.actions=plan.actions.filter(a=>a.kind!=="update"||linked.has(a.employee.externalId));
+  if(input.only) plan.actions=plan.actions.filter(a=>a.kind===input.only);
 
   // Подразделения для экрана сопоставления — при каждом прогоне.
   if (source === "1c" && state.hasConnection) {
@@ -224,6 +249,7 @@ export async function runHrSync(input: {
     updates: pointPlan.updates.map((update) => ({ ...update, fullName: nameOf.get(update.externalId) })),
     problems: [...pointPlan.problems, ...hireProblems],
   };
+  input.verifyPlan?.(plan.actions,points.updates);
   if (input.mode === "preview") return describe(plan, points, "preview", []);
 
   const actor = { id: input.actor?.id ?? meta.actor.id, name: input.actor?.name ?? meta.actor.name };
@@ -231,8 +257,13 @@ export async function runHrSync(input: {
   const userById = new Map(state.users.map((user) => [user.id, user]));
   const errors: string[] = [];
   const done: HrAction[] = [];
+  const reversible=plan.actions.every(a=>a.kind==="update"||a.kind==="link") && !points.updates.some(u=>u.changed);
+  const ids=[...new Set(plan.actions.flatMap(a=>a.kind==="update"||a.kind==="link"?[a.userId]:[]))];
+  const externalIds=[...new Set(plan.actions.map(a=>a.employee.externalId))];
+  const previous=reversible&&ids.length?await personnelState(db,organizationId,ids,externalIds):null;
 
   for (const action of plan.actions) {
+    if(input.updatesOnly && (action.kind!=="update" || !state.links.some(link=>link.userId===action.userId && link.externalId===action.employee.externalId))) continue;
     try {
       if (action.kind === "hire") {
         const buildingIds = hirePoints(points, action.employee);
@@ -302,7 +333,7 @@ export async function runHrSync(input: {
   }
 
   // Остальные встреченные сотрудники — отметить, что 1С их прислала.
-  const seen = input.employees.map((employee) => employee.externalId);
+  const seen = employees.map((employee) => employee.externalId);
   if (seen.length > 0) {
     await db.hrEmployeeLink.updateMany({ where: { organizationId, externalId: { in: seen } }, data: { lastSeenAt: new Date() } });
   }
@@ -315,6 +346,9 @@ export async function runHrSync(input: {
     entity: "HrConnection",
     details: { ...result.summary, errors: errors.length },
   });
+  const after=previous&&!errors.length&&done.length===plan.actions.length?await personnelState(db,organizationId,ids,externalIds):null;
+  await recordImport(db,organizationId,input.actor?.id??null,source==="1c"?"1c":"staff",result.actions.length,
+    result.problems.length+errors.length+(input.pendingReview??0),after&&previous?{ids,personnel:previous,digest:personnelDigest(after)}:undefined);
   return result;
 }
 
@@ -324,7 +358,7 @@ export class HrSyncError extends Error {}
 export async function runHrConnection(
   organizationId: string,
   mode: "preview" | "apply",
-  options: { actor?: HrActor | null; fetch?: FetchLike } = {},
+  options: { actor?: HrActor | null; fetch?: FetchLike;verifyPlan?:Parameters<typeof runHrSync>[0]["verifyPlan"] } = {},
 ): Promise<HrRunResult> {
   const connection = await db.hrConnection.findUnique({ where: { organizationId } });
   if (!connection?.odataUrl || !connection.credentialsEnc) {
@@ -339,6 +373,7 @@ export async function runHrConnection(
       employees,
       mode,
       defaultPositionId: connection.defaultPositionId,
+      verifyPlan:options.verifyPlan,
       actor: options.actor ?? (connection.createdById ? { id: connection.createdById, name: null } : null),
     });
     await db.hrConnection.update({

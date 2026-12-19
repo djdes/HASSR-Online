@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import { Download } from "lucide-react";
 import { ANDROID_APK_URL, APP_BUNDLE_ID } from "@/lib/app-links";
 import {
-  isAndroidRelease, newerAndroidRelease, reminderKey, reminderPending,
+  isAndroidApk, isAndroidRelease, newerAndroidRelease, reminderKey, reminderPending,
   UPDATE_REMINDER_MS, type AndroidRelease,
 } from "@/lib/android-update";
 import { parseMobileAppUserAgent } from "@/lib/mobile-app";
-import { getNativeBridge } from "@/lib/native-bridge";
+import { getNativeBridge, type ListenerHandle } from "@/lib/native-bridge";
 
 const CHECK_INTERVAL = 60 * 60_000;
 const RESUME_INTERVAL = 5 * 60_000;
@@ -31,6 +31,8 @@ function deferred(release: AndroidRelease) {
 export function AndroidUpdateOffer() {
   const t = useTranslations("miniAppUpdates.android");
   const [offer, setOffer] = useState<AndroidRelease | null>(null);
+  const [percent, setPercent] = useState<number | null>(null);
+  const [failure, setFailure] = useState<"failed" | "permission" | null>(null);
 
   useEffect(() => {
     const app = parseMobileAppUserAgent(navigator.userAgent);
@@ -86,6 +88,35 @@ export function AndroidUpdateOffer() {
 
   if (!offer) return null;
   const title = t("title", { version: offer.version, build: String(offer.build) });
+  const bridge = getNativeBridge();
+  const direct = typeof bridge?.plugin("ApkUpdate")?.install === "function";
+  const primary = "mini-press inline-flex min-h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-[#5566f6] px-2 py-2 text-center text-[16px] font-semibold leading-tight text-white";
+  const label = <><Download className="size-5 shrink-0" aria-hidden />{t("update")}</>;
+
+  async function install() {
+    if (!bridge || !isAndroidApk(offer)) {
+      setFailure("failed");
+      return;
+    }
+    setFailure(null);
+    setPercent(0);
+    let handle: ListenerHandle | null = null;
+    let listening = true;
+    try {
+      handle = await bridge.on("ApkUpdate", "progress", event => {
+        const value = (event as { percent?: unknown })?.percent;
+        if (listening && typeof value === "number" && value >= 0 && value <= 100) setPercent(value);
+      });
+      await bridge.call("ApkUpdate", "install", offer);
+    } catch (error) {
+      setFailure((error as { code?: string })?.code === "permission" ? "permission" : "failed");
+    } finally {
+      listening = false;
+      setPercent(null);
+      void handle?.remove();
+    }
+  }
+
   return (
     <section
       className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--mini-surface-1)] p-4 text-[var(--mini-text)]"
@@ -94,32 +125,36 @@ export function AndroidUpdateOffer() {
     >
       <div className="min-w-0 flex-[1_1_17rem]">
         <h2 className="text-[17px] font-semibold leading-snug">{title}</h2>
-        <p className="mt-1 text-[15px] leading-snug text-[var(--mini-text-secondary)]">{t("hint")}</p>
+        <p role="status" className="mt-1 text-[15px] leading-snug text-[var(--mini-text-secondary)]">
+          {percent !== null ? t("downloading", { percent: String(percent) }) : t(failure ?? (direct ? "direct" : "hint"))}
+        </p>
       </div>
-      <div className="flex min-w-0 flex-[1_1_15rem] gap-2">
-        <a
-          className="mini-press inline-flex min-h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-[#5566f6] px-2 py-2 text-center text-[16px] font-semibold leading-tight text-white"
-          href={ANDROID_APK_URL}
-          rel="noopener noreferrer"
-        >
-          <Download className="size-5 shrink-0" aria-hidden />
-          {t("update")}
-        </a>
-        <button
-          type="button"
-          className="mini-press min-h-12 flex-1 rounded-xl bg-[var(--mini-surface-2)] px-2 py-2 text-[16px] font-semibold leading-tight"
-          onClick={() => {
-            try {
-              localStorage.setItem(reminderKey(offer), String(Date.now() + UPDATE_REMINDER_MS));
-            } catch {
-              // The current offer can still be closed when storage is disabled.
-            }
-            setOffer(null);
-          }}
-        >
-          {t("later")}
-        </button>
-      </div>
+      {percent !== null ? (
+        <progress value={percent} max={100} aria-label={title} className="h-2 min-w-0 flex-[1_1_15rem] accent-[#5566f6]" />
+      ) : (
+        <div className="flex min-w-0 flex-[1_1_15rem] gap-2">
+          {direct ? (
+            <button type="button" className={primary} onClick={install}>{label}</button>
+          ) : (
+            <a className={primary} href={ANDROID_APK_URL} rel="noopener noreferrer">{label}</a>
+          )}
+          <button
+            type="button"
+            className="mini-press min-h-12 flex-1 rounded-xl bg-[var(--mini-surface-2)] px-2 py-2 text-[16px] font-semibold leading-tight"
+            onClick={() => {
+              try {
+                localStorage.setItem(reminderKey(offer), String(Date.now() + UPDATE_REMINDER_MS));
+              } catch {
+                // The current offer can still be closed when storage is disabled.
+              }
+              setOffer(null);
+              setFailure(null);
+            }}
+          >
+            {t("later")}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

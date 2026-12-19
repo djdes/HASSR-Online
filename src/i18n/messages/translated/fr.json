@@ -4762,19 +4762,24 @@
     },
     "appStores": {
       "title": "Application mobile",
-      "description": "Scannez les autocollants QR et tenez les journaux depuis votre téléphone. Android : sur RuStore ou en fichier APK. iPhone et Google Play : bientôt disponible.",
+      "description": "Scannez les autocollants QR et tenez les journaux depuis votre téléphone. Android : sur RuStore ou en fichier APK. iPhone : depuis le site, sans App Store. Google Play : bientôt disponible.",
       "rustoreLabel": "WeSetup sur RuStore",
       "apk": "Télécharger l’APK",
+      "iphoneLabel": "Comment installer WeSetup sur iPhone",
       "qr": "QR code pour télécharger",
       "qrTitle": "Installez WeSetup sur votre téléphone",
       "qrLeadRustore": "Pointez l’appareil photo de votre téléphone vers le code : WeSetup s’ouvrira sur RuStore.",
       "qrLeadApk": "Pointez l’appareil photo de votre téléphone vers le code : le fichier APK sera téléchargé. Si le téléphone le demande, autorisez l’installation.",
+      "qrLeadIphone": "Pointez l’appareil photo de l’iPhone vers le code : la page d’installation s’ouvrira. WeSetup s’ajoute à l’écran d’accueil comme une app ordinaire.",
       "qrSource": "Où télécharger",
       "qrApkTab": "Fichier APK",
       "qrAutoUpdateTitle": "Mises à jour automatiques",
       "qrAutoUpdate": "Les nouveaux écrans et fonctions arrivent d’eux-mêmes — inutile de réinstaller l’application.",
+      "qrIphoneTitle": "Comme une app",
+      "qrIphone": "Une icône sur l’écran d’accueil, en plein écran, mise à jour automatiquement. Ni App Store ni identifiant Apple nécessaires.",
       "qrAltRustore": "QR code avec un lien vers WeSetup sur RuStore",
-      "qrAltApk": "QR code avec un lien vers le fichier APK de WeSetup"
+      "qrAltApk": "QR code avec un lien vers le fichier APK de WeSetup",
+      "qrAltIphone": "QR code avec un lien pour installer WeSetup sur iPhone"
     },
     "registrationErrors": {
       "invalidEmail": "Saisissez une adresse e-mail valide",
@@ -7261,6 +7266,10 @@
     "android": {
       "title": "Version {version} disponible · build {build}",
       "hint": "Ouvrez le fichier APK téléchargé et confirmez la mise à jour.",
+      "direct": "La mise à jour sera téléchargée ici. Confirmez ensuite l’installation dans Android.",
+      "downloading": "Téléchargement de la mise à jour · {percent} %",
+      "failed": "Échec de la mise à jour. Réessayez.",
+      "permission": "Appuyez sur « Mettre à jour » et autorisez les installations depuis WeSetup dans les paramètres Android.",
       "update": "Mettre à jour",
       "later": "Plus tard"
     }

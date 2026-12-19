@@ -1,0 +1,44 @@
+{
+  "problems": [],
+  "qr": {
+    "ru": {
+      "status": 200,
+      "content-type": "image/svg+xml; charset=utf-8",
+      "decoded": "https://wesetup.ru/iphone"
+    },
+    "en": {
+      "status": 200,
+      "content-type": "image/svg+xml; charset=utf-8",
+      "decoded": "https://wesetup.ru/en/iphone"
+    },
+    "uz": {
+      "status": 200,
+      "content-type": "image/svg+xml; charset=utf-8",
+      "decoded": "https://wesetup.ru/uz/iphone"
+    },
+    "IPHONE": {
+      "status": 404
+    }
+  },
+  "redirects": {
+    "no cookie": {
+      "status": 307,
+      "location": "/iphone",
+      "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+    },
+    "en cookie": {
+      "status": 307,
+      "location": "/en/iphone",
+      "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+    },
+    "uz cookie": {
+      "status": 307,
+      "location": "/uz/iphone",
+      "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+    }
+  }
+}
+
+real	1m12.759s
+user	0m1.224s
+sys	0m0.272s

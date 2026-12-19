@@ -6,6 +6,13 @@
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === "nodejs") {
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
+      const timer=setInterval(async()=>{
+        try { const {tick}=await import("./lib/imports/jobs.server"); await tick(); }
+        catch { console.error("[imports] schedule tick failed"); }
+      },60000);
+      timer.unref();
+    }
     try {
       const { initSentryServer } = await import("./lib/sentry-server");
       initSentryServer();

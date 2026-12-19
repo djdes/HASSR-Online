@@ -1,0 +1,13 @@
+/mini/login <head> meta/link tags: dev (this branch) vs prod (master 0156043e2)
+dev 49 prod 49
+only dev (attribute order ignored):
+   <link rel="icon" href="/favicon.ico?Q" sizes="64x64" type="image/x-icon"/>
+only prod (attribute order ignored):
+   <link rel="icon" href="/favicon.ico?Q" type="image/x-icon" sizes="16x16"/>
+startup images dev/prod: 13 13
+rel="manifest" | dev: ['<link rel="manifest" href="/manifest.json"/>'] | prod: ['<link rel="manifest" href="/manifest.json"/>']
+apple-mobile-web-app-capable | dev: ['<meta name="apple-mobile-web-app-capable" content="yes"/>'] | prod: ['<meta name="apple-mobile-web-app-capable" content="yes"/>']
+name="mobile-web-app-capable" | dev: ['<meta name="mobile-web-app-capable" content="yes"/>'] | prod: ['<meta name="mobile-web-app-capable" content="yes"/>']
+apple-mobile-web-app-title | dev: ['<meta name="apple-mobile-web-app-title" content="WeSetup"/>'] | prod: ['<meta name="apple-mobile-web-app-title" content="WeSetup"/>']
+apple-mobile-web-app-status-bar-style | dev: ['<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>'] | prod: ['<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>']
+name="robots" | dev: ['<meta name="robots" content="noindex, nofollow"/>'] | prod: ['<meta name="robots" content="noindex, nofollow"/>']

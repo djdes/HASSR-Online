@@ -8,14 +8,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/app-qr/<rustore|apk>?locale=<язык> — фирменный QR WeSetup (SVG)
- * для окна «QR-код для скачивания» в блоке приложения (`AppStoresTeaser`:
- * подвал сайта и настройки уведомлений). Картинка грузится, только когда
- * окно открыли, — в HTML страниц кода нет.
+ * GET /api/app-qr/<rustore|apk|iphone>?locale=<язык> — фирменный QR WeSetup
+ * (SVG) для окна «QR-код для скачивания» в блоке приложения
+ * (`AppStoresTeaser`: подвал сайта и настройки уведомлений) и для страницы
+ * установки на iPhone (`/iphone`, на компьютере). Картинка грузится, только
+ * когда её показали, — в HTML страниц кода нет.
  *
- * Рисует только два постоянных адреса (`appDownloadQrPayload`), это не
- * открытый генератор QR: другой адрес — 404. Язык меняет лишь подпись
- * «Отсканировать» на плитке; неизвестный — русская.
+ * Рисует только постоянные адреса (`appDownloadQrPayload`), это не открытый
+ * генератор QR: другой адрес — 404. Язык меняет подпись «Отсканировать» на
+ * плитке, а у iPhone — и язык инструкции в коде; неизвестный — русский.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ target: string }> }) {
   const { target } = await params;
@@ -30,7 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ targ
     configured: process.env.NEXTAUTH_URL ?? null,
     production: process.env.NODE_ENV === "production",
   });
-  const svg = await brandQrSvg(appDownloadQrPayload(name, origin), { locale });
+  const svg = await brandQrSvg(appDownloadQrPayload(name, origin, locale), { locale });
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",

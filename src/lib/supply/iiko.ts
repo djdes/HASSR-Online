@@ -345,12 +345,12 @@ export function createIikoClient(creds: IikoCredentials, options: { fetch?: Fetc
   const fetchImpl: FetchLike = options.fetch ?? ((url, init) => fetch(url, init));
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
-  async function get(path: string, query: Record<string, string>): Promise<Response> {
+  async function get(path: string, query: Record<string, string>, accept = "text/plain"): Promise<Response> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const url = `${base}${path}?${new URLSearchParams(query).toString()}`;
     try {
-      return await fetchImpl(url, { method: "GET", headers: { Accept: "application/json, application/xml, text/plain" }, signal: controller.signal });
+      return await fetchImpl(url, { method: "GET", headers: { Accept: accept }, signal: controller.signal });
     } catch {
       if (controller.signal.aborted) throw new IikoError("timeout", "Сервер iiko не ответил вовремя");
       throw new IikoError("network", "Нет связи с сервером iiko — проверьте адрес и порт");
@@ -359,14 +359,18 @@ export function createIikoClient(creds: IikoCredentials, options: { fetch?: Fetc
     }
   }
 
-  async function text(path: string, query: Record<string, string>): Promise<string> {
-    const res = await get(path, query);
+  async function text(path: string, query: Record<string, string>, accept = "application/xml"): Promise<string> {
+    const res = await get(path, query, accept);
     if (!res.ok) throw new IikoError("http", `Сервер iiko ответил HTTP ${res.status}`, res.status);
-    return res.text();
+    const body = await res.text();
+    if (accept === "application/xml" && !body.trimStart().startsWith("<")) {
+      throw new IikoError("bad_response", "Сервер iiko прислал ответ не в XML");
+    }
+    return body;
   }
 
   async function json(path: string, query: Record<string, string>): Promise<unknown> {
-    const body = await text(path, query);
+    const body = await text(path, query, "application/json");
     try {
       return JSON.parse(body);
     } catch {

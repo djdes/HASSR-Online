@@ -1,3 +1,6 @@
+import {canManageWorkspace} from "@/lib/role-access";
+import {isPointScoped} from "@/lib/point-scope";
+import {recordImport,fingerprint} from "@/lib/imports/history.server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -36,8 +39,9 @@ function storeProvider(value: string): StoreProvider | null {
 const NOT_CONNECTED: Record<StoreProvider, string> = { iiko: "Сначала подключите iiko", poster: "Сначала подключите Poster" };
 
 export async function GET(_request: Request, { params }: { params: Promise<{ provider: string }> }) {
-  const { organizationId, denied } = await guardSupply();
+  const { session,organizationId, denied } = await guardSupply();
   if (denied) return denied;
+  if(!canManageWorkspace(session.user)||isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
   const provider = storeProvider((await params).provider);
   if (!provider) return NextResponse.json({ error: "Склады есть только у iiko и Poster" }, { status: 404 });
   const row = await db.supplyConnection.findUnique({
@@ -63,6 +67,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pro
     }
     const saved = readIikoStorePoints(row.storePoints);
     await db.supplyConnection.update({ where: { id: row.id }, data: { storePoints: { stores: views, map: saved.map } } });
+    if(provider==="iiko")await recordImport(db,organizationId,session.user.id,"stores",views.length,0,undefined,"checked");
     return NextResponse.json({ stores: views, map: saved.map });
   } catch (error) {
     if (error instanceof IikoError || error instanceof PosterError || error instanceof UnsafeUrlError) {
@@ -79,6 +84,7 @@ const putSchema = z.object({
 export async function PUT(request: Request, { params }: { params: Promise<{ provider: string }> }) {
   const { session, organizationId, denied } = await guardSupply();
   if (denied) return denied;
+  if(!canManageWorkspace(session.user)||isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
   const provider = storeProvider((await params).provider);
   if (!provider) return NextResponse.json({ error: "Склады есть только у iiko и Poster" }, { status: 404 });
   const parsed = putSchema.safeParse(await request.json().catch(() => null));
@@ -93,10 +99,17 @@ export async function PUT(request: Request, { params }: { params: Promise<{ prov
   const bad = Object.values(parsed.data.map).some((target) => target !== IIKO_STORE_SKIP && !points.has(target));
   if (bad) return NextResponse.json({ error: "Такой точки нет в организации" }, { status: 400 });
   const saved = readIikoStorePoints(row.storePoints);
-  await db.supplyConnection.update({
-    where: { id: row.id },
-    data: { storePoints: { stores: saved.stores, map: parsed.data.map } },
-  });
+  const changed=[...new Set([...Object.keys(saved.map),...Object.keys(parsed.data.map)])].filter(k=>saved.map[k]!==parsed.data.map[k]);
+  if(changed.length)await db.$transaction(async tx=>{
+    const current=await tx.supplyConnection.findUniqueOrThrow({where:{id:row.id,organizationId},select:{storePoints:true}});
+    if(JSON.stringify(current.storePoints)!==JSON.stringify(row.storePoints))throw Error("Store mapping changed");
+    const updated=await tx.supplyConnection.update({
+      where:{id:row.id,organizationId},data:{storePoints:{stores:saved.stores,map:parsed.data.map}},select:{id:true,storePoints:true}
+    });
+    await recordImport(tx,organizationId,session.user.id,provider==="poster"?"poster":"stores",changed.length,0,{
+      ids:[row.id],digest:fingerprint([updated]),stores:{stores:saved.stores,map:saved.map},kind:"stores"
+    });
+  },{isolationLevel:"Serializable"});
   await logAudit({
     organizationId,
     userId: session.user.id,
@@ -106,5 +119,6 @@ export async function PUT(request: Request, { params }: { params: Promise<{ prov
     entityId: row.id,
     details: { mapped: Object.keys(parsed.data.map).length },
   });
+
   return NextResponse.json({ ok: true, map: parsed.data.map });
 }

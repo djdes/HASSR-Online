@@ -52,7 +52,11 @@ test("явки iiko: имена, должности, подразделения;
 </attendances>`);
   assert.equal(attendances.length, 3);
   const parsed = iikoAttendanceToTimesheet({
-    attendances,
+    attendances: [
+      ...attendances,
+      { ...attendances[0], dateFrom: "2026-11-30T12:00:00" },
+      { ...attendances[0], dateFrom: "2026-12-16T00:01:00+03:00" },
+    ],
     employees: [
       { id: "e1", name: "Шабанова Екатерина", mainRoleId: "r1", mainRoleCode: null, phone: null, hireDate: null, deleted: false, notStaff: false },
       { id: "e2", name: "Шубин Никита", mainRoleId: "r1", mainRoleCode: null, phone: null, hireDate: null, deleted: false, notStaff: false },

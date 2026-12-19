@@ -1,3 +1,4 @@
+import { ImportCenter } from "./import-center";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -64,7 +65,7 @@ export default async function IikoSettingsPage() {
   const options = readIikoOptions((credentials as { options?: unknown } | null)?.options);
 
   return (
-    <DomainMessagesBoundary namespaces={["supplyEdo"]}>
+    <DomainMessagesBoundary namespaces={["supplyEdo","staffManagement","importCenter"]}>
       <div className="space-y-5">
         <PageHeader
           eyebrow={t("eyebrow")}
@@ -78,13 +79,14 @@ export default async function IikoSettingsPage() {
             </>
           }
         />
+        {row && <ImportCenter organizationId={organizationId} points={points} stores={storePoints.stores} timeZone={organization?.timezone||"Europe/Moscow"}/>}
         <IikoSettingsClient
           view={row ? connectionView("iiko", credentials, row) : null}
           options={options}
           timeZone={organization?.timezone || "Europe/Moscow"}
         />
-        {row && points.length > 0 ? (
-          <IikoStoresCard initialStores={storePoints.stores} initialMap={storePoints.map} points={points} />
+        {row ? (
+          <div id="iiko-stores"><IikoStoresCard initialStores={storePoints.stores} initialMap={storePoints.map} points={points} /></div>
         ) : null}
         {row ? <IikoStaffCard positions={positions} /> : null}
         <p className="text-[13px] leading-relaxed text-[#6f7282]">

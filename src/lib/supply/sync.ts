@@ -131,6 +131,7 @@ export type IikoSyncCounters = SyncCounters & { losses: number; products: number
  */
 export async function syncIikoData(input: {
   client: Pick<IikoClient, "withSession">;
+  mapProducts?:(dir:ReturnType<typeof buildIikoDirectory>)=>Set<string>;
   fromDate: string;
   toDate: string;
   options: { invoices: boolean; writeoffs: boolean; products: boolean };
@@ -147,6 +148,7 @@ export async function syncIikoData(input: {
     const units = await session.units();
     const suppliers = input.options.invoices ? await session.suppliers() : [];
     const dir = buildIikoDirectory(products, units, suppliers);
+    const skip=input.mapProducts?.(dir);
 
     if (input.options.invoices) {
       for (const invoice of await session.incomingInvoices(input.fromDate, input.toDate)) {
@@ -172,7 +174,7 @@ export async function syncIikoData(input: {
         }
       }
     }
-    if (input.options.products) counters.products = await input.products.addMissing(iikoProductsForDirectory(dir));
+    if (input.options.products) counters.products = await input.products.addMissing(iikoProductsForDirectory(dir,skip));
   });
   return counters;
 }

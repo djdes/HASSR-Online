@@ -1,0 +1,28 @@
+
+> haccp-online@0.1.0 typecheck
+> node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck --incremental --tsBuildInfoFile tsconfig.typecheck.tsbuildinfo -p tsconfig.typecheck.json
+
+
+<--- Last few GCs --->
+
+[2501:0x2931b000]   303260 ms: Mark-Compact 8038.8 (8226.5) -> 8024.0 (8227.7) MB, pooled: 2 MB, 4426.62 / 0.00 ms  (average mu = 0.078, current mu = 0.013) allocation failure; scavenge might not succeed
+[2501:0x2931b000]   307562 ms: Mark-Compact 8039.9 (8227.7) -> 8024.6 (8228.5) MB, pooled: 2 MB, 4243.75 / 0.00 ms  (average mu = 0.048, current mu = 0.014) allocation failure; scavenge might not succeed
+
+
+<--- JS stacktrace --->
+
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x578312c node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 2: 0x59af9e8 v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [node]
+ 3: 0x5b313e5  [node]
+ 4: 0x4630cd8  [node]
+ 5: 0x4630775  [node]
+ 6: 0x40ee577  [node]
+Aborted
+
+real	5m8.063s
+user	8m11.158s
+sys	0m11.296s
+exit=134

@@ -1,4 +1,6 @@
 "use client";
+import {ImportSteps,MultiFilter,PeriodPresets,RecentImports,field as filterField,soft} from "@/components/shared/import-controls";
+import {shiftStates,matchesHours} from "@/lib/imports/options";
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -86,26 +88,27 @@ const buttonClass =
 const field =
   "h-9 w-full rounded-xl border border-[#dcdfed] bg-white px-2.5 text-[13px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15";
 
-export function StaffTimesheetImport({ organizationId }: { organizationId: string }) {
+export function StaffTimesheetImport({ organizationId,direct=false,scoped=false }: { scoped?:boolean;organizationId: string;direct?:boolean }) {
   const t = useTranslations("staffManagement.timesheetImport");
+  const c=useTranslations("importCenter");
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={buttonClass}>
-        <CalendarRange className="size-4 text-[#5566f6]" />
-        {t("button")}
+      <button type="button" onClick={() => setOpen(true)} className={direct?"flex items-center gap-1 py-2 text-left text-sm font-medium underline":buttonClass}>
+        {!direct&&<CalendarRange className="size-4 text-[#5566f6]" />}
+        {direct?c("shiftAction"):t("button")}
       </button>
-      {open ? <TimesheetImportDialog organizationId={organizationId} onClose={() => setOpen(false)} /> : null}
+      {open ? <TimesheetImportDialog scoped={scoped} direct={direct} organizationId={organizationId} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-function TimesheetImportDialog({ organizationId, onClose }: { organizationId: string; onClose: () => void }) {
+function TimesheetImportDialog({ organizationId, onClose,direct,scoped }: {scoped:boolean;direct:boolean; organizationId: string; onClose: () => void }) {
   const t = useTranslations("staffManagement.timesheetImport");
   const locale = useLocale();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [source, setSource] = useState<"file" | "link" | "iiko">("file");
+  const [source, setSource] = useState<"file" | "link" | "iiko">(direct?"iiko":"file");
   const [url, setUrl] = useState("");
   const [iikoFrom, setIikoFrom] = useState(() => localDay(-2));
   const [iikoTo, setIikoTo] = useState(() => localDay(0));
@@ -114,6 +117,11 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
   const [months, setMonths] = useState<MonthState[]>([]);
   const [choices, setChoices] = useState<Record<string, RowChoice>>({});
   const [mapping, setMapping] = useState<Record<string, string>>({});
+  const c=useTranslations("importCenter");
+  const [sites,setSites]=useState<string[]>([]);
+  const [person,setPerson]=useState("");
+  const [position,setPosition]=useState("");
+  const [shift,setShift]=useState<typeof shiftStates[number]>("all");
   const [onlyAttention, setOnlyAttention] = useState(false);
 
   const monthNames = useMemo(() => {
@@ -227,11 +235,16 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
     });
   }
 
+  function selected(row:PreviewRow,id:string|null) {
+    return (!sites.length||sites.includes(rowBuilding(row,id)??"")) &&
+      row.name.toLowerCase().includes(person.trim().toLowerCase()) &&
+      row.position.toLowerCase().includes(position.trim().toLowerCase());
+  }
   function validDays(row: PreviewRow, state: MonthState): string[] {
     const last = state.year && state.month ? daysInMonth(state.year, state.month) : 31;
     const from = state.fromDay ?? 1;
     const to = Math.min(state.toDay ?? last, last);
-    return Object.keys(row.days).filter((day) => Number(day) >= from && Number(day) <= to);
+    return Object.keys(row.days).filter((day) => Number(day) >= from && Number(day) <= to && matchesHours(row.days[day],shift));
   }
 
   // Счётчики пересчитываются на каждый показ: сотни строк — это микросекунды.
@@ -246,6 +259,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
       if (!state?.include) return { perBuilding, closed: [] as string[] };
       month.rows.forEach((row, rowIndex) => {
         const target = rowTarget(monthIndex, rowIndex);
+        if (!selected(row,target.userId)||!validDays(row,state).length) return;
         if (!target.userId && !target.create) {
           skipped += 1;
           return;
@@ -274,14 +288,15 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
    */
   function setChoice(monthIndex: number, rowIndex: number, patch: Partial<RowChoice>) {
     const key = rowKey(monthIndex, rowIndex);
-    const person = preview ? personKey(preview.months[monthIndex].rows[rowIndex].name) : "";
+    const origin=preview?.months[monthIndex].rows[rowIndex];
+    const person=origin?.employeeRef??personKey(origin?.name??"");
     setChoices((current) => {
       const next = { ...current, [key]: { ...current[key], ...patch } };
       if (!preview || patch.editing !== undefined || !person) return next;
       preview.months.forEach((month, otherMonth) =>
         month.rows.forEach((row, otherRow) => {
           const otherKey = rowKey(otherMonth, otherRow);
-          if (otherKey === key || row.match.status === "exact" || personKey(row.name) !== person) return;
+          if (otherKey === key || row.match.status === "exact" || (row.employeeRef??personKey(row.name)) !== person) return;
           next[otherKey] = { ...next[otherKey], ...patch };
         }),
       );
@@ -296,6 +311,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
       preview.months.forEach((month, monthIndex) =>
         month.rows.forEach((row, rowIndex) => {
           const key = rowKey(monthIndex, rowIndex);
+          if (!selected(row,next[key]?.choice)||!validDays(row,months[monthIndex]).length) return;
           if (row.match.status === "fuzzy" && next[key]?.choice && next[key].choice !== CREATE) {
             next[key] = { ...next[key], confirmed: true };
           }
@@ -327,13 +343,14 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
     }
 
     const payload = {
+      feed:source==="file"?"xlsx":source==="link"?"sheets":"attendance",
       months: included.map(({ month, monthIndex, state }) => ({
         year: state.year!,
         month: state.month!,
         ...(state.fromDay ? { fromDay: state.fromDay, toDay: state.toDay } : {}),
         rows: month.rows.flatMap((row, rowIndex) => {
           const target = rowTarget(monthIndex, rowIndex);
-          if (!target.userId && !target.create) return [];
+          if (!selected(row,target.userId)|| !validDays(row,state).length || (!target.userId && !target.create)) return [];
           const days = Object.fromEntries(validDays(row, state).map((day) => [day, row.days[day]]));
           return [
             {
@@ -361,6 +378,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
       if (!response.ok) {
         throw new Error(data?.errorCode === "duplicateMonth" ? t("errors.duplicateMonth") : t("errors.applyFailed"));
       }
+      window.dispatchEvent(new Event("imports-changed"));
       rememberMapping(organizationId, mapping);
       toast.success(t("done", { shifts: data.shiftsCreated ?? 0, created: data.createdUsers ?? 0 }));
       const failed: Array<{ name: string }> = data.errors ?? [];
@@ -399,6 +417,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#eef0f6] px-6 py-5">
           <div>
             <h2 className="text-[18px] font-semibold text-[#0b1024]">{t("title")}</h2>
+            <ImportSteps step={busy&&preview?3:preview?2:1}/>
             <p className="mt-1 max-w-[720px] text-[13px] leading-[1.55] text-[#6f7282]">{t("description")}</p>
           </div>
           <button
@@ -413,14 +432,15 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
 
         {!preview ? (
           <div className="space-y-4 px-6 py-5">
-            <div className="inline-flex rounded-2xl bg-[var(--app-veil)] p-1">
+            {!direct&&!scoped&&<RecentImports only={["attendance","xlsx","sheets"]}/>}
+            <div className="inline-flex flex-wrap rounded-2xl bg-[var(--app-veil)] p-1">
               {(
                 [
                   ["file", t("sourceFile")],
                   ["link", t("sourceLink")],
                   ["iiko", t("sourceIiko")],
                 ] as const
-              ).map(([value, label]) => (
+              ).filter(([key])=>!scoped||key!=="iiko").map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
@@ -454,6 +474,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
               </div>
             ) : source === "iiko" ? (
               <div className="space-y-2">
+                <PeriodPresets today={localDay()} onChange={({from,to})=>{setIikoFrom(from);setIikoTo(to)}}/>
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="text-[12.5px] text-[#6f7282]">
                     {t("iikoFrom")}
@@ -507,6 +528,14 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
         ) : (
           <>
             <div className="flex-1 space-y-6 overflow-auto px-6 py-4">
+              <div className="flex flex-wrap items-start gap-2">
+                <MultiFilter label={c("sites")} items={buildings} selected={sites} change={setSites}/>
+                <input className={filterField} aria-label={c("person")} placeholder={c("person")} value={person} onChange={e=>setPerson(e.target.value)}/>
+                <input className={filterField} aria-label={c("position")} placeholder={c("position")} value={position} onChange={e=>setPosition(e.target.value)}/>
+                <label>{c("shifts")} <select className={filterField} value={shift} onChange={e=>setShift(e.target.value as typeof shift)}>{shiftStates.map(k=><option key={k} value={k}>{c(k)}</option>)}</select></label>
+                <button type="button" className={soft} onClick={()=>{setSites([]);setPerson("");setPosition("");setShift("all")}}>{c("reset")}</button>
+              </div>
+              <p className="text-sm">{c("shiftHint")}</p>
               {preview.warnings.length > 0 ? (
                 <ul className="space-y-1 rounded-2xl bg-[#fff8ec] px-4 py-3 text-[12.5px] text-[#8a5a12]">
                   {preview.warnings.map((warning, index) => (
@@ -665,7 +694,7 @@ function TimesheetImportDialog({ organizationId, onClose }: { organizationId: st
                           <tbody>
                             {month.rows.map((row, rowIndex) => {
                               const rowState = choices[rowKey(monthIndex, rowIndex)];
-                              if (!rowState) return null;
+                              if (!rowState || !selected(row,rowTarget(monthIndex,rowIndex).userId)|| !validDays(row,state).length) return null;
                               const needsAttention =
                                 row.match.status === "none" || (row.match.status === "fuzzy" && !rowState.confirmed);
                               if (onlyAttention && !needsAttention) return null;

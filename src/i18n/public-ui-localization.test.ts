@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { AppStoresTeaser } from "@/components/public/app-stores-teaser";
 import { PricingCalculator } from "@/components/public/pricing-calculator";
 import { ANDROID_APK_PAGE, ANDROID_RUSTORE_URL } from "@/lib/app-links";
+import { iphoneInstallHref } from "@/lib/iphone-install";
 import { loadMessages } from "./messages";
 
 test("public store teaser and pricing calculator render real localized catalogs", async () => {
@@ -30,6 +31,12 @@ test("public store teaser and pricing calculator render real localized catalogs"
     assert.ok(html.includes(`href="${ANDROID_RUSTORE_URL}"`), `${locale}: ссылка на RuStore`);
     assert.ok(html.includes(`href="${ANDROID_APK_PAGE}"`), `${locale}: ссылка на APK`);
     assert.ok(html.includes(messages.publicUi.appStores.apk));
+    // iPhone: приложения в App Store нет — ссылка на инструкцию установки с сайта
+    // на языке страницы, и описание больше не обещает его «скоро».
+    const iphone = html.match(/<a[^>]*data-app-iphone[^>]*>/)?.[0] ?? "";
+    assert.match(iphone, new RegExp(`href="${iphoneInstallHref(locale)}"`), `${locale}: ссылка на /iphone`);
+    assert.match(iphone, /aria-label="[^"]+"/, `${locale}: подпись ссылки iPhone`);
+    assert.doesNotMatch(messages.publicUi.appStores.description, /iPhone (и|and|va) Google Play/, `${locale}: iPhone не «скоро»`);
     // «QR-код для скачивания» — анкор, открывающий окно; сам код в HTML страницы
     // не попадает: картинку окно грузит с `/api/app-qr/…`, только когда его открыли.
     assert.ok(html.includes(messages.publicUi.appStores.qr), `${locale}: анкор QR`);

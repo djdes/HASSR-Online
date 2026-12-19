@@ -14,7 +14,7 @@ const release = {
 };
 
 test("only the production channel and complete public APK are offered", () => {
-  assert.deepEqual(parseAndroidRelease(release), { version: "1.3.1", build: 8 });
+  assert.deepEqual(parseAndroidRelease(release), { version: "1.3.1", build: 8, size: asset.size, sha256: "a".repeat(64) });
   for (const change of [
     { draft: true }, { prerelease: true }, { tag_name: "other" }, { published_at: null },
     { name: "WeSetup для Android — тестовая сборка 1.3.1 (сборка 8)" },
@@ -22,6 +22,9 @@ test("only the production channel and complete public APK are offered", () => {
     { assets: [] }, { assets: [{ ...asset, browser_download_url: "https://example.org/wesetup.apk" }] },
     { assets: [{ ...asset, state: "pending" }] }, { assets: [{ ...asset, size: 0 }] },
     { assets: [{ ...asset, digest: null }] },
+    { assets: [{ ...asset, digest: "sha256:wrong" }] },
+    { assets: [{ ...asset, size: 128 * 1024 * 1024 + 1 }] },
+    { assets: [{ ...asset, size: 1.5 }] },
   ]) assert.equal(parseAndroidRelease({ ...release, ...change }), null);
   assert.equal(parseAndroidRelease(null), null);
 });

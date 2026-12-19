@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { getTranslations } from "next-intl/server";
 import { getSiteLocale } from "@/i18n/site-locale-server";
-import { pwaManifestHref } from "@/lib/pwa-manifest-localization";
+import { pwaInstallMetadata } from "@/lib/pwa-install-metadata";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { cookies, headers } from "next/headers";
 import { appViewportCover } from "@/lib/mobile-app";
-import { iosStartupImages } from "@/lib/pwa-assets";
 import { MiniSessionProvider } from "./_components/mini-session-provider";
 import { MiniAppShell } from "./_components/mini-app-shell";
 import { MiniRoleBar } from "./_components/mini-role-bar";
@@ -39,38 +38,18 @@ import "@/app/app-theme.css";
  * карточки, индиго #5566f6, крупные кнопки. См. `mini-theme.css`.
  */
 
-const BASE_METADATA: Metadata = {
-  // title.absolute обходит root layout's template "%s — WeSetup". Без
-  // absolute получали бы "WeSetup — Mini App — WeSetup" (бренд дублируется).
-  title: { absolute: "WeSetup — Mini App" },
-  robots: { index: false, follow: false },
-  // Манифест живёт здесь, а не в корневом layout: на домашний экран
-  // ставится рабочий кабинет, а не маркетинговый сайт.
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    title: "WeSetup",
-    // Шапка приложения тёмно-синяя в обеих темах — статус-бар в тон,
-    // иначе на iOS сверху остаётся светлая полоса над шапкой.
-    statusBarStyle: "black-translucent",
-    // Заставка при запуске с экрана «Домой»: без неё iPhone показывает
-    // белый экран, пока грузится кабинет. Картинка на каждый размер экрана —
-    // iOS берёт только совпадающую до пикселя (src/lib/pwa-assets.ts).
-    startupImage: iosStartupImages(),
-  },
-  // Next 16 выводит только `mobile-web-app-capable`. iOS до 16.4 манифест не
-  // читает и без старого тега открывал бы кабинет с экрана «Домой» вкладкой
-  // Safari — без полноэкранного режима и без заставки.
-  other: { "apple-mobile-web-app-capable": "yes" },
-};
-
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getSiteLocale();
   const t = await getTranslations({ locale, namespace: "pwaManifest" });
   return {
-    ...BASE_METADATA,
+    // title.absolute обходит шаблон корневого layout "%s — WeSetup" — бренд
+    // в названии уже есть и не дублируется.
     title: { absolute: t("metadataTitle") },
-    manifest: pwaManifestHref(locale),
+    robots: { index: false, follow: false },
+    // Манифест и теги Apple живут здесь, а не в корневом layout: на домашний
+    // экран ставится рабочий кабинет, а не маркетинговый сайт. Те же теги —
+    // на странице установки для iPhone (`/iphone`), один набор на обе.
+    ...pwaInstallMetadata(locale),
   };
 }
 

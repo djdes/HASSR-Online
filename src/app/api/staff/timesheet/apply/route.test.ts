@@ -14,11 +14,12 @@ import * as userRoles from "@/lib/user-roles";
 
 /*
  * Загрузка табеля (2026-12-13): `POST /api/staff/timesheet/apply` заменяет
- * смены организации за каждый месяц табеля одной транзакцией, ставит объект
+ * выбранные смены одной транзакцией, ставит объект
  * по подразделению или по месту сотрудника, заводит новых людей по просьбе и
  * не даёт руководителю точки трогать чужие точки.
  */
 
+process.env.INTEGRATION_KEY_SECRET ??= "test-only-timesheet-fixture";
 const require = createRequire(import.meta.url);
 
 const BUILDINGS = [
@@ -44,6 +45,8 @@ function harness(options: { session?: Session; positions?: Array<{ id: string; n
   const createdPositions: Array<Record<string, unknown>> = [];
   let transactions = 0;
   const db = {
+    auditLog:{create: async()=>({id:"audit"})},
+    platformSetting:{upsert: async()=>({})},
     building: { findMany: async () => BUILDINGS },
     user: {
       findMany: async ({ where }: { where: { organizationId: string; id: { in: string[] } } }) => {
@@ -56,13 +59,17 @@ function harness(options: { session?: Session; positions?: Array<{ id: string; n
       findFirst: async () => null,
     },
     staffShift: {
+      findMany: async ({where}:{where:{organizationId:string;OR:Array<{userId:string;buildingId:string|null;date:Date}>}}) => {
+        assert.equal(where.organizationId,"org-1");
+        return where.OR.map(row=>({...row, id:[row.userId,row.buildingId,row.date.toISOString().slice(0,10)].join("/"),hours:99}));
+      },
       deleteMany: async ({ where }: { where: Record<string, unknown> }) => {
         deletes.push(where);
         return { count: 7 };
       },
-      createMany: async ({ data }: { data: Array<Record<string, unknown>> }) => {
+      createManyAndReturn: async ({ data }: { data: Array<Record<string, unknown>> }) => {
         inserts.push(...data);
-        return { count: data.length };
+        return data.map((row,id)=>({...row,id:String(id)}));
       },
     },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
@@ -128,7 +135,7 @@ function harness(options: { session?: Session; positions?: Array<{ id: string; n
 /** Массивы из vm-контекста маршрута — другого «мира»: сравниваем копии. */
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-const day = (value: string) => new Date(`${value}T00:00:00.000Z`).toISOString();
+
 
 test("не руководитель — 403, ничего не записано", async () => {
   const h = harness({ session: { user: { id: "u-cook", role: "cook", isRoot: false } } });
@@ -137,7 +144,7 @@ test("не руководитель — 403, ничего не записано"
   assert.equal(h.transactions(), 0);
 });
 
-test("месяц заменяется целиком: удалить за месяц, записать смены с объектами", async () => {
+test("Заменяются только выбранные сочетания сотрудника, объекта и дня", async () => {
   const h = harness();
   const result = await h.post({
     months: [
@@ -163,16 +170,9 @@ test("месяц заменяется целиком: удалить за мес
   });
   assert.equal(result.status, 200, JSON.stringify(result.body));
   assert.equal(h.transactions(), 1);
-  assert.deepEqual(
-    h.deletes.map((where) => {
-      const date = where.date as { gte: Date; lte: Date };
-      return [where.organizationId, date.gte.toISOString(), date.lte.toISOString(), where.buildingId ?? null];
-    }),
-    [
-      ["org-1", day("2026-11-01"), day("2026-11-30"), null],
-      ["org-1", day("2026-12-01"), day("2026-12-31"), null],
-    ],
-  );
+  assert.deepEqual(plain(h.deletes), [{organizationId:"org-1",id:{in:[
+    "u-bag/b-kurum/2026-11-01","u-bag/b-kurum/2026-11-02","u-rum/b-volk/2026-11-03","u-two//2026-11-04",
+  ]}}]);
   assert.deepEqual(
     h.inserts.map((row) => [row.userId, row.buildingId, (row.date as Date).toISOString().slice(0, 10), row.hours, row.source]),
     [
@@ -186,8 +186,8 @@ test("месяц заменяется целиком: удалить за мес
   assert.equal(result.body.skippedRows, 1);
   assert.equal(result.body.droppedDays, 1, "31 ноября отброшено");
   assert.deepEqual(result.body.months, [
-    { year: 2026, month: 11, deleted: 7, created: 4, people: 3 },
-    { year: 2026, month: 12, deleted: 7, created: 0, people: 0 },
+    { year: 2026, month: 11, deleted: 4, created: 4, people: 3 },
+    { year: 2026, month: 12, deleted: 0, created: 0, people: 0 },
   ]);
   assert.equal(h.audits.length, 1);
   assert.equal(h.audits[0].action, "staff.timesheet-import");
@@ -259,7 +259,7 @@ test("руководитель точки: стирает и пишет толь
     subdivisions: { "курум": "b-kurum", "волковская": "b-volk" },
   });
   assert.equal(result.status, 200, JSON.stringify(result.body));
-  assert.deepEqual(plain(h.deletes[0].buildingId), { in: ["b-kurum"] });
+  assert.deepEqual(plain(h.deletes[0].id), { in: ["u-bag/b-kurum/2026-11-01"] });
   assert.deepEqual(h.inserts.map((row) => [row.userId, row.buildingId]), [["u-bag", "b-kurum"]]);
   assert.equal(result.body.outOfScopeRows, 2);
 });

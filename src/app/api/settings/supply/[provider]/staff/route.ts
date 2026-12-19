@@ -1,3 +1,7 @@
+import {createHash} from "node:crypto";
+import { withDirectory } from "@/lib/imports/directory";
+import { canManageWorkspace } from "@/lib/role-access";
+import { isPointScoped } from "@/lib/point-scope";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -15,6 +19,11 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 const bodySchema = z.object({
+  status:z.enum(["all","active","new","dismissed","linkOnly"]).default("active"),
+  name:z.string().max(200).default(""),
+  position:z.string().max(200).default(""),
+  version:z.string().optional(),
+  confirmDismiss:z.boolean().default(false),
   mode: z.enum(["preview", "apply"]).default("preview"),
   /** Должность для тех, чью должность iiko не нашли в WeSetup. */
   defaultPositionId: z.string().min(1).max(100).nullish(),
@@ -30,6 +39,7 @@ const bodySchema = z.object({
 export async function POST(request: Request, { params }: { params: Promise<{ provider: string }> }) {
   const { session, organizationId, denied } = await guardSupply();
   if (denied) return denied;
+  if(!canManageWorkspace(session.user)||isPointScoped(session.user)) return NextResponse.json({ok:false},{status:403});
   if ((await params).provider !== "iiko") {
     return NextResponse.json({ error: "Сотрудников забираем только из iiko" }, { status: 404 });
   }
@@ -49,25 +59,37 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     return NextResponse.json({ error: "Такой должности нет в организации" }, { status: 400 });
   }
 
+  const changed=new Error("preview changed");
+  let version="";
   try {
     const creds = JSON.parse(decryptSecret(row.credentialsEnc)) as IikoStoredCredentials;
     const serverUrl = await assertPublicServerUrl(creds.serverUrl);
-    const { employees, roles } = await createIikoClient({ ...creds, serverUrl }).withSession(async (iiko) => ({
+    const { employees, roles } = await createIikoClient({ ...creds, serverUrl }).withSession(async s=>{const iiko=withDirectory(s,organizationId,row.credentialsEnc,mode==="apply");return {
       // По очереди: одна сессия iiko — один запрос за раз.
       employees: await iiko.employees(),
       roles: await iiko.roles(),
-    }));
+    };});
     const input = iikoEmployeesToHr(employees, roles, positions);
+    const selected = input.employees.filter(e=>
+        (parsed.data.status==="all" || Boolean(e.archived)===(parsed.data.status==="dismissed")) &&
+        e.fullName.toLowerCase().includes(parsed.data.name.trim().toLowerCase()) &&
+        (!parsed.data.position.trim() || e.position?.toLowerCase().includes(parsed.data.position.trim().toLowerCase()))).sort((a,b)=>a.externalId.localeCompare(b.externalId));
     const result = await runHrSync({
       organizationId,
-      employees: input.employees,
+      employees:selected,roster:input.employees,
+      only:parsed.data.status==="new"?"hire":parsed.data.status==="linkOnly"?"link":undefined,
+      verifyPlan(actions){
+        version=createHash("sha256").update(JSON.stringify([organizationId,session.user.id,actions])).digest("hex");
+        if(mode==="apply" && (parsed.data.version!==version || (!parsed.data.confirmDismiss && actions.some(a=>a.kind==="dismiss"))))throw changed;
+      },
       mode,
       defaultPositionId: defaultPositionId ?? null,
       actor: { id: session.user.id, name: session.user.name ?? null },
       source: "iiko",
     });
-    return NextResponse.json({ ...result, unmatchedRoles: input.unmatchedRoles, total: input.employees.length });
+    return NextResponse.json({ ...result,version, unmatchedRoles: parsed.data.status==="linkOnly"?[]:input.unmatchedRoles, total:["new","linkOnly"].includes(parsed.data.status)?result.actions.length:selected.length });
   } catch (error) {
+    if(error===changed)return NextResponse.json({ok:false},{status:409});
     if (error instanceof IikoError || error instanceof UnsafeUrlError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }

@@ -106,14 +106,14 @@ export function iikoWriteoffToLosses(writeoff: IikoWriteoff, dir: IikoDirectory)
  * блюда меню — готовая продукция (подсказки бракеража и раздачи). Услуги и
  * модификаторы — не продукты.
  */
-const DIRECTORY_KINDS: Readonly<Record<string, ProductKind>> = { GOODS: "raw", PREPARED: "semi", DISH: "finished" };
+export const DIRECTORY_KINDS: Readonly<Record<string, ProductKind>> = { GOODS: "raw", PREPARED: "semi", DISH: "finished" };
 
-export function iikoProductsForDirectory(dir: IikoDirectory): Array<{ name: string; unit: string | null; kind: ProductKind }> {
+export function iikoProductsForDirectory(dir: IikoDirectory, skip?:Set<string>): Array<{ name: string; unit: string | null; kind: ProductKind }> {
   const seen = new Set<string>();
   const out: Array<{ name: string; unit: string | null; kind: ProductKind }> = [];
   for (const product of dir.products.values()) {
     const kind = product.type ? DIRECTORY_KINDS[product.type.toUpperCase()] : undefined;
-    if (product.deleted || !kind) continue;
+    if (skip?.has(product.id) || product.deleted || !kind) continue;
     const key = product.name.toLocaleLowerCase("ru");
     if (seen.has(key)) continue;
     seen.add(key);
