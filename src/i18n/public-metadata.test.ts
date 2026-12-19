@@ -18,7 +18,7 @@ test("public metadata and feed links are isolated by explicit locale", async () 
     assert.ok(text.includes(`/og/landing/${locale}`));
     assert.ok(text.includes(`${locale === "ru" ? "" : `/${locale}`}/blog/feed.xml`));
     if (!CYRILLIC_LOCALES.has(locale)) assert.doesNotMatch(text, /[А-Яа-яЁё]/);
-    assert.deepEqual(metadata.robots, { index: true, follow: true });
+    assert.deepEqual(metadata.robots, { index: true, follow: true, "max-image-preview": "large" });
   }
   assert.deepEqual(results[0], results[LOCALES.length]);
   assert.deepEqual(results[1], results[LOCALES.length + 1]);

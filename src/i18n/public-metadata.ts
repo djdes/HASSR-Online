@@ -5,6 +5,12 @@ import { translatorFor } from "./translator";
 import { JOURNALS_TOTAL } from "@/lib/journal-catalog";
 import { TRIAL_DAYS } from "@/lib/tariff-plans";
 
+export const PUBLIC_ROBOTS = {
+  index: true,
+  follow: true,
+  "max-image-preview": "large",
+} as const satisfies Metadata["robots"];
+
 export async function publicMetadataFor(locale: Locale): Promise<Metadata> {
   const t = await translatorFor(locale);
   const title = t("landing.metadata.title");
@@ -24,6 +30,9 @@ export async function publicMetadataFor(locale: Locale): Promise<Metadata> {
     authors: [{ name: "WeSetup" }],
     openGraph: { type: "website", locale: { ru: "ru_RU", en: "en_GB", uz: "uz_UZ", tg: "tg_TJ", hy: "hy_AM", ky: "ky_KG", de: "de_DE", fr: "fr_FR" }[locale], url: `https://wesetup.ru${localizedHref("/", locale)}`, siteName: "WeSetup", title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
-    robots: { index: true, follow: true },
+    // Крупное превью картинки в выдаче Google и Discover (по умолчанию —
+    // миниатюра). Индексацию не меняет; Яндекс директиву игнорирует.
+    // Страницы с `robots: { index: false }` её не наследуют — у них свой объект.
+    robots: PUBLIC_ROBOTS,
   };
 }
