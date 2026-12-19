@@ -12,13 +12,18 @@ export type SensorJournalCode = (typeof SENSOR_JOURNAL_CODES)[number];
  *   • catchUp — «Догнать пропуски» (с 2026-11-05);
  *   • pastDays — «Правка прошлых дней» (с 2026-11-25): прошлые дни за
  *     последние `pastDaysLimit` дней открыты для правки (см.
- *     `pastDayOpen` в journal-entry-scope.ts).
+ *     `pastDayOpen` в journal-entry-scope.ts);
+ *   • attendanceFill — «Журналы по явкам iiko» (с 2026-12-19): гигиену и
+ *     журнал здоровья заполняют открытые явки iiko, а не график (работает
+ *     только вместе с autoFill, см. `attendanceFillOn`).
  * С 2026-11-05 вне спецрежима о нём не говорят нигде: под `autoFill` ещё
  * «Отметить всех «Здоров»», «Заполнить по плану» и типовое заполнение через
  * ИИ-помощника; под `copyYesterday` — «Заполнить как вчера» в задаче.
  * Фото датчиков в спецрежим не входит — у него своя настройка по журналу.
  */
-export const AUTOMATION_FEATURES = ["autoFill", "autoCreate", "copyYesterday", "closeDayAutofill", "catchUp", "pastDays"] as const;
+export const AUTOMATION_FEATURES = [
+  "autoFill", "autoCreate", "copyYesterday", "closeDayAutofill", "catchUp", "pastDays", "attendanceFill",
+] as const;
 export type AutomationFeature = (typeof AUTOMATION_FEATURES)[number];
 
 /**
@@ -44,22 +49,22 @@ export type JournalControls = {
 /** Ничего из автоматики не видно и не работает — новая организация. */
 export const AUTOMATION_OFF: Readonly<JournalAutomationControls> = Object.freeze({
   enabled: false, autoFill: false, autoCreate: false, copyYesterday: false, closeDayAutofill: false, catchUp: false,
-  pastDays: false, pastDaysLimit: DEFAULT_PAST_DAYS_LIMIT,
+  pastDays: false, attendanceFill: false, pastDaysLimit: DEFAULT_PAST_DAYS_LIMIT,
 });
 /**
  * Всё как было до 2026-10-28 — организация, которая автоматикой пользовалась.
- * Правки прошлых дней тогда не было — она выключена и здесь.
+ * Правки прошлых дней и журналов по явкам тогда не было — они выключены и здесь.
  */
 export const AUTOMATION_ALL_ON: Readonly<JournalAutomationControls> = Object.freeze({
   enabled: true, autoFill: true, autoCreate: true, copyYesterday: true, closeDayAutofill: true, catchUp: true,
-  pastDays: false, pastDaysLimit: DEFAULT_PAST_DAYS_LIMIT,
+  pastDays: false, attendanceFill: false, pastDaysLimit: DEFAULT_PAST_DAYS_LIMIT,
 });
 
 /**
  * Галочки, появившиеся после выкладки «наоборот» (2026-10-28): в уже
  * сохранённом выборе их нет, значение решает {@link resolveAddedFeature}.
  */
-export const ADDED_AUTOMATION_FEATURES = ["catchUp", "pastDays"] as const satisfies readonly AutomationFeature[];
+export const ADDED_AUTOMATION_FEATURES = ["catchUp", "pastDays", "attendanceFill"] as const satisfies readonly AutomationFeature[];
 export type AddedAutomationFeature = (typeof ADDED_AUTOMATION_FEATURES)[number];
 
 /**
@@ -92,6 +97,7 @@ function parseAutomation(raw: unknown): JournalAutomationControls | null {
     closeDayAutofill: source.closeDayAutofill === true,
     catchUp: source.catchUp === true,
     pastDays: source.pastDays === true,
+    attendanceFill: source.attendanceFill === true,
     pastDaysLimit: isPastDaysLimit(source.pastDaysLimit) ? source.pastDaysLimit : DEFAULT_PAST_DAYS_LIMIT,
   };
 }
@@ -169,6 +175,15 @@ export function automationOn(controls: Pick<JournalControls, "automation">, feat
 }
 
 /**
+ * «Журналы по явкам iiko»: гигиену и журнал здоровья заполняют явки. Это
+ * способ автозаполнения, поэтому без галочки «Автозаполнение журналов» он
+ * не действует.
+ */
+export function attendanceFillOn(controls: Pick<JournalControls, "automation">): boolean {
+  return automationOn(controls, "autoFill") && automationOn(controls, "attendanceFill");
+}
+
+/**
  * «Правка прошлых дней» спецрежима как правило для записи в журнал
  * (`pastDayOpen`): разрешена ли и на сколько дней назад (null — без
  * ограничения).
@@ -181,17 +196,21 @@ export function pastDaysPolicy(controls: Pick<JournalControls, "automation">): {
 /** Выбор в окне спецрежима: галочки и «Насколько назад». */
 export type SpecialModeChoice = Record<AutomationFeature, boolean> & { pastDaysLimit: PastDaysLimit };
 
+/** Галочки, которые в окне первого включения не отмечаются сами — только руками. */
+const OPT_IN_FEATURES: ReadonlySet<AutomationFeature> = new Set(["pastDays", "attendanceFill"]);
+
 /**
  * С чего открывается окно включения спецрежима: прежний выбор, если он был;
  * впервые — отмечена вся автоматика (спецрежим обычно включают ради неё
- * целиком, лишнее снимают), но не «Правка прошлых дней»: её разрешают только
- * руками (по умолчанию прошлые дни закрыты).
+ * целиком, лишнее снимают), но не «Правка прошлых дней» (по умолчанию
+ * прошлые дни закрыты) и не «Журналы по явкам iiko» (нужна iiko): их
+ * включают только руками.
  */
 export function specialModeDialogPreset(automation: JournalAutomationControls): SpecialModeChoice {
   const pastDaysLimit = isPastDaysLimit(automation.pastDaysLimit) ? automation.pastDaysLimit : DEFAULT_PAST_DAYS_LIMIT;
   const previous = Object.fromEntries(AUTOMATION_FEATURES.map((feature) => [feature, automation[feature] === true])) as Record<AutomationFeature, boolean>;
   if (AUTOMATION_FEATURES.some((feature) => previous[feature])) return { ...previous, pastDaysLimit };
-  const fresh = Object.fromEntries(AUTOMATION_FEATURES.map((feature) => [feature, feature !== "pastDays"])) as Record<AutomationFeature, boolean>;
+  const fresh = Object.fromEntries(AUTOMATION_FEATURES.map((feature) => [feature, !OPT_IN_FEATURES.has(feature)])) as Record<AutomationFeature, boolean>;
   return { ...fresh, pastDaysLimit };
 }
 
@@ -211,6 +230,7 @@ const FEATURE_TITLES: Record<AutomationFeature, string> = {
   closeDayAutofill: "«Автозаполнить» на главной",
   catchUp: "«Догнать пропуски»",
   pastDays: "«Правка прошлых дней»",
+  attendanceFill: "«Журналы по явкам iiko»",
 };
 
 /** Название части автоматики — для журналов сервера и тестов, не для ответа. */

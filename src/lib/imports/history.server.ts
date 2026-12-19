@@ -182,7 +182,13 @@ export async function undoImport(tx: Tx, organizationId: string, userId: string,
   return true;
 }
 
-type Shift = Pick<StaffShift, "userId" | "buildingId" | "date" | "source" | "hours" | "organizationId">;
+type Shift = Pick<StaffShift, "userId" | "buildingId" | "date" | "source" | "hours" | "organizationId"> &
+  Partial<Pick<StaffShift, "positions" | "startTime">>;
+/** Должности и приход явки изменились (открыли вторую должность, поправили приход). */
+function attendanceChanged(before: StaffShift, row: Shift) {
+  if (row.positions !== undefined && JSON.stringify(before.positions ?? []) !== JSON.stringify(row.positions)) return true;
+  return row.startTime !== undefined && (before.startTime ?? null) !== row.startTime;
+}
 export function shiftKey(row: Shift) {
   return JSON.stringify([row.userId, row.buildingId, row.date.toISOString()]);
 }
@@ -211,7 +217,7 @@ export async function replaceSelected(
         review++;
         return false;
       }
-      return !before || before.hours !== row.hours || before.source !== row.source;
+      return !before || before.hours !== row.hours || before.source !== row.source || attendanceChanged(before, row);
     });
     if (!changed.length) continue;
     const keys = new Set(changed.map(shiftKey));

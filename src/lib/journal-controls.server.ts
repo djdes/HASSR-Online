@@ -78,6 +78,10 @@ async function usedAddedFeature(client: Client, organizationId: string, feature:
       // «Правка прошлых дней» (2026-11-25) — новое разрешение, им ещё никто не
       // пользовался: у сохранённого выбора без этой галочки она выключена.
       return false;
+    case "attendanceFill":
+      // «Журналы по явкам iiko» (2026-12-19) — новый способ заполнения: его
+      // включают руками, само он не включается ни у кого.
+      return false;
   }
 }
 

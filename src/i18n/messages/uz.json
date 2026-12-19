@@ -2182,6 +2182,10 @@
         "pastDays": {
           "title": "O‘tgan kunlarni tahrirlash",
           "hint": "Xodimlar o‘tgan kunlar uchun o‘z yozuvlarini kiritadi va tuzatadi, rahbariyat — avtomatika to‘ldirgan kunlarni ham. Belgisiz o‘tgan kunlar yopiq, kelgusi kunlar doim yopiq."
+        },
+        "attendanceFill": {
+          "title": "iiko davomati bo‘yicha jurnallar",
+          "hint": "Gigiyena jurnali va salomatlik jurnalini iiko’da ochilgan davomat to‘ldiradi: smenani ochgan xodim davomat lavozimida sog‘lom deb belgilanadi, davomatsiz o‘tgan kun — dam olish kuni. «Jurnallarni avtomatik to‘ldirish» bilan birga ishlaydi, davomat har 30 daqiqada yuklanadi."
         }
       },
       "dialogTitle": "Jurnallarda nimani yoqish kerak",

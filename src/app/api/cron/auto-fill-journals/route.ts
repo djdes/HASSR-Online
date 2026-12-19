@@ -1,5 +1,5 @@
 import { getJournalControls } from "@/lib/journal-controls.server";
-import { automationOn } from "@/lib/journal-controls";
+import { attendanceFillOn, automationOn } from "@/lib/journal-controls";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { checkCronSecret } from "@/lib/cron-auth";
@@ -135,7 +135,8 @@ async function handle(request: Request) {
   for (const document of documents) {
     // Закрытая после своих 14 дней организация — задач и напоминаний не получает (org-trial.server.ts).
     if (locked.has(document.organizationId)) continue;
-    if (!automationOn(await getJournalControls(document.organizationId), "autoFill")) continue;
+    const controls = await getJournalControls(document.organizationId);
+    if (!automationOn(controls, "autoFill")) continue;
     const code = document.template.code;
     try {
       const skipped = await getSkippedCodes(document.organizationId, document.buildingId);
@@ -164,6 +165,8 @@ async function handle(request: Request) {
         // ростер): политика списка — забота org-driven крона в 06:00.
         employeeIds: users.map((user) => user.id),
         users,
+        // «Журналы по явкам iiko»: кадровые журналы — по явкам, не по графику.
+        attendance: attendanceFillOn(controls) ? { todayKey, buildingId: document.buildingId } : undefined,
       });
 
       created += result.created;

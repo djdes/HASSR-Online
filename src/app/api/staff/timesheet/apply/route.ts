@@ -1,4 +1,6 @@
 import { replaceSelected } from "@/lib/imports/history.server";
+import { mergeAttendanceShift } from "@/lib/attendance-journal";
+import { fillStaffJournalsFromAttendance } from "@/lib/attendance-journal-fill.server";
 import { canManageWorkspace } from "@/lib/role-access";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -32,6 +34,8 @@ const rowSchema = z.object({
   create: z.boolean().optional(),
   /** День месяца → часы (null — без часов). */
   days: z.record(z.string().regex(/^\d{1,2}$/), z.number().min(0).max(48).nullable()),
+  /** Выгрузка явок: день месяца → «ЧЧ:ММ» прихода. */
+  starts: z.record(z.string().regex(/^\d{1,2}$/), z.string().regex(/^\d{2}:\d{2}$/)).optional(),
 });
 
 const applySchema = z.object({
@@ -190,7 +194,17 @@ export async function POST(request: Request) {
   }
 
   // Смены: на человека, объект и день — одна запись (часы складываются).
-  type ShiftRow = { organizationId: string; userId: string; buildingId: string | null; date: Date; hours: number | null; source: string };
+  type ShiftRow = {
+    organizationId: string;
+    userId: string;
+    buildingId: string | null;
+    date: Date;
+    hours: number | null;
+    source: string;
+    /** Должности и приход явок дня (выгрузка «Явки»), см. attendance-journal.ts. */
+    positions: string[];
+    startTime: string | null;
+  };
   let skippedRows = 0;
   let outOfScopeRows = 0;
   let droppedDays = 0;
@@ -224,8 +238,17 @@ export async function POST(request: Request) {
         }
         const key = `${userId}|${buildingId ?? ""}|${day}`;
         const existing = shifts.get(key);
+        // Должность строки и приход (выгрузка «Явки») — для журналов по явкам.
+        const merged = mergeAttendanceShift(existing, {
+          hours,
+          position: row.position ?? null,
+          startTime: row.starts?.[dayKey] ?? null,
+        });
         if (existing) {
+          // Часы — как раньше: без потолка (лишнее отсекает проверка табеля).
           existing.hours = existing.hours === null && hours === null ? null : (existing.hours ?? 0) + (hours ?? 0);
+          existing.positions = merged.positions;
+          existing.startTime = merged.startTime;
         } else {
           shifts.set(key, {
             organizationId: orgId,
@@ -234,6 +257,8 @@ export async function POST(request: Request) {
             date: utcDay(month.year, month.month, day),
             hours,
             source: "timesheet",
+            positions: merged.positions,
+            startTime: merged.startTime,
           });
         }
         people.add(userId);
@@ -253,6 +278,13 @@ export async function POST(request: Request) {
   }, {timeout:30000, isolationLevel:"Serializable"});
 
   const shiftsCreated = results.created;
+  // «Журналы по явкам iiko»: загруженные явки сразу отмечают вышедших в
+  // гигиене и журнале здоровья (вчера и сегодня). Сбой — не сбой загрузки.
+  if (results.created > 0) {
+    await fillStaffJournalsFromAttendance(orgId).catch((error) =>
+      console.error("[timesheet-apply] attendance journals", error),
+    );
+  }
   await recordAuditLog({
     request,
     session,

@@ -38,6 +38,8 @@ export type TimesheetRow = {
   position: string;
   /** День месяца → часы (null — день отмечен без часов, например «Я»). */
   days: TimesheetDays;
+  /** Выгрузка явок: день месяца → «ЧЧ:ММ» самого раннего прихода. */
+  starts?: Record<string, string>;
 };
 
 export type TimesheetWarning = {
@@ -391,10 +393,10 @@ export function parseAttendanceGrid(
     const type = header.type !== null ? cellText(row[header.type]).toLocaleLowerCase("ru") : "";
     if (type && ABSENCE_TYPE.test(type)) continue;
     let hours = header.hours !== null ? cellNumber(row[header.hours]) : null;
-    if (hours === null && header.start !== null && header.end !== null) {
-      const start = cellDate(row[header.start]);
+    const start = header.start !== null ? cellDate(row[header.start]) : null;
+    if (hours === null && start && header.end !== null) {
       const end = cellDate(row[header.end]);
-      if (start && end && end.time > start.time) hours = (end.time - start.time) / 3_600_000;
+      if (end && end.time > start.time) hours = (end.time - start.time) / 3_600_000;
     }
     if (hours !== null) hours = hours > 0 ? Math.min(Math.round(hours * 100) / 100, 24) : null;
 
@@ -408,6 +410,13 @@ export function parseAttendanceGrid(
       bucket.rows.set(key, person);
     }
     const dayKey = String(date.day);
+    // Время прихода — для отметки журнала по явке; полночь без времени
+    // (в клетке только дата) временем не считается.
+    const startTime = start ? new Date(start.time).toISOString().slice(11, 16) : null;
+    if (startTime && startTime !== "00:00") {
+      const starts = (person.starts ??= {});
+      if (!starts[dayKey] || startTime < starts[dayKey]) starts[dayKey] = startTime;
+    }
     const previous = person.days[dayKey];
     person.days[dayKey] =
       previous === undefined ? hours : previous === null && hours === null ? null : Math.min((previous ?? 0) + (hours ?? 0), 24);

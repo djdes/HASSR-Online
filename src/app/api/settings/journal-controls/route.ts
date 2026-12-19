@@ -5,7 +5,8 @@ import { canAdministerOrganization, canManageWorkspace } from "@/lib/role-access
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getJournalControls, updateJournalControls } from "@/lib/journal-controls.server";
-import { SENSOR_JOURNAL_CODES, isPastDaysLimit, type PastDaysLimit } from "@/lib/journal-controls";
+import { SENSOR_JOURNAL_CODES, attendanceFillOn, isPastDaysLimit, type PastDaysLimit } from "@/lib/journal-controls";
+import { ensureAttendanceSchedule } from "@/lib/imports/jobs.server";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -21,6 +22,8 @@ const schema = z.object({
     // «Правка прошлых дней» и «Насколько назад» (2026-11-25) — так же необязательны.
     pastDays: z.boolean().optional(),
     pastDaysLimit: z.custom<PastDaysLimit>(isPastDaysLimit).optional(),
+    // «Журналы по явкам iiko» (2026-12-19) — тоже необязательна.
+    attendanceFill: z.boolean().optional(),
   }).strict().optional(),
   camera: z.object({ code: z.enum(SENSOR_JOURNAL_CODES), enabled: z.boolean() }).optional(),
   setup: z.object({ code: z.enum(["finished_product", "perishable_rejection"]), decision: z.literal("declined") }).optional(),
@@ -59,5 +62,9 @@ export async function PATCH(request: Request) {
     ...(setup ? { brakerageSetup: { [setup.code]: setup.decision } } : {}),
   });
   await recordAuditLog({ request, session: auth.session, organizationId, action: "journal.controls_update", entity: "Organization", entityId: organizationId, details: { before, after: controls } });
+  // «Журналы по явкам iiko» включили — явки должны грузиться в течение дня.
+  if (attendanceFillOn(controls) && !attendanceFillOn(before)) {
+    await ensureAttendanceSchedule(organizationId).catch((error) => console.error("[journal-controls] attendance schedule", error));
+  }
   return NextResponse.json(controls);
 }

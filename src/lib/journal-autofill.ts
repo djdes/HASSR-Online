@@ -28,6 +28,8 @@ import {
 } from "@/lib/journal-autofill-undo";
 import { getAutofillCapability } from "@/lib/journal-autofill-capability";
 import { applyStaffJournalAutoFill } from "@/lib/staff-journal-autofill";
+import { loadAttendancePlan } from "@/lib/attendance-journal-load";
+import type { AttendancePlan } from "@/lib/attendance-journal";
 import {
   isShiftDayClosed,
   loadShiftDays,
@@ -127,6 +129,9 @@ export type AutoFillDocumentInput = {
   dateFrom: Date;
   dateTo: Date;
 };
+
+/** Режим «Журналы по явкам iiko» для прогона: сегодня и точка документа. */
+export type AttendanceOption = { todayKey: string; buildingId: string | null };
 
 export type AutoFillResult = {
   created: number;
@@ -409,6 +414,13 @@ export async function applyJournalAutoFill(
      * пути: ночной крон и догон при включении тумблера.
      */
     recordUndo?: boolean;
+    /**
+     * «Журналы по явкам iiko» спецрежима (`attendanceFillOn`): кадровые
+     * журналы заполняются по явкам табеля, а не по графику. `todayKey` —
+     * сегодня в поясе организации, `buildingId` — точка документа (кроны
+     * передают документ без неё).
+     */
+    attendance?: AttendanceOption;
   }
 ): Promise<AutoFillResult> {
   const capability = getAutofillCapability(params.document.templateCode);
@@ -467,6 +479,7 @@ async function applyStaffCapability(
     document: AutoFillDocumentInput;
     dateKeys: string[];
     employeeIds?: string[];
+    attendance?: AttendanceOption;
   }
 ): Promise<AutoFillResult> {
   const employeeIds = params.employeeIds ?? [];
@@ -497,16 +510,41 @@ async function applyStaffCapability(
       });
     });
   }
+  const attendance = await loadEngineAttendance(db, params.document, params.dateKeys, params.attendance);
+  // Открыл явку на этой точке — строка в журнале точки, даже если в
+  // карточке он числится на другой.
+  const withShift = new Set(employeeIds);
+  attendance?.forEach((day) => day.onShift.forEach((_, employeeId) => withShift.add(employeeId)));
   const filled = await applyStaffJournalAutoFill(db, {
     documentId: params.document.id,
     organizationId: params.document.organizationId,
     templateCode: params.document.templateCode,
-    employeeIds,
+    employeeIds: [...withShift],
     dateKeys: params.dateKeys,
     entries,
     extraDaysOff,
+    attendance,
   });
   return { ...filled, skipped: 0, skipReasons: [] };
+}
+
+/**
+ * План «Журналов по явкам» для документа; режим выключен или таблицы смен
+ * нет (урезанный db тестов) — undefined: прежнее поведение.
+ */
+async function loadEngineAttendance(
+  db: EngineDb,
+  document: AutoFillDocumentInput,
+  dateKeys: string[],
+  attendance: AttendanceOption | undefined
+): Promise<AttendancePlan | undefined> {
+  if (!attendance || !db.staffShift) return undefined;
+  return loadAttendancePlan(db as Parameters<typeof loadAttendancePlan>[0], {
+    organizationId: document.organizationId,
+    buildingId: attendance.buildingId,
+    dateKeys,
+    todayKey: attendance.todayKey,
+  });
 }
 
 // ---------------------------------------------------------------------------

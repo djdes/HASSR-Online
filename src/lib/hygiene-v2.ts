@@ -14,6 +14,7 @@
  */
 
 import { HEALTH_CONFIRMATIONS, type HealthDecision } from "@/lib/health-qr";
+import { entryPositions } from "@/lib/attendance-journal";
 
 export const HYGIENE_FORM_VERSION_KEY = "hygieneFormVersion";
 
@@ -275,7 +276,8 @@ export function buildHygieneV2Rows(input: {
       dateKey: entry.dateKey,
       date: formatDateKey(entry.dateKey),
       name: employee.name,
-      position: employee.position ?? "",
+      // Отметка по явке iiko несёт должности явки этого дня (обе, если две).
+      position: entryPositions(entry.data).join(", ") || (employee.position ?? ""),
       temperature: sign(view.signatures.temperature),
       infection: sign(view.signatures.infection),
       respiratorySkin: sign(view.signatures.respiratorySkin),

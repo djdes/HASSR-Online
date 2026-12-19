@@ -1,4 +1,5 @@
-import { rejectJournalAutomation } from "@/lib/journal-controls.server";
+import { getJournalControls, rejectJournalAutomation } from "@/lib/journal-controls.server";
+import { attendanceFillOn } from "@/lib/journal-controls";
 import { readBuildingJournalSettings, withBuildingJournalSettings, worksAtBuilding } from "@/lib/building-settings";
 import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/server-session";
@@ -143,6 +144,7 @@ export async function POST(request: Request) {
   // «По какую дату»: по умолчанию сегодня; будущее зажимаем в сегодня.
   const requested = parseDateKey(body?.upTo);
   const upToKey = requested && requested < todayKey ? requested : todayKey;
+  const attendanceMode = attendanceFillOn(await getJournalControls(organizationId));
   const upToDate = new Date(`${upToKey}T00:00:00.000Z`);
 
   const codes = [...CLOSE_DAY_CODES].filter(
@@ -205,6 +207,7 @@ export async function POST(request: Request) {
           verifierUserId: true,
           dateFrom: true,
           dateTo: true,
+          buildingId: true,
         },
       });
       if (!doc) {
@@ -238,6 +241,7 @@ export async function POST(request: Request) {
             verifierUserId: true,
             dateFrom: true,
             dateTo: true,
+            buildingId: true,
           },
         });
         if (!doc) {
@@ -305,6 +309,7 @@ export async function POST(request: Request) {
               verifierUserId: true,
               dateFrom: true,
               dateTo: true,
+              buildingId: true,
             },
           });
           summary.responsiblesAssigned = true;
@@ -360,6 +365,8 @@ export async function POST(request: Request) {
         employeeIds: staffIds,
         users: employees,
         copyForward: true,
+        // «Журналы по явкам iiko»: гигиена и здоровье — по явкам, не по графику.
+        attendance: attendanceMode ? { todayKey, buildingId: doc.buildingId } : undefined,
       });
       summary.filled = filled.created + filled.updated;
       totalFilled += summary.filled;

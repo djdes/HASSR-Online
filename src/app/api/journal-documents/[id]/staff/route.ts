@@ -1,12 +1,13 @@
 import { getJournalControls, rejectJournalAutomation } from "@/lib/journal-controls.server";
-import { automationOn } from "@/lib/journal-controls";
+import { attendanceFillOn, automationOn } from "@/lib/journal-controls";
+import { loadAttendancePlan } from "@/lib/attendance-journal-load";
 import { readBuildingJournalSettings, staffAtBuildingWhere, withBuildingJournalSettings } from "@/lib/building-settings";
 import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { buildDateKeys } from "@/lib/hygiene-document";
+import { buildDateKeys, toDateKey } from "@/lib/hygiene-document";
 import {
   applyStaffJournalAutoFill,
   limitDateKeysToToday,
@@ -113,6 +114,20 @@ export async function POST(
   const organizationId = getActiveOrgId(session);
   const allUserIds = users.map((user) => user.id);
 
+  /**
+   * «Журналы по явкам iiko» спецрежима: план «кто открыл явку» на даты.
+   * Сегодня — как у `limitDateKeysToToday` (дата сервера).
+   */
+  async function attendancePlan(keys: string[]) {
+    if (!attendanceFillOn(await getJournalControls(organizationId))) return undefined;
+    return loadAttendancePlan(db, {
+      organizationId,
+      buildingId: documentBuildingId,
+      dateKeys: keys,
+      todayKey: toDateKey(new Date()),
+    });
+  }
+
   async function resolveTargetUserIds(): Promise<string[]> {
     if (!isPerEmployeeJournal(templateCode)) return allUserIds;
     const orgRow = await db.organization.findUnique({
@@ -163,13 +178,18 @@ export async function POST(
       dateKeys,
       config: document.config,
     });
+    const attendance = await attendancePlan(dateKeys);
+    // Открыл явку на точке документа — строка в журнале, даже вне списка.
+    const employeeIds = new Set(await resolveTargetUserIds());
+    attendance?.forEach((day) => day.onShift.forEach((_, employeeId) => employeeIds.add(employeeId)));
     const result = await applyStaffJournalAutoFill(db, {
       documentId,
       organizationId,
       templateCode: document.template.code,
-      employeeIds: await resolveTargetUserIds(),
+      employeeIds: [...employeeIds],
       dateKeys,
       entries: document.entries,
+      attendance,
     });
     // Журнал отката: выключение тумблера сможет вернуть как было.
     await recordAutoFillUndo(db, {
@@ -234,13 +254,15 @@ export async function POST(
       where: { documentId, employeeId: { in: targetUserIds } },
       select: { id: true, employeeId: true, date: true, data: true },
     });
+    const fillKeys = limitDateKeysToToday(dateKeys);
     filled = await applyStaffJournalAutoFill(db, {
       documentId,
       organizationId,
       templateCode,
       employeeIds: targetUserIds,
-      dateKeys: limitDateKeysToToday(dateKeys),
+      dateKeys: fillKeys,
       entries: currentEntries,
+      attendance: await attendancePlan(fillKeys),
     });
   }
 

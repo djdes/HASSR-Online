@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarClock, CalendarPlus, Check, Copy, History, Loader2, Minus, PowerOff, ShieldCheck, Sparkles, Wand2 } from "lucide-react";
+import { CalendarClock, CalendarPlus, Check, Copy, History, Loader2, Minus, PowerOff, ShieldCheck, Sparkles, UserCheck, Wand2 } from "lucide-react";
 
 import { saveJournalControls, useJournalControls } from "@/components/journals/journal-controls-provider";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ const FEATURE_ICONS: Record<AutomationFeature, typeof Wand2> = {
   closeDayAutofill: Sparkles,
   catchUp: History,
   pastDays: CalendarClock,
+  attendanceFill: UserCheck,
 };
 
 /** Выбор в окне: галочки и «Насколько назад» для «Правки прошлых дней». */

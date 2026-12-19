@@ -31,6 +31,7 @@ import {
 } from "@/lib/staff-days-off";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { readHygieneFormVersion } from "@/lib/hygiene-v2";
+import { attendanceCell, attendanceEntryData, type AttendancePlan } from "@/lib/attendance-journal";
 
 export const HYGIENE_TEMPLATE_CODE = "hygiene";
 export const HEALTH_CHECK_TEMPLATE_CODE = "health_check";
@@ -282,6 +283,12 @@ export async function applyStaffJournalAutoFill(
      * журнале такой день — выходной, как из графика (2026-12-13).
      */
     extraDaysOff?: ReadonlySet<string>;
+    /**
+     * «Журналы по явкам iiko» (2026-12-19): кто открыл явку — отмечен по
+     * явке (с должностями), сегодняшних без явки не трогаем, прошедший день
+     * без явки — не работал. Дни плана `fallback` и без плана — как раньше.
+     */
+    attendance?: AttendancePlan;
   }
 ): Promise<{ created: number; updated: number }> {
   const { documentId, organizationId, templateCode, entries } = params;
@@ -333,12 +340,26 @@ export async function applyStaffJournalAutoFill(
         )
       : 1;
   const scheduleOnly = staffAutoFillScheduleOnly({ templateCode, qrAdmission, hygieneFormVersion });
-  const autoFillAllowed = (employeeId: string, dateKey: string) =>
-    !scheduleOnly || schedule.has(staffScheduleKey(employeeId, dateKey));
-  const entryData = (employeeId: string, dateKey: string) =>
-    buildStaffAutoFillEntryData(templateCode, schedule.get(staffScheduleKey(employeeId, dateKey)), {
+  const scheduleData = (employeeId: string, dateKey: string, fallbackStatus?: StaffScheduleStatus) =>
+    buildStaffAutoFillEntryData(templateCode, schedule.get(staffScheduleKey(employeeId, dateKey)) ?? fallbackStatus, {
       hygieneFormVersion,
     });
+  // Явка — отметка самого сотрудника, поэтому пишется и при допуске по QR, и
+  // в новой форме гигиены. Не вышел в прошедший день — статус графика или
+  // выходной (в журнале здоровья такая ячейка пустая).
+  const autoFillAllowed = (employeeId: string, dateKey: string) => {
+    const cell = attendanceCell(params.attendance, employeeId, dateKey);
+    if (cell.kind === "present") return true;
+    if (cell.kind === "skip") return false;
+    if (cell.kind === "absent") return templateCode === HYGIENE_TEMPLATE_CODE;
+    return !scheduleOnly || schedule.has(staffScheduleKey(employeeId, dateKey));
+  };
+  const entryData = (employeeId: string, dateKey: string) => {
+    const cell = attendanceCell(params.attendance, employeeId, dateKey);
+    if (cell.kind === "present") return attendanceEntryData(templateCode, cell);
+    if (cell.kind === "absent") return scheduleData(employeeId, dateKey, "day_off");
+    return scheduleData(employeeId, dateKey);
+  };
 
   const dateKeySet = new Set(dateKeys);
   const existingKeys = new Set(

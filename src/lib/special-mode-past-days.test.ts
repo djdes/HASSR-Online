@@ -162,7 +162,7 @@ test("настройка: галочка и «Насколько назад» п
   assert.deepEqual(pastDaysPolicy(off), { allowed: false, limitDays: 30 });
   // Сохранённый выбор без новой галочки дополняется сервером — выключенной.
   const before = { enabled: true, autoFill: true, autoCreate: true, copyYesterday: true, closeDayAutofill: true, catchUp: true };
-  assert.deepEqual(readStoredAutomation({ automation: before }).missing, ["pastDays"]);
+  assert.deepEqual(readStoredAutomation({ automation: before }).missing, ["pastDays", "attendanceFill"]);
   assert.match(read("src/lib/journal-controls.server.ts"), /case "pastDays":[\s\S]*?return false;/);
   // API принимает галочку и глубину, отсеивает чужие значения.
   const api = read("src/app/api/settings/journal-controls/route.ts");
@@ -174,7 +174,9 @@ test("окно включения: впервые — вся автоматик�
   // Организация ещё ничего не выбирала (и та, что выключила спецрежим, не сохранив галочек).
   const fresh = specialModeDialogPreset(AUTOMATION_OFF);
   assert.equal(fresh.pastDays, false, "прошлые дни открывают только руками");
-  for (const feature of AUTOMATION_FEATURES.filter((feature) => feature !== "pastDays")) {
+  // «Журналы по явкам iiko» (2026-12-19) — тоже только руками: нужна iiko.
+  assert.equal(fresh.attendanceFill, false, "журналы по явкам включают только руками");
+  for (const feature of AUTOMATION_FEATURES.filter((feature) => feature !== "pastDays" && feature !== "attendanceFill")) {
     assert.equal(fresh[feature], true, feature);
   }
   assert.equal(fresh.pastDaysLimit, DEFAULT_PAST_DAYS_LIMIT);
@@ -187,6 +189,7 @@ test("окно включения: впервые — вся автоматик�
     closeDayAutofill: false,
     catchUp: false,
     pastDays: true,
+    attendanceFill: false,
     pastDaysLimit: 30,
   });
   const onlyPast = parseJournalControls({ automation: { enabled: false, pastDays: true, pastDaysLimit: 3 } }).automation;
