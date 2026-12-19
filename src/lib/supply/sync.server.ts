@@ -3,6 +3,7 @@ import type { SabyAppSession } from "@/lib/edo/saby/rpc";
 import { SabyRpcError, describeSabyError } from "@/lib/edo/saby/rpc";
 import { createSabyCaller, type SabySessionStore } from "@/lib/edo/saby/session";
 import { buildingTargets } from "@/lib/building-targets";
+import { mappedProducts } from "@/lib/imports/matching.server";
 import { db } from "@/lib/db";
 import { decryptSecret, encryptSecret } from "@/lib/integration-crypto";
 
@@ -122,7 +123,7 @@ export async function syncSupplyConnection(
       const storeMap = readIikoStorePoints(connection.storePoints).map;
       const livePoints = new Set((await buildingTargets(organizationId)).filter((id): id is string => id !== null));
       const client=createIikoClient({ ...creds, serverUrl }, { fetch: fetchImpl });
-      counters = await syncIikoData({
+      counters = await syncIikoData({ mapProducts:await mappedProducts(organizationId),
         client:{withSession:work=>client.withSession(session=>work(withDirectory(session,organizationId,connection.credentialsEnc)))},
         fromDate,
         toDate: now.toISOString().slice(0, 10),

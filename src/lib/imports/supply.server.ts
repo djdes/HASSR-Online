@@ -1,4 +1,5 @@
 import type { Prisma, SupplyConnection } from "@prisma/client";
+import { mappedProducts } from "@/lib/imports/matching.server";
 import { db } from "@/lib/db";
 import { buildingTargets } from "@/lib/building-targets";
 import { parseProductUnitInput } from "@/lib/settings-products-presentation";
@@ -87,7 +88,7 @@ export async function prepareSupply(session: IikoSession | null, connection: Sup
       },
     },
   };
-  if (session) await syncIikoData({ ...common, client: { withSession: (work) => work(session) } });
+  if (session) await syncIikoData({ mapProducts:await mappedProducts(organizationId), ...common, client: { withSession: (work) => work(session) } });
   else if (source === "poster")
     await syncPosterData({
       ...common,
