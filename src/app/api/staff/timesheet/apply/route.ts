@@ -1,10 +1,12 @@
+import { replaceSelected } from "@/lib/imports/history.server";
+import { canManageWorkspace } from "@/lib/role-access";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isManagementRole } from "@/lib/user-roles";
+
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
-import { buildingInScope, isPointScoped, mergeScopedBuildingIds } from "@/lib/point-scope";
+import { buildingInScope, staffScopeWhere, isPointScoped, mergeScopedBuildingIds } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { createStaffMember } from "@/lib/staff-create";
 import { createJobPosition } from "@/lib/job-position-create";
@@ -33,6 +35,7 @@ const rowSchema = z.object({
 });
 
 const applySchema = z.object({
+  feed: z.enum(["attendance","xlsx","sheets"]).default("xlsx"),
   months: z
     .array(
       z.object({
@@ -63,16 +66,11 @@ function utcDay(year: number, month: number, day: number): Date {
 /**
  * POST /api/staff/timesheet/apply — записать табель (2026-12-13).
  *
- * За каждый месяц табеля смены организации заменяются целиком (удалить за
- * месяц → записать) в одной транзакции; у явок за часть месяца
- * (`fromDay`–`toDay`, 2026-12-15) — только в этих днях: `loadShiftDays` берёт месяц с
- * любой сменой табеля только из табеля. Руководитель точки пишет и стирает
- * только смены своих точек. По `createMissing` / `create` несопоставленные
- * люди заводятся как сотрудники (должность — по названию, нет — создаётся).
+ * Only replace selected person/site/day tuples.
  */
 export async function POST(request: Request) {
   const session = await requireAuth();
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -111,7 +109,7 @@ export async function POST(request: Request) {
   ];
   const users = requestedIds.length
     ? await db.user.findMany({
-        where: { organizationId: orgId, ...ORG_ROSTER_WHERE, id: { in: requestedIds } },
+        where: { organizationId: orgId, ...ORG_ROSTER_WHERE, ...staffScopeWhere(session.user), id: { in: requestedIds } },
         select: { id: true, buildingIds: true },
       })
     : [];
@@ -244,38 +242,17 @@ export async function POST(request: Request) {
     return { month, firstDay, lastDay, shifts: [...shifts.values()], people: people.size };
   });
 
-  const scope = isPointScoped(session.user) ? [...(session.user.pointScope ?? [])] : null;
-  const results = await db.$transaction(
-    async (tx) => {
-      const out: Array<{ year: number; month: number; deleted: number; created: number; people: number }> = [];
-      for (const plan of plans) {
-        const deleted = await tx.staffShift.deleteMany({
-          where: {
-            organizationId: orgId,
-            date: {
-              gte: utcDay(plan.month.year, plan.month.month, plan.firstDay),
-              lte: utcDay(plan.month.year, plan.month.month, plan.lastDay),
-            },
-            ...(scope ? { buildingId: { in: scope } } : {}),
-          },
-        });
-        const created = plan.shifts.length
-          ? await tx.staffShift.createMany({ data: plan.shifts, skipDuplicates: true })
-          : { count: 0 };
-        out.push({
-          year: plan.month.year,
-          month: plan.month.month,
-          deleted: deleted.count,
-          created: created.count,
-          people: plan.people,
-        });
-      }
-      return out;
-    },
-    { timeout: 30_000 },
-  );
+  const results = await db.$transaction(async tx => {
+    const all = plans.flatMap(plan=>plan.shifts);
+    const changed = await replaceSelected(tx, orgId, all, session.user.id, input.feed, skippedRows + outOfScopeRows + errors.length);
+    return { ...changed, months: plans.map(plan=>({
+      year:plan.month.year, month:plan.month.month, people:plan.people,
+      created:changed.inserted.filter(r=>r.date.getUTCFullYear()===plan.month.year && r.date.getUTCMonth()+1===plan.month.month).length,
+      deleted:changed.previous.filter(r=>r.date.getUTCFullYear()===plan.month.year && r.date.getUTCMonth()+1===plan.month.month).length
+    })) };
+  }, {timeout:30000, isolationLevel:"Serializable"});
 
-  const shiftsCreated = results.reduce((sum, item) => sum + item.created, 0);
+  const shiftsCreated = results.created;
   await recordAuditLog({
     request,
     session,
@@ -284,7 +261,7 @@ export async function POST(request: Request) {
     entity: "StaffShift",
     entityId: null,
     details: {
-      months: results.map((item) => ({ ...item, key: monthKeyOf(item.year, item.month) })),
+      months: results.months.map((item) => ({ ...item, key: monthKeyOf(item.year, item.month) })),
       shiftsCreated,
       createdUsers: createdByKey.size,
       skippedRows,
@@ -296,7 +273,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    months: results,
+    months: results.months,
     shiftsCreated,
     createdUsers: createdByKey.size,
     skippedRows,

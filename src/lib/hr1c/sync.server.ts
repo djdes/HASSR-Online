@@ -8,10 +8,11 @@ import { performOffboarding } from "@/lib/offboarding";
 import { bumpSessionVersion } from "@/lib/session-version";
 import { createStaffMember } from "@/lib/staff-create";
 import { assertPublicBaseUrl, UnsafeUrlError } from "@/lib/supply/safe-url";
+import { recordImport,personnelState,personnelDigest } from "@/lib/imports/history.server";
 import { orgTodayKey } from "@/lib/timezone";
 
 import { createZupClient, ZupError, type FetchLike } from "./odata";
-import { planHrSync, summarizePlan, type HrAction, type HrEmployee, type HrPlan, type HrPlanSummary } from "./plan";
+import { normalizeName,planHrSync, summarizePlan, type HrAction, type HrEmployee, type HrPlan, type HrPlanSummary } from "./plan";
 import {
   collectDepartments,
   departmentKey,
@@ -170,6 +171,10 @@ export async function runHrSync(input: {
   defaultPositionId: string | null;
   actor?: HrActor | null;
   source?: HrSource;
+  updatesOnly?: boolean;
+  pendingReview?:number;
+  only?: "link"|"hire";
+  verifyPlan?: (actions:HrAction[],updates:HrPointUpdate[])=>void;
 }): Promise<HrRunResult> {
   const { organizationId } = input;
   const source = input.source ?? "1c";
@@ -183,6 +188,22 @@ export async function runHrSync(input: {
     defaultPositionId: input.defaultPositionId,
     today: state.today,
   });
+
+  if(source==="iiko"){
+    const seen=new Set<string>(),duplicates=new Set<string>();
+    for(const employee of input.employees){
+      const key=normalizeName(employee.fullName);
+      if(seen.has(key))duplicates.add(key);
+      seen.add(key);
+    }
+    const blocked=new Set(input.employees.filter(e=>(e.archived||duplicates.has(normalizeName(e.fullName)))&&!state.links.some(l=>l.externalId===e.externalId)).map(e=>e.externalId));
+    for(const action of plan.actions){
+      if(blocked.has(action.employee.externalId)&&(action.kind==="link"||action.kind==="hire"))
+        plan.problems.push({employee:action.employee,reason:"ambiguous_name"});
+    }
+    plan.actions=plan.actions.filter(a=>!blocked.has(a.employee.externalId));
+  }
+  if(input.only) plan.actions=plan.actions.filter(a=>a.kind===input.only);
 
   // Подразделения для экрана сопоставления — при каждом прогоне.
   if (source === "1c" && state.hasConnection) {
@@ -224,6 +245,7 @@ export async function runHrSync(input: {
     updates: pointPlan.updates.map((update) => ({ ...update, fullName: nameOf.get(update.externalId) })),
     problems: [...pointPlan.problems, ...hireProblems],
   };
+  input.verifyPlan?.(plan.actions,points.updates);
   if (input.mode === "preview") return describe(plan, points, "preview", []);
 
   const actor = { id: input.actor?.id ?? meta.actor.id, name: input.actor?.name ?? meta.actor.name };
@@ -231,8 +253,13 @@ export async function runHrSync(input: {
   const userById = new Map(state.users.map((user) => [user.id, user]));
   const errors: string[] = [];
   const done: HrAction[] = [];
+  const reversible=plan.actions.every(a=>a.kind==="update"||a.kind==="link") && !points.updates.some(u=>u.changed);
+  const ids=[...new Set(plan.actions.flatMap(a=>a.kind==="update"||a.kind==="link"?[a.userId]:[]))];
+  const externalIds=[...new Set(plan.actions.map(a=>a.employee.externalId))];
+  const previous=reversible&&ids.length?await personnelState(db,organizationId,ids,externalIds):null;
 
   for (const action of plan.actions) {
+    if(input.updatesOnly && (action.kind!=="update" || !state.links.some(link=>link.userId===action.userId && link.externalId===action.employee.externalId))) continue;
     try {
       if (action.kind === "hire") {
         const buildingIds = hirePoints(points, action.employee);
@@ -315,6 +342,9 @@ export async function runHrSync(input: {
     entity: "HrConnection",
     details: { ...result.summary, errors: errors.length },
   });
+  const after=previous&&!errors.length&&done.length===plan.actions.length?await personnelState(db,organizationId,ids,externalIds):null;
+  await recordImport(db,organizationId,input.actor?.id??null,source==="1c"?"1c":"staff",result.actions.length,
+    result.problems.length+errors.length+(input.pendingReview??0),after&&previous?{ids,personnel:previous,digest:personnelDigest(after)}:undefined);
   return result;
 }
 
@@ -324,7 +354,7 @@ export class HrSyncError extends Error {}
 export async function runHrConnection(
   organizationId: string,
   mode: "preview" | "apply",
-  options: { actor?: HrActor | null; fetch?: FetchLike } = {},
+  options: { actor?: HrActor | null; fetch?: FetchLike;verifyPlan?:Parameters<typeof runHrSync>[0]["verifyPlan"] } = {},
 ): Promise<HrRunResult> {
   const connection = await db.hrConnection.findUnique({ where: { organizationId } });
   if (!connection?.odataUrl || !connection.credentialsEnc) {
@@ -339,6 +369,7 @@ export async function runHrConnection(
       employees,
       mode,
       defaultPositionId: connection.defaultPositionId,
+      verifyPlan:options.verifyPlan,
       actor: options.actor ?? (connection.createdById ? { id: connection.createdById, name: null } : null),
     });
     await db.hrConnection.update({

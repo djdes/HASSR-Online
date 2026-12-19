@@ -1,4 +1,5 @@
 "use client";
+import {useRouter} from "next/navigation";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -30,6 +31,7 @@ export function IikoStoresCard({
 }) {
   // Тексты карточки — свои у iiko и Poster, ключи одинаковые.
   const t = useTranslations(provider === "poster" ? "supplyEdo.poster.stores" : "supplyEdo.iiko.stores") as ReturnType<typeof useTranslations<"supplyEdo.iiko.stores">>;
+  const router=useRouter();
   const [stores, setStores] = useState(initialStores);
   const [saved, setSaved] = useState(initialMap);
   const [map, setMap] = useState(initialMap);
@@ -52,7 +54,7 @@ export function IikoStoresCard({
       setStores(body.stores);
       // Несохранённый выбор не теряем; новое — из ответа сервера.
       setMap((current) => ({ ...(body.map ?? {}), ...current }));
-      setSaved(body.map ?? {});
+      setSaved(body.map ?? {});router.refresh();window.dispatchEvent(new Event("imports-changed"));
     } finally {
       setBusy(null);
     }
@@ -75,7 +77,7 @@ export function IikoStoresCard({
         toast.error(body?.error ?? t("failed"));
         return;
       }
-      setSaved(body.map);
+      setSaved(body.map);router.refresh();window.dispatchEvent(new Event("imports-changed"));
       toast.success(t("saved"));
     } finally {
       setBusy(null);

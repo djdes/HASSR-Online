@@ -1,4 +1,5 @@
 "use client";
+import { ImportSteps,RecentImports } from "@/components/shared/import-controls";
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,6 +23,7 @@ type Initial = {
 };
 
 type RunResult = {
+  version:string;
   mode: "preview" | "apply";
   summary: { hire: number; link: number; update: number; dismiss: number; problems: number; unchanged: number; points?: number };
   actions: Array<{ kind: "hire" | "link" | "update" | "dismiss" | "points"; fullName: string; detail: string | null }>;
@@ -87,6 +89,7 @@ export function Hr1cSettingsClient({
   const [defaultPositionId, setDefaultPositionId] = useState(initial.defaultPositionId);
   const [autoApply, setAutoApply] = useState(initial.autoApply);
   const [busy, setBusy] = useState<"save" | "disconnect" | "preview" | "apply" | "departments" | null>(null);
+  const c=useTranslations("importCenter");
   const [result, setResult] = useState<RunResult | null>(null);
   const [mapping, setMapping] = useState<Record<string, string>>(departmentMap);
   const unmapped = departments.filter((department) => !mapping[department.key]).length;
@@ -164,15 +167,16 @@ export function Hr1cSettingsClient({
       const res = await fetch("/api/settings/hr1c/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode }),
+        body: JSON.stringify({ mode,version:result?.version }),
       });
       const body = (await res.json().catch(() => null)) as (RunResult & { error?: string }) | null;
       if (!res.ok || !body?.summary) {
-        toast.error(body?.error ?? t("errors.failed"));
+        setResult(null);toast.error(res.status===409?c("conflict"):body?.error ?? t("errors.failed"));
         return;
       }
       setResult(body);
       if (mode === "apply") {
+        window.dispatchEvent(new Event("imports-changed"));
         toast.success(t("applied"));
         router.refresh();
       }
@@ -341,13 +345,15 @@ export function Hr1cSettingsClient({
 
       {canRun ? (
         <section className={CARD} data-hr1c-run>
+          <ImportSteps step={result?.mode==="apply"?3:result?2:1}/>
+          <RecentImports only={["1c"]}/>
           <div className="flex flex-wrap gap-2">
             {(["preview", "apply"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => void run(mode)}
-                disabled={busy !== null}
+                disabled={busy !== null || (mode==="apply" && result?.mode!=="preview")}
                 className={`inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-[14px] font-medium transition-colors disabled:opacity-60 ${
                   mode === "apply"
                     ? "bg-[#5566f6] text-white hover:bg-[#4a5bf0]"

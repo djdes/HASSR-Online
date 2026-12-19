@@ -49,7 +49,7 @@ export default async function Hr1cSettingsPage() {
   const lastResult = connection?.lastResult && typeof connection.lastResult === "object" ? (connection.lastResult as Record<string, number>) : null;
 
   return (
-    <DomainMessagesBoundary namespaces={["hr1c"]}>
+    <DomainMessagesBoundary namespaces={["hr1c","importCenter"]}>
       <div className="space-y-5">
         <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
         <Hr1cSettingsClient

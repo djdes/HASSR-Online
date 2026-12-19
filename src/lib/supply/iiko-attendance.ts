@@ -6,8 +6,7 @@ import type { IikoAttendance, IikoCorporateItem, IikoEmployee, IikoRole } from "
  * Явки iiko → месяцы табеля (2026-12-15): тот же разбор, что у выгрузки
  * «Явки» в Excel (`parseAttendanceGrid`), — строки собираются в такую же
  * таблицу «Дата / Сотрудник / Должность / Подразделение / Приход / Уход».
- * Покрытые дни — весь запрошенный период: если человека нет в явках за
- * 14-е, он в этот день не работал, и прежняя смена за 14-е заменится.
+ * Missing rows never erase a shift during a partial import.
  */
 const HEADER = ["Дата", "Сотрудник", "Должность", "Подразделение", "Приход", "Уход", "Тип явки"];
 
@@ -30,6 +29,7 @@ export function iikoAttendanceToTimesheet(input: {
   const roleName = new Map(input.roles.map((role) => [role.id, role.name]));
   const departmentName = new Map(input.departments.map((department) => [department.id, department.name]));
   const grid: unknown[][] = [HEADER];
+  const refs=[""];
   for (const attendance of input.attendances) {
     const name = employeeName.get(attendance.employeeId);
     const start = localStamp(attendance.dateFrom);
@@ -37,6 +37,7 @@ export function iikoAttendanceToTimesheet(input: {
     // iiko can return older open shifts overlapping the requested interval.
     const day = start.slice(0, 10);
     if (day < input.from || day > input.to) continue;
+    refs.push("iiko:"+attendance.employeeId);
     grid.push([
       day,
       name,
@@ -47,7 +48,7 @@ export function iikoAttendanceToTimesheet(input: {
       attendance.type ?? "",
     ]);
   }
-  const parsed = parseAttendanceGrid("iiko", grid) ?? { months: [], warnings: [] };
+  const parsed = parseAttendanceGrid("iiko", grid,refs) ?? { months: [], warnings: [] };
   // Дни без явок в запрошенном периоде — тоже покрыты (никто не работал).
   for (const month of parsed.months) {
     const key = `${month.year}-${String(month.month).padStart(2, "0")}`;
