@@ -107,19 +107,23 @@ export async function enqueuePfJob(inputText: string, suppliedConfig?: Assistant
 
 }
 
-export async function readPfJob(jobId: string): Promise<{ status: "waiting" | "failed" } | { status: "succeeded"; text: string }> {
-  if (!/^[a-z0-9_-]{1,160}$/i.test(jobId)) return { status: "failed" };
+/** One non-blocking read of a job. `error` on failed is the executor's raw reason (e.g. `wrong_worker:<type>`). */
+export async function readPfJob(
+  jobId: string,
+): Promise<{ status: "waiting" } | { status: "failed"; error?: string } | { status: "succeeded"; text: string }> {
+  if (!/^[a-z0-9_-]{1,160}$/i.test(jobId)) return { status: "failed", error: "bad_job_id" };
   const config = await resolveAssistantConfig();
   if (!config) return { status: "waiting" };
   const response = await fetch(`${config.pfApiUrl}/agent/ai-prompt-jobs/${encodeURIComponent(jobId)}`, {
     headers: { Authorization: `Bearer ${config.pfToken}` },
     signal: AbortSignal.timeout(5000),
   });
-  if (response.status === 404) return { status: "failed" };
+  if (response.status === 404) return { status: "failed", error: "job_not_found" };
   if (!response.ok) return { status: "waiting" };
   const job = (await response.json()) as PfJobStatusResponse;
   if (job.status === "succeeded") return { status: "succeeded", text: job.improvedText ?? "" };
-  return { status: job.status === "failed" || job.status === "cancelled" ? "failed" : "waiting" };
+  if (job.status === "failed" || job.status === "cancelled") return { status: "failed", error: job.error ?? job.status };
+  return { status: "waiting" };
 }
 
 export async function enqueueAndWait(

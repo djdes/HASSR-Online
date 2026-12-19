@@ -66,3 +66,10 @@ test("особые исходы и потолок паузы", () => {
   assert.deepEqual(resolveVisionMock(env, "raw"), { outcome: "failed", delayMs: 60_000 });
   assert.equal(resolveVisionMock(env, "generic"), null);
 });
+
+test("ответ импорта сканов ППК по ключу ppk_import, даже если других видов в файле нет", () => {
+  const reply = { lastSection: "products", sections: { products: [{ name: "Борщ" }] } };
+  const env = { NODE_ENV: "development", WESETUP_VISION_MOCK_REPLY: JSON.stringify({ ppk_import: reply }) };
+  assert.deepEqual(resolveVisionMock(env, "ppk_import"), { outcome: "reply", text: JSON.stringify(reply), delayMs: 0 });
+  assert.equal(resolveVisionMock(env, "menu"), null);
+});

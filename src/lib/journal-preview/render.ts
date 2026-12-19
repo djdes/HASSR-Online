@@ -62,6 +62,14 @@ export function standardFontsDir(): string {
 }
 
 /**
+ * Decoders for CCITT, JBIG2 and JPEG 2000 images (B/W office scanners).
+ * Without it pdfjs skips such images and the page renders blank.
+ */
+export function wasmDir(): string {
+  return path.join(pdfjsDir(), "wasm").split(path.sep).join("/") + "/";
+}
+
+/**
  * Первая страница PDF → WebP в пропорции образцов (768×539), кадр сверху.
  *
  * Без браузера: pdfjs (legacy-сборка для Node) рисует в canvas от
