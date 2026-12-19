@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true } });
       // Письмо со счётом и заметка админу — после ответа: не ждём SMTP.
       after(() =>
-        deliverInvoice(result.order.id, org?.name ?? organizationId).catch((error) =>
+        deliverInvoice(result.order.id, org?.name ?? organizationId, { kind: "manual" }).catch((error) =>
           console.error("[balance] topup invoice deliver failed", error),
         ),
       );
