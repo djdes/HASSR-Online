@@ -1,0 +1,95 @@
+{
+  "base": "https://wesetup.ru",
+  "pages": {
+    "/iphone": {
+      "status": 200,
+      "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+      "lang": "ru",
+      "title": "Установка WeSetup на iPhone",
+      "robots": "noindex, follow",
+      "manifest": "/manifest.json",
+      "apple-mobile-web-app-capable": "yes",
+      "mobile-web-app-capable": "yes",
+      "apple-mobile-web-app-title": "WeSetup",
+      "apple-mobile-web-app-status-bar-style": "black-translucent",
+      "apple-touch-icon": true,
+      "startup-images": 13,
+      "script-first-in-root": true,
+      "qr-img": "/api/app-qr/iphone?locale=ru",
+      "steps": 4
+    },
+    "/en/iphone": {
+      "status": 200,
+      "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+      "lang": "en",
+      "title": "Install WeSetup on iPhone",
+      "robots": "noindex, follow",
+      "manifest": "/manifest-en.json",
+      "apple-mobile-web-app-capable": "yes",
+      "mobile-web-app-capable": "yes",
+      "apple-mobile-web-app-title": "WeSetup",
+      "apple-mobile-web-app-status-bar-style": "black-translucent",
+      "apple-touch-icon": true,
+      "startup-images": 13,
+      "script-first-in-root": true,
+      "qr-img": "/api/app-qr/iphone?locale=en",
+      "steps": 4
+    },
+    "/uz/iphone": {
+      "status": 200,
+      "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+      "lang": "uz",
+      "title": "WeSetup&#x27;ni iPhone&#x27;ga o‘rnatish",
+      "robots": "noindex, follow",
+      "manifest": "/manifest-uz.json",
+      "apple-mobile-web-app-capable": "yes",
+      "mobile-web-app-capable": "yes",
+      "apple-mobile-web-app-title": "WeSetup",
+      "apple-mobile-web-app-status-bar-style": "black-translucent",
+      "apple-touch-icon": true,
+      "startup-images": 13,
+      "script-first-in-root": true,
+      "qr-img": "/api/app-qr/iphone?locale=uz",
+      "steps": 4
+    }
+  },
+  "redirects": {
+    "no cookie": {
+      "status": 307,
+      "location": "/iphone",
+      "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+    },
+    "en cookie": {
+      "status": 307,
+      "location": "/en/iphone",
+      "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+    },
+    "uz cookie": {
+      "status": 307,
+      "location": "/uz/iphone",
+      "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+    }
+  },
+  "qr": {
+    "ru": {
+      "status": 200,
+      "content-type": "image/svg+xml; charset=utf-8",
+      "decoded": "https://wesetup.ru/iphone"
+    },
+    "en": {
+      "status": 200,
+      "content-type": "image/svg+xml; charset=utf-8",
+      "decoded": "https://wesetup.ru/en/iphone"
+    },
+    "uz": {
+      "status": 200,
+      "content-type": "image/svg+xml; charset=utf-8",
+      "decoded": "https://wesetup.ru/uz/iphone"
+    },
+    "IPHONE": {
+      "status": 404
+    }
+  },
+  "problems": [],
+  "sitemap-mentions-iphone": false
+}

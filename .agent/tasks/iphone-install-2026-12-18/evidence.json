@@ -129,7 +129,7 @@
       ]
     },
     "AC10": {
-      "status": "PASS (local, rerun after the master merge); CI runs on the push to master (deploy.yml)",
+      "status": "PASS",
       "evidence": [
         "raw/typecheck-npm.log",
         "raw/typecheck-full-12gb.log",
@@ -139,12 +139,21 @@
         "raw/typecheck-after-merge.log",
         "raw/test-gate-after-merge.log",
         "raw/tests-targeted-after-merge.log",
-        "raw/tests-targeted-after-merge.files.txt"
+        "raw/tests-targeted-after-merge.files.txt",
+        "raw/prod/extra-checks.md#deploy-run-50411326852 (Type-check & Targeted tests, Full Tests 1/4-4/4: success)"
       ]
     },
     "AC11": {
-      "status": "PENDING (after merge and deploy)",
-      "evidence": []
+      "status": "PASS",
+      "evidence": [
+        "raw/prod/extra-checks.md",
+        "raw/prod/http/http-results.json",
+        "raw/prod/http/qr-iphone-ru.svg",
+        "raw/prod/browser/results.json",
+        "raw/prod/f3-measure.json",
+        "raw/prod/http-check.log",
+        "raw/prod/browser.log"
+      ]
     }
   },
   "commands": {
@@ -164,8 +173,22 @@
     "after merge: targeted node --test (24 files)": "103/103",
     "after merge: node raw/web/iphone-browser.js http://localhost:3000 raw/web/dev-after-merge": "problems: []",
     "after merge: python3 raw/web/http-check.py http://localhost:3000 raw/web/dev-http-after-merge": "problems: []",
-    "F3: SHOTS=raw/web/dev node raw/web/f3-measure.js > raw/web/f3-measure.json": "320px: icon 47.1x47.1, label one line, scrollWidth 320; 360/390px: 52x52"
+    "F3: SHOTS=raw/web/dev node raw/web/f3-measure.js > raw/web/f3-measure.json": "320px: icon 47.1x47.1, label one line, scrollWidth 320; 360/390px: 52x52",
+    "prod: python3 raw/web/http-check.py https://wesetup.ru raw/prod/http": "problems: []",
+    "prod: VIA_CURL=1 node raw/web/iphone-browser.js https://wesetup.ru raw/prod/browser": "problems: []",
+    "prod: VIA_CURL=1 node raw/web/f3-measure.js https://wesetup.ru": "320px: 47.1x47.1, one-line label, scrollWidth 320"
   },
   "headChecked": "8ed7ed855",
-  "problems": "problems.md: F1 fixed (6492b4e8d), F2 fixed (6492b4e8d), F3 fixed (8ed7ed855), F4 kept as specified in AC5"
+  "problems": "problems.md: F1 fixed (6492b4e8d), F2 fixed (6492b4e8d), F3 fixed (8ed7ed855), F4 kept as specified in AC5",
+  "production": {
+    "mergedAs": "bdbfe52aa27b6ada258a1226b9c586dfbb02e1de (squash of PR #615)",
+    "deployRun": "50411326852 success",
+    "buildInfo": "fullBuildId bdbfe52aa27b6ada258a1226b9c586dfbb02e1de",
+    "checkedAt": "2026-12-19T00:28Z",
+    "http": "problems: [] (pages 200 with install tags, QR decodes to https://wesetup.ru/iphone|/en/iphone|/uz/iphone, /download/ios 307 by cookie, IPHONE 404, sitemap without iphone)",
+    "browser": "problems: [] (14 device scenarios + landing dialog), via curl",
+    "dialogQrDecoded": "https://wesetup.ru/iphone",
+    "appleIcon": "200 image/png, 180x180 RGB",
+    "f3": "320px icon 47.1x47.1, label one line, no horizontal scroll"
+  }
 }

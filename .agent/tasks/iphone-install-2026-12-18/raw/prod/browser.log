@@ -1,0 +1,23 @@
+{
+  "problems": [],
+  "summary": {
+    "iphone-safari18": "ios-safari",
+    "iphone-safari26": "ios-safari",
+    "ipad-desktop-ua": "ios-safari",
+    "iphone-chrome": "ios-other",
+    "iphone-telegram": "ios-other",
+    "android": "android",
+    "desktop": "desktop",
+    "iphone-dark": "ios-safari",
+    "iphone-320": "ios-safari",
+    "iphone-en": "ios-safari",
+    "iphone-uz": "ios-safari",
+    "standalone-ios": "/mini?src=pwa",
+    "standalone-display-mode": "/mini?src=pwa",
+    "wesetup-app": "/mini/login?next=%2Fmini"
+  }
+}
+
+real	4m0.508s
+user	0m9.431s
+sys	0m2.795s
