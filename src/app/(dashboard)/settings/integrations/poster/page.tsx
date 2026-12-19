@@ -1,3 +1,4 @@
+import {ImportCenter} from "../iiko/import-center";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -57,7 +58,7 @@ export default async function PosterSettingsPage() {
   const options = readIikoOptions((credentials as { options?: unknown } | null)?.options);
 
   return (
-    <DomainMessagesBoundary namespaces={["supplyEdo"]}>
+    <DomainMessagesBoundary namespaces={["supplyEdo","importCenter"]}>
       <div className="space-y-5">
         <PageHeader
           eyebrow={t("eyebrow")}
@@ -71,6 +72,7 @@ export default async function PosterSettingsPage() {
             </>
           }
         />
+        {row&&<ImportCenter poster organizationId={organizationId} points={points} stores={storePoints.stores} timeZone={organization?.timezone||"Europe/Moscow"}/>}
         <PosterSettingsClient
           view={row ? connectionView("poster", credentials, row) : null}
           options={options}

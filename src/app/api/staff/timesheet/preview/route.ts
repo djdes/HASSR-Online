@@ -1,9 +1,10 @@
+import { withDirectory } from "@/lib/imports/directory";
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
-import { buildingInScope } from "@/lib/point-scope";
+import { buildingInScope,isPointScoped,staffScopeWhere } from "@/lib/point-scope";
 import { decryptSecret } from "@/lib/integration-crypto";
 import type { IikoStoredCredentials } from "@/lib/supply/connections";
 import { createIikoClient, IikoError } from "@/lib/supply/iiko";
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
   if (contentType.includes("application/json")) {
     const body = (await request.json().catch(() => null)) as { url?: unknown; iiko?: { from?: unknown; to?: unknown } } | null;
     if (body?.iiko) {
+      if(isPointScoped(session.user)) return fail("forbidden","Только для руководителя организации",403);
       const loaded = await loadIikoAttendance(orgId, body.iiko.from, body.iiko.to);
       if (!loaded.ok) return fail(loaded.code, loaded.error);
       fromIiko = loaded.parsed;
@@ -93,7 +95,7 @@ export async function POST(request: Request) {
 
   const [staff, buildings, shiftDates] = await Promise.all([
     db.user.findMany({
-      where: { organizationId: orgId, ...ORG_ROSTER_WHERE },
+      where: { organizationId: orgId, ...ORG_ROSTER_WHERE, ...staffScopeWhere(session.user) },
       select: { id: true, name: true, positionTitle: true, buildingIds: true },
       orderBy: { name: "asc" },
     }),
@@ -110,6 +112,14 @@ export async function POST(request: Request) {
   ]);
 
   const index = buildStaffIndex(staff);
+  const links=fromIiko?await db.hrEmployeeLink.findMany({where:{organizationId:orgId,externalId:{startsWith:"iiko:"}},select:{userId:true,externalId:true}}):[];
+  const byRef=new Map(links.map(l=>[l.externalId,l.userId]));
+  const available=new Set(staff.map(u=>u.id));
+  const names=new Map<string,Set<string>>();
+  for(const month of parsed.months)for(const row of month.rows)if(row.employeeRef){
+    const refs=names.get(row.name)??new Set<string>();
+    refs.add(row.employeeRef);names.set(row.name,refs);
+  }
   const visibleBuildings = buildings.filter((building) => buildingInScope(session.user, building.id));
   const subdivisions = new Map<string, TimesheetPreview["subdivisions"][number]>();
   const months: TimesheetPreview["months"] = parsed.months.map((month) => ({
@@ -125,6 +135,9 @@ export async function POST(request: Request) {
           rows: 1,
           suggestedBuildingId: suggestBuildingForSubdivision(row.subdivision, visibleBuildings),
         });
+      const linked=row.employeeRef?byRef.get(row.employeeRef):undefined;
+      if(linked&&available.has(linked))return {...row,match:{status:"exact" as const,userId:linked,candidateIds:[linked]}};
+      if(linked||(names.get(row.name)?.size??0)>1)return {...row,match:{status:"none" as const,userId:null,candidateIds:[]}};
       return { ...row, match: matchStaffName(row.name, index) };
     }),
   }));
@@ -168,13 +181,15 @@ async function loadIikoAttendance(
   try {
     const creds = JSON.parse(decryptSecret(row.credentialsEnc)) as IikoStoredCredentials;
     const serverUrl = await assertPublicServerUrl(creds.serverUrl);
-    const data = await createIikoClient({ ...creds, serverUrl }).withSession(async (iiko) => ({
+    const data = await createIikoClient({ ...creds, serverUrl }).withSession(async (s) => {
+      const iiko=withDirectory(s,organizationId,row.credentialsEnc);
+      return {
       // По очереди: одна сессия iiko — один запрос за раз.
       attendances: await iiko.attendance(from, to),
       employees: await iiko.employees(),
       roles: await iiko.roles(),
       departments: await iiko.departments(),
-    }));
+    };});
     return { ok: true, parsed: iikoAttendanceToTimesheet({ ...data, from, to }) };
   } catch (error) {
     if (error instanceof IikoError || error instanceof UnsafeUrlError) {

@@ -316,7 +316,7 @@ export default async function StaffPage({
   const journalCatalog = positionJournalOptions(disabledCodes);
 
   return (
-    <DomainMessagesBoundary namespaces={["staffManagement", "journals"]}>
+    <DomainMessagesBoundary namespaces={["staffManagement", "journals","importCenter"]}>
     <>
     <PinRequestsPanel initial={pinRequests} />
     {/* Чипы «Где работает» и список сотрудников — одна область: нажатие на

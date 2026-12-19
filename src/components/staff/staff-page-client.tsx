@@ -868,7 +868,7 @@ export function StaffPageClient(props: StaffPageProps) {
               </PageHeaderStat>
             ) : null}
             <StaffImportExport />
-            <StaffTimesheetImport organizationId={props.organization.id} />
+            <StaffTimesheetImport organizationId={props.organization.id} scoped={props.canEditPositions===false} />
             <button
               type="button"
               onClick={() => setBulkAddOpen(true)}

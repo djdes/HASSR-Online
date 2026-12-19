@@ -27,6 +27,7 @@ const MAX_COLUMNS = 80;
 export type TimesheetDays = Record<string, number | null>;
 
 export type TimesheetRow = {
+  employeeRef?:string;
   /** Номер строки в листе (с 1). */
   line: number;
   /** ФИО без цифр и лишних пробелов. */
@@ -355,6 +356,7 @@ function findAttendanceHeader(grid: readonly unknown[][]): AttendanceLayout | nu
 export function parseAttendanceGrid(
   sheetName: string,
   grid: readonly unknown[][],
+  employeeRefs?: readonly string[],
 ): { months: TimesheetMonth[]; warnings: TimesheetWarning[] } | null {
   const header = findAttendanceHeader(grid);
   if (!header) return null;
@@ -398,10 +400,11 @@ export function parseAttendanceGrid(
 
     const position = header.position !== null ? cellText(row[header.position]) : "";
     const subdivision = header.subdivision !== null ? cleanSubdivision(cellText(row[header.subdivision])) : null;
-    const key = `${name.toLocaleLowerCase("ru")}|${subdivision ?? ""}|${position.toLocaleLowerCase("ru")}`;
+    const employeeRef=employeeRefs?.[r];
+    const key = `${employeeRef??name.toLocaleLowerCase("ru")}|${subdivision ?? ""}|${position.toLocaleLowerCase("ru")}`;
     let person = bucket.rows.get(key);
     if (!person) {
-      person = { line: r + 1, name, rawName, subdivision, position, days: {} };
+      person = { line: r + 1, name, rawName, subdivision, position, days: {},...(employeeRef?{employeeRef}:{}) };
       bucket.rows.set(key, person);
     }
     const dayKey = String(date.day);
