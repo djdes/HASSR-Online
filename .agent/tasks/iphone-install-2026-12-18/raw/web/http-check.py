@@ -16,14 +16,24 @@ os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def final_response(dump):
+    """Headers of the site's own response. Through the session proxy curl first
+    prints the proxy's `HTTP/1.1 200 Connection Established` block; a cut
+    connection leaves only that block, which is a failure to retry."""
+    blocks = [b for b in re.split(r"\n\s*\n", dump.strip()) if b.startswith("HTTP/")]
+    blocks = [b for b in blocks if not re.match(r"HTTP/\S+ 200 Connection established", b, re.I)]
+    return blocks[-1] if blocks else None
+
+
 def curl(path, cookie=None, body_file=None):
     for attempt in range(5):
         args = ["curl", "-s", "--max-time", "90", "-D", "-", "-o", body_file or "/dev/null"]
         if cookie:
             args += ["-H", f"Cookie: {cookie}"]
         done = subprocess.run(args + [BASE + path], capture_output=True, text=True)
-        if done.returncode == 0 and done.stdout.startswith("HTTP"):
-            lines = done.stdout.splitlines()
+        block = final_response(done.stdout) if done.returncode == 0 else None
+        if block:
+            lines = block.splitlines()
             status = int(lines[0].split()[1])
             headers = {}
             for line in lines[1:]:
