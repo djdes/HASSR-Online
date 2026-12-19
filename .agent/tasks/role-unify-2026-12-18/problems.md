@@ -476,3 +476,13 @@ cleaner (`room::…::cleaner::<manager>`) showed «Изменить данные
 
 Fresh check of P2-R2-1 and P2-R2-2: both PASS, no regressions. The other five task-fill routes
 use the row key only for attribution; none has an admin-edit gate that could diverge from the page.
+
+# Phase 2 — CI on djdes/HASSR-Online#620
+
+## P2-CI-1 — E2E `manager-check` expected a home cook member to be a network-manager candidate
+The scenario added a person whose home role is cook with an `OrganizationMember` row in an
+account organization and expected him among the network-manager candidates. Phase 2 (AC10, P2-A)
+deliberately refuses such a membership everywhere (`decideOrgMembership`: only a master cabinet or
+home management). The scenario now uses a home manager for the positive case and adds two checks
+for the new rule: a home cook member is not offered and cannot be appointed (404). Local
+`npm run e2e:exchange`: 21/21 scenarios, 1038 checks passed (`raw/phase2-e2e-exchange.log`).

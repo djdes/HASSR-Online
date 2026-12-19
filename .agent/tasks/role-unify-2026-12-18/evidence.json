@@ -257,7 +257,8 @@
       "test_gate_r1": "raw/phase2-test-gate-r1.log — pass=10092 fail=0",
       "eslint_changed": "0 errors on 152 changed files (raw/phase2-eslint-r1.log)",
       "i18n": "npm run i18n:locales, npm run i18n:types, generate-qr-fill-fallback after merge — no diff; i18n-types --check clean",
-      "live_probes": "raw/phase2-live-probe.txt, raw/phase2-max-probe.txt"
+      "live_probes": "raw/phase2-live-probe.txt, raw/phase2-max-probe.txt",
+      "e2e_exchange": "raw/phase2-e2e-exchange.log — npm run e2e:exchange on the local DB: 21/21 scenarios, 1038 checks passed (manager-check updated to the phase-2 membership rule, problems.md P2-CI-1)"
     },
     "deviations": [
       "Phase 2 readings P2-A … P2-K (problems.md): home «Роль» in member organizations, master cabinet is not a channel workspace, canManageSettings ignored, control group / observer channel rules."

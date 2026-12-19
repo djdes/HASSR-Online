@@ -314,6 +314,8 @@ Tests: `management-recipients`, `org-alert-delivery`, `telegram-delivery-policy`
 - eslint on 152 changed files — 0 errors (`raw/phase2-eslint-r1.log`).
 - `node scripts/i18n-types.mjs --check`, `i18n-seed-locales.ts --check` — clean.
 - Live probes on the local smoke DB: `raw/phase2-live-probe.txt`, `raw/phase2-max-probe.txt`.
+- `npm run e2e:exchange` on the local DB — 21/21 scenarios, 1038 checks passed
+  (`raw/phase2-e2e-exchange.log`; `manager-check` follows the phase-2 membership rule, P2-CI-1).
 
 ## Deploy impact
 No schema, env or seed change. Behaviour that changes on deploy:
