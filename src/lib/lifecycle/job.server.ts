@@ -528,7 +528,7 @@ export async function runLifecycleJob(options: { now?: Date; dryRun?: boolean } 
             const tier = state.paidTier && state.paidTier !== "legacy" ? (state.paidTier as PaidTier) : null;
             const order = owner?.email && tier ? await issueInvoice(unit, { tier, cycle: state.planCycle, points: state.planPoints }, { userId: owner.userId, email: owner.email }, false, now) : null;
             if (order) {
-              await deliverInvoice(order.id, unit.organizationName);
+              await deliverInvoice(order.id, unit.organizationName, { kind: "auto", reason: "продление по сценарию CRM" });
               report.invoices += 1;
               outcome.push(`invoice #${order.id}`);
             } else {

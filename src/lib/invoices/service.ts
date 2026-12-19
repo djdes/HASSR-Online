@@ -28,6 +28,7 @@ import { brandSeller } from "@/lib/brand-docs/pdf-kit";
 import { cancelPendingOrder, cancelPendingOrders, placeOrderWithBalance } from "@/lib/client-orders/orders.server";
 
 import { INVOICE_VALID_DAYS, buildInvoiceDraft, formatRuDate, invoiceRequisitesReady } from "./build";
+import { invoiceOriginField, type InvoiceOrigin } from "./origin";
 import { invoiceDeadline } from "./due";
 import { readGuestBuyer, type GuestBuyer } from "./guest";
 import { renderInvoicePdf } from "./pdf";
@@ -322,8 +323,11 @@ export async function renderInvoice(
   return { order, pdf: renderInvoicePdf(draft, { facsimile, stamp }, { brand, letterhead: options.branded === true }) };
 }
 
-/** Письмо со счётом клиенту и заметка админу — best-effort, после ответа клиенту. */
-export async function deliverInvoice(orderId: number, organizationName: string): Promise<void> {
+/**
+ * Письмо со счётом клиенту и заметка админу — best-effort, после ответа клиенту.
+ * `origin` — кто выставил: клиент сам («вручную») или сценарий («автовыставление»).
+ */
+export async function deliverInvoice(orderId: number, organizationName: string, origin: InvoiceOrigin): Promise<void> {
   const rendered = await renderInvoice(orderId);
   if (!rendered) return;
   const { order, pdf } = rendered;
@@ -345,6 +349,10 @@ export async function deliverInvoice(orderId: number, organizationName: string):
     purpose: topup ? "topup" : "subscription",
     locale,
   }).catch((error) => console.error("[invoices] email failed", error));
+  const actorId = origin.kind === "manual" ? (order.createdByUserId ?? order.userId) : null;
+  const actor = actorId
+    ? await db.user.findUnique({ where: { id: actorId }, select: { name: true, email: true } }).catch(() => null)
+    : null;
   await notifyPlatformAdmin(
     formatAdminAlert({
       icon: "🧾",
@@ -353,6 +361,7 @@ export async function deliverInvoice(orderId: number, organizationName: string):
         ["🏢", "Организация", escapeTelegramHtml(organizationName)],
         ["💰", "Сумма", `${Number(order.amountRub).toLocaleString("ru-RU")} ₽`],
         ["📦", "За что", escapeTelegramHtml(order.description)],
+        invoiceOriginField(origin, actor),
       ],
       note: "Когда деньги придут — ROOT → организация → «Оплата поступила».",
     }),

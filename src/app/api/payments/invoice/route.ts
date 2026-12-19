@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   if (result.created && !result.paid) {
     const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true } });
     after(() =>
-      deliverInvoice(result.order.id, org?.name ?? organizationId).catch((error) =>
+      deliverInvoice(result.order.id, org?.name ?? organizationId, { kind: "manual" }).catch((error) =>
         console.error("[invoices] deliver failed", error)
       )
     );
