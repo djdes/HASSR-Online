@@ -9,6 +9,7 @@ import { createIikoClient } from "@/lib/supply/iiko";
 import type { IikoStoredCredentials } from "@/lib/supply/connections";
 import { automaticPeople } from "./automatic.server";
 import { fillStaffJournalsFromAttendance } from "@/lib/attendance-journal-fill.server";
+import { notifyAttendanceImportFailed } from "@/lib/attendance-import-alert.server";
 import { withDirectory } from "./directory";
 import { recordImport } from "./history.server";
 import { type Channel, type Filters, channels, disabled, due, filters, range } from "./options";
@@ -158,6 +159,13 @@ export async function launch(
     } catch (error) {
       task.phase = "failed";
       console.error("[imports]", feed, error instanceof Error ? error.name : "error");
+      // Автозагрузка явок не прошла — руководству, раз в сутки (ручную
+      // загрузку человек видит сам в окне импорта).
+      if (feed === "attendance" && !userId) {
+        await notifyAttendanceImportFailed(organizationId).catch((alertError) =>
+          console.error("[imports] attendance alert", alertError instanceof Error ? alertError.name : "error"),
+        );
+      }
       await recordImport(
         db,
         organizationId,

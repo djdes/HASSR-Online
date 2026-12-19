@@ -194,3 +194,14 @@ test("спецрежим: «Журналы по явкам iiko» — тольк
     true,
   );
 });
+
+test("сбой загрузки явок: текст руководителю — про журналы, только если они ведутся по явкам", async () => {
+  const { attendanceImportAlertText } = await import("@/lib/attendance-journal");
+  const journals = attendanceImportAlertText({ journals: true, at: "10:30" });
+  assert.equal(journals.title, "Не загрузились явки iiko");
+  assert.match(journals.label, /гигиенический журнал и журнал здоровья/);
+  assert.match(journals.hint, /10:30/);
+  const plain = attendanceImportAlertText({ journals: false, at: "10:30" });
+  assert.doesNotMatch(plain.label, /журнал/);
+  assert.match(plain.label, /табель/);
+});

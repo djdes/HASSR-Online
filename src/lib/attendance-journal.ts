@@ -190,3 +190,13 @@ export function withAttendancePositions<T extends { id: string; positionTitle?: 
     return label ? { ...user, positionTitle: label } : user;
   });
 }
+
+/** Текст уведомления: в режиме журналов по явкам — что будет с журналами. */
+export function attendanceImportAlertText(input: { journals: boolean; at: string }) {
+  const title = "Не загрузились явки iiko";
+  const label = input.journals
+    ? "Пока загрузка не пройдёт, гигиенический журнал и журнал здоровья не отмечают открывших смену. Проверьте подключение iiko."
+    : "Явки сотрудников не попадают в табель. Проверьте подключение iiko.";
+  const hint = `сбой в ${input.at}, следующая попытка — по расписанию`;
+  return { title, label, hint };
+}
