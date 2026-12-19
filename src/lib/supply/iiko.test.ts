@@ -67,7 +67,7 @@ export const IIKO_DEPARTMENTS_XML = `<corporateItemDtoes>
 /** Подделка сервера iiko; `fail` — на каком пути ответить ошибкой. */
 function fakeIiko(options: { password?: string; fail?: string; licenseBusy?: boolean } = {}) {
   const calls: string[] = [];
-  const fetchImpl: FetchLike = async (url) => {
+  const fetchImpl: FetchLike = async (url, init) => {
     const parsed = new URL(url);
     calls.push(`${parsed.pathname}${parsed.pathname === "/resto/api/auth" ? "" : `?key=${parsed.searchParams.get("key")}`}`);
     if (parsed.pathname === "/resto/api/auth") {
@@ -77,6 +77,10 @@ function fakeIiko(options: { password?: string; fail?: string; licenseBusy?: boo
     }
     if (parsed.searchParams.get("key") !== "session-key-1") return new Response("", { status: 401 });
     if (options.fail && parsed.pathname === options.fail) return new Response("boom", { status: 500 });
+    if (parsed.pathname !== "/resto/api/logout") {
+      const expected = parsed.pathname.includes("/v2/") ? "application/json" : "application/xml";
+      assert.equal(new Headers(init?.headers).get("accept"), expected);
+    }
     switch (parsed.pathname) {
       case "/resto/api/logout":
         return new Response("");
@@ -278,4 +282,21 @@ test("iiko: склады и подразделения за одну сесси�
   assert.equal(result.stores.length, 2);
   assert.equal(result.departments[1].name, "Кафе на Ленина");
   assert.equal(fake.calls.at(-1), "/resto/api/logout?key=session-key-1");
+});
+
+test("iiko requests XML for staff and attendance and rejects JSON instead of an empty roster", async () => {
+  const client = createIikoClient(creds, {
+    fetch: async (url, init) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith("/auth")) return new Response("session-key-1");
+      if (path.endsWith("/logout")) return new Response("");
+      assert.equal(new Headers(init.headers).get("accept"), "application/xml");
+      return Response.json([]);
+    },
+  });
+  await client.withSession(async (session) => {
+    for (const load of [session.employees, session.roles, () => session.attendance("2026-12-12", "2026-12-18")]) {
+      await assert.rejects(load(), { code: "bad_response" });
+    }
+  });
 });
