@@ -5,6 +5,7 @@ import vm from "node:vm";
 import ts from "typescript";
 import { z } from "zod";
 import { preferredSmartLifeConnection, primarySmartLifeConnections, smartLifeBindingReading, showSmartLifeStartForm, smartLifeTemperature, smartLifeQrExpired, isSmartLifeQrPayload, type SmartLifeDevice } from "./smartlife-policy";
+import { isSmartLifeAccountAction, smartLifeAccess } from "./smartlife-access";
 
 const now = new Date("2026-12-03T12:00:00Z");
 const sample = (state: string, unit = "°C", timestamp = now.toISOString()): SmartLifeDevice => ({ entityId: "sensor.mine", name: "Freezer", state, unit, timestamp });
@@ -148,8 +149,11 @@ function onboardingFixture(options: { role?: string; pointScoped?: boolean; noSe
     "@/lib/auth": { authOptions: {} },
     "@/lib/auth-helpers": { getActiveOrgId: () => "acting-org" },
     "@/lib/db": { db },
-    "@/lib/user-roles": { isManagementRole: (role: string) => role === "owner" },
-    "@/lib/point-scope": { isPointScoped: () => !!options.pointScoped },
+    // Настоящее правило доступа (этап 3) — с точками из фикстуры.
+    "@/lib/smartlife-access": {
+      isSmartLifeAccountAction,
+      smartLifeAccess: (user: { role: string }) => smartLifeAccess({ ...user, pointScope: options.pointScoped ? ["point"] : null }),
+    },
     "@/lib/point-objects.server": { objectVisibleToSession: async () => true },
     "@/lib/billing.server": { checkPlanFeature: async () => ({ ok: true }) },
     "@/lib/smartlife-provider": { SmartLifeProviderError: FixtureProviderError, smartLifeBridge: async (...args: unknown[]) => {
@@ -193,6 +197,35 @@ test("onboarding denies employees, unauthenticated and point-only managers befor
     assert.equal((await f.post({ action: "confirm", connectionId: "mine" })).status, 403);
     assert.equal(f.providerCalls.length, 0);
   }
+});
+
+test("шеф привязывает датчики, но аккаунт подключает и отключает только «Администратор» (этап 3)", async () => {
+  const f = onboardingFixture({ role: "head_chef" });
+  assert.equal((await f.get()).status, 200);
+  for (const action of [
+    { action: "start", userCode: "USER1234", label: "Шеф" },
+    { action: "confirm", connectionId: "mine" },
+    { action: "disconnect", connectionId: "mine" },
+  ]) assert.equal((await f.post(action)).status, 403, action.action);
+  assert.equal(f.providerCalls.length, 0);
+  assert.equal(f.created.length, 0);
+  assert.equal((await f.post({ action: "bind", connectionId: "mine", equipmentId: "eq", entityId: "sensor.mine" })).status, 200);
+  assert.equal(f.writes.length, 1);
+});
+
+test("правило Smart Life: наблюдатель и контроль-группа не работают с датчиками, точка — тоже", () => {
+  assert.deepEqual(smartLifeAccess({ role: "owner" }), { manage: true, connect: true });
+  assert.deepEqual(smartLifeAccess({ role: "owner", isRoot: true }), { manage: true, connect: true });
+  assert.deepEqual(smartLifeAccess({ role: "head_chef" }), { manage: true, connect: false });
+  assert.deepEqual(smartLifeAccess({ role: "owner", permissionPreset: "head_chef" }), { manage: true, connect: false });
+  assert.deepEqual(smartLifeAccess({ role: "owner", permissionPreset: "observer" }), { manage: false, connect: false });
+  assert.deepEqual(smartLifeAccess({ role: "manager", permissionPreset: "control_group" }), { manage: false, connect: false });
+  assert.deepEqual(smartLifeAccess({ role: "owner", partnerAccess: { level: "view" } }), { manage: false, connect: false });
+  assert.deepEqual(smartLifeAccess({ role: "owner", partnerAccess: { level: "edit" } }), { manage: true, connect: true });
+  assert.deepEqual(smartLifeAccess({ role: "owner", pointScope: ["p1"] }), { manage: false, connect: false });
+  assert.deepEqual(smartLifeAccess({ role: "cook" }), { manage: false, connect: false });
+  assert.equal(isSmartLifeAccountAction("start"), true);
+  assert.equal(isSmartLifeAccountAction("bind"), false);
 });
 
 test("forged organization connection IDs fail for every action before provider operations", async () => {

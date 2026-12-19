@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { planPositionOrder } from "@/lib/staffing";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 
 const orderSchema = z.object({
   ids: z
@@ -21,7 +21,7 @@ const orderSchema = z.object({
  */
 export async function PUT(request: Request) {
   const session = await requireAuth();
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);

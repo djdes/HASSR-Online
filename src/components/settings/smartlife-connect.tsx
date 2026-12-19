@@ -14,7 +14,15 @@ type Binding = { id: string; entityId: string; equipmentId: string; lastValue: n
 type Connection = { id: string; label: string; status: string; bindings: Binding[] };
 type State = { status: string; qrDataUrl?: string; expiresAt?: string; devices?: SmartLifeDevice[] };
 type Item = { id: string; name: string; area: string };
-type Props = { equipment: Item[] };
+type Props = {
+  equipment: Item[];
+  /**
+   * Подключить, подтвердить и отключить аккаунт — «Администратор» (этап 3,
+   * `smartLifeAccess().connect`, то же правило у маршрута). Шеф только
+   * привязывает датчики к оборудованию.
+   */
+  canConnect?: boolean;
+};
 
 export function EquipmentSensorRefresh({ enabled }: { enabled: boolean }) {
   const router = useRouter();
@@ -28,7 +36,7 @@ export function EquipmentSensorRefresh({ enabled }: { enabled: boolean }) {
   return null;
 }
 
-export function SmartLifeConnect({ equipment }: Props) {
+export function SmartLifeConnect({ equipment, canConnect = false }: Props) {
   const t = useTranslations("smartLife");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -154,7 +162,8 @@ export function SmartLifeConnect({ equipment }: Props) {
           </Button>)}
         </div> : null}
         {state?.status === "invalid_code" ? <p role="alert" className="text-[14px] text-red-600">{t("errors.invalidCode")}</p> : null}
-        {showSmartLifeStartForm(selected, state?.status, active?.status) ? <form method="post" className="space-y-4" onSubmit={(event) => {
+        {!canConnect && showSmartLifeStartForm(selected, state?.status, active?.status) ? <p className="text-[14px] text-[#6f7282]">{t("errors.permission")}</p> : null}
+        {canConnect && showSmartLifeStartForm(selected, state?.status, active?.status) ? <form method="post" className="space-y-4" onSubmit={(event) => {
           event.preventDefault(); void act({ action: "start", label, userCode, ...(selected ? { connectionId: selected } : {}) });
         }}>
           <label className="block space-y-1 text-[14px]">{t("label")}<Input value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} required /></label>
@@ -165,7 +174,7 @@ export function SmartLifeConnect({ equipment }: Props) {
         </form> : null}
         {selected && !state ? <p role="status">{t("loading")}</p> : null}
         {state?.status === "preparing" ? <p role="status" className="flex items-center gap-2"><Loader2 className="size-4 animate-spin" />{t("preparing")}</p> : null}
-        {state?.status === "qr" && state.qrDataUrl ? <div className="space-y-3">
+        {canConnect && state?.status === "qr" && state.qrDataUrl ? <div className="space-y-3">
           {/* This is a real server-issued authorization image, never a placeholder. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={state.qrDataUrl} width={280} height={280} className="mx-auto max-w-full" alt={t("qrAlt")} />
@@ -205,8 +214,8 @@ export function SmartLifeConnect({ equipment }: Props) {
             {connections.map((connection) => <Button key={connection.id} size="sm" variant="outline" disabled={busy} onClick={() => {
               if (selected !== connection.id) { setSelected(connection.id); setState(null); setError(""); }
             }}>{connection.label} · {statusText(selected === connection.id && state ? state.status : connection.status)}</Button>)}
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); setError(""); }}>{t("addAccount")}</Button>
-        {selected && active?.status !== "disconnected" ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => {
+            {canConnect ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setSelected(""); setState(null); setError(""); }}>{t("addAccount")}</Button> : null}
+        {canConnect && selected && active?.status !== "disconnected" ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => {
           if (window.confirm(t("disconnectConfirm"))) void act({ action: "disconnect", connectionId: selected });
         }}><Unplug className="size-4" />{t("disconnect")}</Button> : null}
           </div>

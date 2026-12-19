@@ -93,10 +93,13 @@ export function resolveHeaderPoint(input: {
     organizationView?: boolean;
     canViewOrganization?: boolean;
   };
-  /** Может заводить точки (полный доступ — страница «Объекты»). */
-  canManage: boolean;
+  /**
+   * Может заводить точки: «Администратор» компании, не руководитель точки
+   * (этап 3, AC16) — то же правило, что у POST /api/settings/buildings.
+   */
+  canCreate: boolean;
 }): HeaderPoint {
-  const { companyName, organizationBuildings, context, canManage } = input;
+  const { companyName, organizationBuildings, context, canCreate } = input;
   // Офис — не объект (владелец, 2026-11-23): ни в списке, ни в подписи.
   const objects = (list: BuildingOption[]) => list.filter((building) => !isOfficeBuilding(building));
   if (context.enabled && context.canSwitch && context.buildings.length >= 2) {
@@ -116,7 +119,7 @@ export function resolveHeaderPoint(input: {
     if (active && !isOfficeBuilding(active)) return { kind: "single", point: headerPointOption(active, companyName) };
   }
   const list = objects(organizationBuildings);
-  if (list.length === 0) return canManage ? { kind: "add" } : { kind: "none" };
+  if (list.length === 0) return canCreate ? { kind: "add" } : { kind: "none" };
   if (list.length === 1) {
     return { kind: "single", point: headerPointOption(list[0], companyName) };
   }

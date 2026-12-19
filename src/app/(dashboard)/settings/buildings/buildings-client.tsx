@@ -134,8 +134,9 @@ export function BuildingsClient({
   unnamedCount = 0,
   userBuildingIds = {},
   openableIds = [],
-  pointManager = false,
+  canCreate = false,
   canSplitJournals,
+  editableUserIds = [],
 }: {
   initial: Building[];
   /** Закреплённые скрепкой объекты — первыми (личное, 2026-11-23). */
@@ -147,15 +148,21 @@ export function BuildingsClient({
    */
   canSplitJournals?: boolean;
   /**
-   * Руководитель точки (фаза 2 «Офис и точки»): видит свои точки, а
-   * заводить, удалять точки и включать деление по точкам — дело офиса.
+   * Заводить, удалять точки и включать деление по точкам (этап 3, AC16):
+   * «Администратор» всей компании, не руководитель точки и не шеф. Флаг
+   * считает сервер — то же правило, что у POST/PATCH/DELETE точек.
    */
-  pointManager?: boolean;
+  canCreate?: boolean;
   users: RoomResponsibleUser[];
   /** Точки, чью страницу человек откроет (`listPersonBuildings`), — у них «Открыть точку». */
   openableIds?: string[];
   /** Точки: id точек каждого сотрудника (пусто — работает везде). */
   userBuildingIds?: Record<string, string[]>;
+  /**
+   * Чью карточку человек вправе менять (этап 3, AC17; считает сервер по
+   * `staffTargetPermissions(...).edit`): у остальных карандаша нет.
+   */
+  editableUserIds?: string[];
   /** Точки (2026-09-05): документы журналов ведутся отдельно по зданиям. */
   perLocationJournals?: boolean;
   /** Консультант уровня «просмотр»: всё видно, ничего не меняется. */
@@ -171,6 +178,7 @@ export function BuildingsClient({
   const [flagPending, setFlagPending] = useState(false);
   const [editorRoom, setEditorRoom] = useState<RoomEditorInitial | null>(null);
   const openable = new Set(openableIds);
+  const editableUsers = new Set(editableUserIds);
   const userNameById = new Map(users.map((u) => [u.id, u.name]));
 
   // Нагрузка по ДРУГИМ помещениям — подсказка в мультивыборе.
@@ -282,7 +290,7 @@ export function BuildingsClient({
         </div>
       ) : null}
 
-      {(canSplitJournals ?? initial.length >= 2) && !pointManager ? (
+      {(canSplitJournals ?? initial.length >= 2) && canCreate ? (
         <div className="flex items-start justify-between gap-4 rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0b1024]">
@@ -325,11 +333,12 @@ export function BuildingsClient({
           perLocationJournals={perLocationJournals}
           users={users}
           userBuildingIds={userBuildingIds}
+          editableUsers={editableUsers}
           donors={initial
             .filter((x) => x.id !== b.id && x.rooms.length > 0)
             .map((x) => ({ id: x.id, name: x.name, roomsCount: x.rooms.length }))}
           onRefresh={refresh}
-          onDelete={pointManager ? null : () => deleteBuilding(b.id, b.name)}
+          onDelete={canCreate ? () => deleteBuilding(b.id, b.name) : null}
           onEditRoom={openEditor}
           openHref={openable.has(b.id) ? `/settings/buildings/${b.id}` : null}
           openLabel={tPoint("open")}
@@ -365,7 +374,7 @@ export function BuildingsClient({
           На телефоне и планшете второй «Добавить объект» не нужен (владелец,
           2026-11-23: «дублируется сверху и снизу»): кнопка шапки, уехав при
           прокрутке, закрепляется снизу экрана (`PageActions dock`). */}
-      {readOnly || pointManager ? null : (
+      {readOnly || !canCreate ? null : (
         <Link
           href="/settings/buildings/new"
           data-add-point
@@ -400,6 +409,7 @@ function BuildingCard({
   perLocationJournals = false,
   users,
   userBuildingIds,
+  editableUsers,
   donors,
   onRefresh,
   onDelete,
@@ -419,6 +429,8 @@ function BuildingCard({
   perLocationJournals?: boolean;
   users: RoomResponsibleUser[];
   userBuildingIds: Record<string, string[]>;
+  /** Чью карточку можно менять — у остальных имя без карандаша. */
+  editableUsers: Set<string>;
   /** Другие точки с помещениями — откуда можно скопировать справочник. */
   donors: Array<{ id: string; name: string; roomsCount: number }>;
   onRefresh: () => void;
@@ -700,7 +712,7 @@ function BuildingCard({
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {staffHere.slice(0, 6).map((u) => (
                 <li key={u.id}>
-                  {readOnly ? (
+                  {readOnly || !editableUsers.has(u.id) ? (
                     <span className="inline-flex max-w-[220px] truncate rounded-full bg-white px-2.5 py-1 text-[12.5px] text-[#0b1024]">
                       {u.name}
                     </span>

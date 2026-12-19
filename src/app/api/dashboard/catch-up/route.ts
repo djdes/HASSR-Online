@@ -8,7 +8,7 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { loadBuildingContext } from "@/lib/active-building";
 import { documentVisibleWhere } from "@/lib/document-point-access";
 import { buildingWhere, viewedPointId, withBuildingSuffix } from "@/lib/building-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { DAILY_JOURNAL_CODES } from "@/lib/daily-journal-codes";
 import { NOT_AUTO_SEEDED } from "@/lib/journal-entry-filters";
 import { resolveDayStart } from "@/lib/today-compliance";
@@ -89,12 +89,9 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (
-    !hasFullWorkspaceAccess({
-      role: session.user.role,
-      isRoot: session.user.isRoot,
-    })
-  ) {
+  // Как кнопка на дашборде: наблюдатель и контрольная группа только
+  // смотрят (этап 3, AC17).
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);
@@ -276,12 +273,9 @@ export async function POST(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (
-    !hasFullWorkspaceAccess({
-      role: session.user.role,
-      isRoot: session.user.isRoot,
-    })
-  ) {
+  // Как кнопка на дашборде: наблюдатель и контрольная группа только
+  // смотрят (этап 3, AC17).
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);

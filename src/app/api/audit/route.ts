@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export async function GET(request: Request) {
   try {
@@ -17,16 +17,11 @@ export async function GET(request: Request) {
       );
     }
 
-    // Раньше: isManagerRole — только role=manager. head_chef не мог
-    // открыть /settings/audit, ROOT impersonating получал 403.
-    if (
-      !hasFullWorkspaceAccess({
-        role: session.user.role,
-        isRoot: session.user.isRoot === true,
-      })
-    ) {
+    // Журнал действий — «Администратор» (этап 3, P3-R9): то же правило,
+    // что у страницы /settings/audit и карточки настроек.
+    if (!canAdministerOrganization(session.user)) {
       return NextResponse.json(
-        { error: "Это действие доступно руководителю" },
+        { error: "Это действие доступно администратору" },
         { status: 403 }
       );
     }

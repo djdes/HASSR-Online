@@ -3,7 +3,7 @@ import { forbidden, notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { ChecklistEditor } from "./checklist-editor";
@@ -28,7 +28,7 @@ export default async function JournalChecklistEditorPage({
   const { code } = await params;
   const t = await getTranslations("settingsUi.journalChecklistsCodePage");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     forbidden();
   }
   const organizationId = getActiveOrgId(session);

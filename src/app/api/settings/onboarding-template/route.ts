@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import {
@@ -52,7 +52,8 @@ export async function POST(request: NextRequest) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  // Шаблон организации — «Администратор» (этап 3): партнёр на просмотр — нет.
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 

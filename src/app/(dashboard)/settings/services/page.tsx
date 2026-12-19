@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly, canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/ui/page-header";
 import { contactTelegramUrl } from "@/lib/contact-us";
@@ -21,6 +21,10 @@ export async function generateMetadata() {
  * живого специалиста, которую нельзя автоматизировать. Цен на странице нет
  * (владелец, 2026-10-29): вместо них «Свяжитесь с нами» с крупными
  * контактами, заказ уходит владельцу заявкой без оплаты.
+ *
+ * Этап 3: заявку оставляет руководство, которое ведёт кабинет (шеф тоже,
+ * `canManageWorkspace`); баланс, заказ со счётом и оплата с баланса — только
+ * «Администратору» без партнёра (`canSpend`, как у `/api/services/request`).
  */
 export default async function ServicesPage({
   searchParams,
@@ -31,13 +35,15 @@ export default async function ServicesPage({
   const session = await requireAuth();
   const { order } = await searchParams;
   const organizationId = getActiveOrgId(session);
-  const canOrder = hasFullWorkspaceAccess(session.user);
+  const canOrder = canManageWorkspace(session.user);
+  const canSpend = canAdministerOrganizationDirectly(session.user);
 
   const [services, org, user] = await Promise.all([
     readActiveServices(),
     db.organization.findUnique({
       where: { id: organizationId },
-      select: { name: true, phone: true, balanceRub: true },
+      // Баланс организации читаем только для «Администратора».
+      select: { name: true, phone: true, balanceRub: canSpend },
     }),
     session.user?.id
       ? db.user.findUnique({
@@ -56,7 +62,8 @@ export default async function ServicesPage({
         canOrder={canOrder}
         telegramUrl={contactTelegramUrl(process.env)}
         initialServiceKey={typeof order === "string" ? order : null}
-        balanceRub={org?.balanceRub ?? 0}
+        balanceRub={canSpend ? (org?.balanceRub ?? 0) : 0}
+        canSpend={canSpend}
         contact={{
           name: user?.name ?? "",
           phone: user?.phone ?? org?.phone ?? "",

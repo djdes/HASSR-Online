@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 
@@ -45,6 +46,9 @@ export async function DELETE(
     }
     const outOfScope = await staffOutOfScopeResponse(session, row.userId);
     if (outOfScope) return outOfScope;
+    // Как запись отпуска (POST): правка человека (этап 3, P3-R22).
+    const rankRefusal = await staffTargetRefusal(session, row.userId, "edit");
+    if (rankRefusal) return rankRefusal;
     await db.staffVacation.delete({ where: { id: row.id } });
     return NextResponse.json({ ok: true });
   }
@@ -58,6 +62,8 @@ export async function DELETE(
   }
   const outOfScope = await staffOutOfScopeResponse(session, row.userId);
   if (outOfScope) return outOfScope;
+  const rankRefusal = await staffTargetRefusal(session, row.userId, "edit");
+  if (rankRefusal) return rankRefusal;
   await db.staffSickLeave.delete({ where: { id: row.id } });
   return NextResponse.json({ ok: true });
 }

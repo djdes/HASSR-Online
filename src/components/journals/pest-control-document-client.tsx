@@ -54,6 +54,7 @@ import {
 import { localDayKey } from "@/lib/entry-defaults";
 import { useTodayKey } from "@/lib/use-today-key";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -557,7 +558,11 @@ export function PestControlDocumentClient(props: Props) {
     () => Object.fromEntries(props.users.map((user) => [user.id, user])),
     [props.users]
   );
-  const readOnly = props.status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = props.status === "closed";
+  const readOnly = documentClosed || !canWrite;
   // История отмены: только правки этого человека в этой вкладке.
   const undoStack = useJournalUndo({ enabled: !readOnly });
   const allSelected = entries.length > 0 && selectedIds.length === entries.length;
@@ -783,7 +788,7 @@ export function PestControlDocumentClient(props: Props) {
         documentId={props.documentId}
         backHref={`/journals/${props.routeCode}`}
         onSettings={!readOnly ? () => setSettingsOpen(true) : undefined}
-        closed={readOnly}
+        closed={documentClosed}
         closedHint={t("closedHint")}
         undo={
           !readOnly

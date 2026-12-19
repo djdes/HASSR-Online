@@ -6,6 +6,7 @@ import { loadStaffScopeCheck } from "@/lib/point-scope.server";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { planWorkOffBulk } from "@/lib/staff-days-off";
+import { staffTargetsRefusal } from "@/lib/staff-targets.server";
 
 /**
  * POST /api/staff/schedules/work-off/bulk
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
   const requestedUserIds = [...new Set(parsed.items.map((i) => i.userId))];
   const users = await db.user.findMany({
     where: { id: { in: requestedUserIds }, organizationId: orgId },
-    select: { id: true, weeklyDaysOff: true, buildingIds: true },
+    select: { id: true, weeklyDaysOff: true, buildingIds: true, role: true, isRoot: true, canManageSettings: true },
   });
   if (users.length !== requestedUserIds.length) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });
@@ -78,6 +79,10 @@ export async function POST(request: Request) {
   if (users.some((user) => !inScope(user.buildingIds))) {
     return NextResponse.json({ error: STAFF_OUT_OF_SCOPE_ERROR }, { status: 403 });
   }
+  // Выходные — правка человека (этап 3, P3-R22): руководителю — только тот,
+  // кто выдаёт руководителя; кто только смотрит — никому.
+  const rankRefusal = await staffTargetsRefusal(session, users, "edit");
+  if (rankRefusal) return rankRefusal;
 
   // Zod-регулярка пропускает `2026-13-99` — до БД такое доходить не должно.
   for (const item of parsed.items) {

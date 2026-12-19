@@ -78,6 +78,7 @@ import {
 import { ORG_NAME_FALLBACK } from "@/lib/journal-constants";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -326,7 +327,11 @@ export function HealthDocumentClient(props: Props) {
 
   const selectedCount = selectedEmployeeIds.length;
   const allSelected = rosterUsers.length > 0 && selectedCount === rosterUsers.length;
-  const isActive = status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = status === "active";
+  const isActive = documentActive && canWrite;
   // Последняя строка таблицы открывает то же окно, что и «Добавить».
   const [addRowOpen, setAddRowOpen] = useState(false);
 
@@ -736,7 +741,7 @@ export function HealthDocumentClient(props: Props) {
             onJumpToToday={scrollToTodayColumn}
           />
 
-          {!isActive ? (
+          {!documentActive ? (
             <JournalClosedBanner hint={t("document.closedEditHint")} documentId={props.documentId} />
           ) : null}
 

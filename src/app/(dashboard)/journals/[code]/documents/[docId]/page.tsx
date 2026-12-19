@@ -2,7 +2,7 @@ import Link from "next/link";
 import { captureAcceptanceSource } from "@/lib/acceptance-source.server";
 import { loadAcceptanceSources } from "@/lib/acceptance-sources.server";
 import { aclActorFromSession, canWriteJournal, hasJournalAccess } from "@/lib/journal-acl";
-import { canManageWorkspace } from "@/lib/role-access";
+import { canAdministerOrganization, canManageWorkspace, isReadOnlyViewer } from "@/lib/role-access";
 import { captureStaffTrainingSource } from "@/lib/staff-training-source.server";
 import { captureMaintenanceSource } from "@/lib/equipment-maintenance-presentation";
 import { getTranslations } from "next-intl/server";
@@ -377,9 +377,16 @@ async function JournalHeaderEditBoundary({
   if (!document || document.organizationId !== organizationId) return <>{children}</>;
 
   // Те же права, что у PATCH документа (управление журналами), и общее
-  // название — у PATCH /api/settings/organization (администратор).
+  // название — у PATCH /api/settings/organization («Администратор»). Тот,
+  // кто только смотрит (наблюдатель, контроль-группа, партнёр на просмотр),
+  // ни шапку, ни строки не меняет (этап 3, AC17).
+  const readOnlyViewer = isReadOnlyViewer(session.user);
   const canManageJournals =
-    isManagementRole(session.user.role) && hasCapability(session.user, "journals.manage");
+    isManagementRole(session.user.role) && hasCapability(session.user, "journals.manage") && !readOnlyViewer;
+  // «Добавить запись» и правка ячеек — с правом записи в журнал: то же, что
+  // проверяют API записей документа (canWriteJournal).
+  const canWriteEntries =
+    !readOnlyViewer && (await canWriteJournal(aclActorFromSession(session), document.template.code));
   return (
     <JournalHeaderEditProvider
       value={{
@@ -392,7 +399,8 @@ async function JournalHeaderEditBoundary({
         },
         canEditDocument: canManageJournals && document.status !== "closed",
         canManageJournals,
-        canEditOrganization: hasCapability(session.user, "admin.full"),
+        canWriteEntries,
+        canEditOrganization: canAdministerOrganization(session.user),
         organizationJournalName: resolveOrgJournalName(organization),
         organizationDefaultName: resolveOrgJournalName({
           ...(organization ?? {}),
@@ -877,7 +885,7 @@ async function JournalDocumentBody({
         responsibleUserId={document.responsibleUserId}
         pastDays={pastDays}
         serverTodayKey={todayKey}
-        canManagePastSignatures={isManagementRole(session.user.role) || session.user.isRoot === true}
+        canManagePastSignatures={canManageWorkspace(session.user)}
       />
     );
   }
@@ -1764,7 +1772,7 @@ async function JournalDocumentBody({
           useV2={organization?.experimentalUiV2 ?? true}
           pastDays={pastDays}
           serverTodayKey={todayKey}
-          canManagePastSignatures={isManagementRole(session.user.role) || session.user.isRoot === true}
+          canManagePastSignatures={canManageWorkspace(session.user)}
         />
         {orderScansPanel}
       </>

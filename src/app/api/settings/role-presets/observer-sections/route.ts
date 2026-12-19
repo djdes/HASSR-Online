@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getServerSession } from "@/lib/server-session";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { recordAuditLog } from "@/lib/audit-log";
 import {
   OBSERVER_DEFAULT_SECTIONS,
@@ -22,14 +22,14 @@ export const dynamic = "force-dynamic";
  * организации, кроме тех, кому в окне доступа выбраны свои.
  *   GET → { sections, custom }
  *   PUT { sections: string[] } — хотя бы один раздел; { sections: null } — по умолчанию.
- * Менять может администратор (`admin.full`).
+ * Менять может «Администратор» (`canAdministerOrganization`, этап 3).
  */
 const bodySchema = z.object({ sections: z.array(z.string().max(40)).max(40).nullable() });
 
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Разделы наблюдателя меняет администратор" }, { status: 403 });
   }
   const org = await db.organization.findUnique({
@@ -46,7 +46,7 @@ export async function GET() {
 export async function PUT(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Разделы наблюдателя меняет администратор" }, { status: 403 });
   }
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));

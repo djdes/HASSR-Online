@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
 
@@ -10,9 +10,12 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/settings/journal-checklists/[code] — список не-архивных
- * пунктов чек-листа для журнала. Доступно админу/руководителю.
+ * пунктов чек-листа для журнала. Читает руководство (его зовёт только
+ * редактор чек-листа в настройках).
  *
- * POST — создать новый пункт. Body: {label, required?, hint?}.
+ * POST — создать новый пункт: руководство, которое не только смотрит
+ * (этап 3, AC16 — и заведующий), как страница и карточка настройки.
+ * Body: {label, required?, hint?}.
  *        sortOrder автоматически = max + 1.
  */
 const CreateBody = z.object({
@@ -36,6 +39,9 @@ export async function GET(
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
+  if (!hasFullWorkspaceAccess(session.user)) {
+    return NextResponse.json({ error: "Нет прав" }, { status: 403 });
+  }
   const organizationId = getActiveOrgId(session);
   const { code } = await params;
 
@@ -78,7 +84,7 @@ export async function POST(
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Нет прав" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);

@@ -16,7 +16,7 @@ import {
   sabyCredentialsSchema,
 } from "@/lib/supply/connections";
 import { createDiadocClient, DiadocError } from "@/lib/supply/diadoc";
-import { guardSupply } from "@/lib/supply/guard.server";
+import { guardSupplySettings } from "@/lib/supply/guard.server";
 import { createIikoClient, IikoError } from "@/lib/supply/iiko";
 import { createPosterClient, posterAccountNumber, PosterError } from "@/lib/supply/poster";
 import { assertPublicServerUrl, UnsafeUrlError } from "@/lib/supply/safe-url";
@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
  * DELETE — отключить: ключи удаляются, загруженные накладные остаются.
  */
 export async function PUT(request: Request, { params }: { params: Promise<{ provider: string }> }) {
-  const { session, organizationId, denied } = await guardSupply();
+  const { session, organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
   const { provider } = await params;
   if (!isSupplyProvider(provider)) return NextResponse.json({ error: "Неизвестный ЭДО" }, { status: 404 });
@@ -125,7 +125,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ prov
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ provider: string }> }) {
-  const { session, organizationId, denied } = await guardSupply();
+  const { session, organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
   const { provider } = await params;
   if (!isSupplyProvider(provider)) return NextResponse.json({ error: "Неизвестный ЭДО" }, { status: 404 });

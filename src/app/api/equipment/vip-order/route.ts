@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { clientIp } from "@/lib/client-ip";
 import { serviceRequestRateLimiter } from "@/lib/rate-limit";
 import { recordAuditLog } from "@/lib/audit-log";
@@ -53,7 +53,9 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const { session } = auth;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Заказ оборудования — покупка организации: «Администратор» без партнёра
+  // (этап 3); то же правило у предложения докупить датчики на странице.
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return NextResponse.json({ error: "Заказать оборудование может руководитель" }, { status: 403 });
   }
   const ip = clientIp(request) ?? "unknown";

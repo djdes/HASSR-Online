@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,11 @@ export const dynamic = "force-dynamic";
 /** POST — переключить голос: был → снять, не было → поставить. Один голос на человека. */
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireAuth();
+  // Голосуют те же, кто предлагает (этап 3, AC17): раньше проверки не было,
+  // и сотрудник голосовал прямым запросом, хотя страница ему закрыта.
+  if (!canManageWorkspace(session.user)) {
+    return NextResponse.json({ error: "Голосовать могут руководители" }, { status: 403 });
+  }
   const { id } = await params;
   const idea = await db.idea.findUnique({ where: { id }, select: { id: true, status: true } });
   if (!idea) return NextResponse.json({ error: "Идея не найдена" }, { status: 404 });

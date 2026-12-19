@@ -106,9 +106,9 @@ test("«Права и доступ»: без блока «Права на нас
 
 test("«Иерархию» и «сузить» в контроль-группе открывает «Администратор»", () => {
   const hierarchy = read(`src${sep}app${sep}(dashboard)${sep}settings${sep}staff-hierarchy${sep}page.tsx`);
-  assert.match(hierarchy, /if \(!hasCapability\(session\.user, "admin\.full"\)\) \{\s*forbidden\(\);/);
+  assert.match(hierarchy, /if \(!canAdministerOrganization\(session\.user\)\) \{\s*forbidden\(\);/);
   const nav = read(join("src", "lib", "app-nav.ts"));
-  assert.match(nav, /href: "\/settings\/staff-hierarchy", access: ADMIN \}/);
+  assert.match(nav, /href: "\/settings\/staff-hierarchy", access: ORG_ADMIN \}/);
   assert.doesNotMatch(nav, /settingsPermissions/);
   assert.doesNotMatch(read(join("src", "lib", "app-nav.server.ts")), /settingsPermissions|settings\.permissions/);
 });

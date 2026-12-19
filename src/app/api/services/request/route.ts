@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { clientIp } from "@/lib/client-ip";
 import { serviceRequestRateLimiter } from "@/lib/rate-limit";
 import { readService } from "@/lib/services/catalog";
@@ -60,7 +60,9 @@ export async function POST(request: Request) {
 
   if (session) {
     organizationId = getActiveOrgId(session);
-    canSpend = hasFullWorkspaceAccess(session.user);
+    // Заказ на организацию и оплата с её баланса — «Администратор» без
+    // партнёра (этап 3, как у остальных оплат); заявка шефа — просто заявка.
+    canSpend = canAdministerOrganizationDirectly(session.user);
     const org = await db.organization.findUnique({
       where: { id: organizationId },
       select: { name: true },

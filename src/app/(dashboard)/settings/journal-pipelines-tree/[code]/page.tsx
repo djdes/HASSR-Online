@@ -2,7 +2,7 @@ import { forbidden, redirect } from "next/navigation";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { loadPipelineTree } from "@/lib/journal-pipeline-tree";
 import { TreeEditorClient } from "./tree-editor";
@@ -27,7 +27,7 @@ export default async function JournalPipelineTreePage({
   const { code } = await params;
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
 
   const organizationId = getActiveOrgId(session);
   const journalTemplate = await db.journalTemplate.findUnique({

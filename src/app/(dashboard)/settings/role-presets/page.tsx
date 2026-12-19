@@ -6,11 +6,12 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import {
   ALL_CAPABILITIES,
-  CAPABILITY_LABELS,
+  type CAPABILITY_LABELS,
   getDefaultCapabilities,
-  hasCapability,
   listAllPresets,
 } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
+import type { MessageContract } from "@/i18n/message-contract";
 import { db } from "@/lib/db";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { RolePresetsClient } from "@/components/settings/role-presets-client";
@@ -21,11 +22,16 @@ import { OBSERVER_DEFAULT_SECTIONS, OBSERVER_SECTION_KEYS, resolveObserverSectio
 
 export const dynamic = "force-dynamic";
 
+type AccessMessages = MessageContract["staffManagement"]["access"];
+
 export default async function RolePresetsPage() {
   const t = await getTranslations("settingsUi.rolePresetsPage");
+  // Подписи ролей и возможностей — из переводов окна доступа (этап 3, P3-X1),
+  // как на «Правах и доступе»: на английском и узбекском страница не русская.
+  const tAccess = await getTranslations("staffManagement.access");
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
 
   const orgId = getActiveOrgId(session);
   const org = await db.organization.findUnique({
@@ -41,10 +47,19 @@ export default async function RolePresetsPage() {
 
   const presets = listAllPresets().map((p) => ({
     ...p,
+    label: tAccess(`presets.${p.value as keyof AccessMessages["presets"]}.label`),
+    description: tAccess(`presets.${p.value as keyof AccessMessages["presets"]}.description`),
     defaults: getDefaultCapabilities(p.value),
   }));
-  // Списки пресетов и возможностей — из permission-presets.ts, как в API.
+  // Списки пресетов и возможностей — из permission-presets.ts, как в API;
+  // подпись на каждую возможность — те же ключи, что у CAPABILITY_LABELS.
   const capabilityKeys = [...ALL_CAPABILITIES];
+  const capabilityLabels = Object.fromEntries(
+    capabilityKeys.map((capability) => [
+      capability,
+      tAccess(`capabilities.${capability.replace(".", "_") as keyof AccessMessages["capabilities"]}`),
+    ]),
+  ) as typeof CAPABILITY_LABELS;
 
   return (
     <div className="space-y-5">
@@ -77,7 +92,7 @@ export default async function RolePresetsPage() {
       <RolePresetsClient
         presets={presets}
         capabilityKeys={capabilityKeys}
-        capabilityLabels={CAPABILITY_LABELS}
+        capabilityLabels={capabilityLabels}
         initialOverrides={initialOverrides}
       />
 

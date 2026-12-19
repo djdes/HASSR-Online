@@ -45,6 +45,8 @@ type CatalogItem = { code: string; name: string; disabled?: boolean };
 type Props = {
   positions: PositionRow[];
   catalog: CatalogItem[];
+  /** Только просмотр (наблюдатель, партнёр «просмотр»): без пресетов, переключателей и сохранения. */
+  readOnly?: boolean;
 };
 
 type Matrix = AccessMatrix;
@@ -101,7 +103,7 @@ function toAuto(positions: PositionRow[]): Map<string, boolean> {
   return new Map(positions.map((p) => [p.id, p.initialAuto]));
 }
 
-export function JournalsByPositionMatrix({ positions, catalog }: Props) {
+export function JournalsByPositionMatrix({ positions, catalog, readOnly = false }: Props) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("settingsManagement.accessMatrices");
@@ -223,6 +225,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
   return (
     <div className="space-y-4">
       {/* Presets */}
+      {readOnly ? null : (
       <section className="rounded-3xl border border-[#ececf4] bg-[#fafbff] p-5">
         <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">
           <Sparkles className="size-3.5 text-[#5566f6]" />
@@ -244,6 +247,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Filters */}
       <section className="flex flex-wrap items-center gap-3 rounded-3xl border border-[#ececf4] bg-white p-4 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
@@ -350,6 +354,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                       <Checkbox
                         checked={rowAuto}
                         onCheckedChange={(next) => setRowAuto(p.id, next === true)}
+                        disabled={readOnly}
                         aria-label={t("table.autoHint", { name: p.name })}
                         title={t("table.autoHint", { name: p.name })}
                         data-testid={`position-auto-${p.id}`}
@@ -359,7 +364,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                       <button
                         type="button"
                         onClick={() => setRowAll(p.id, !rowAllOn)}
-                        disabled={rowAuto}
+                        disabled={readOnly || rowAuto}
                         className={cn(
                           "rounded-full border px-2 py-0.5 text-[10px] font-medium disabled:cursor-not-allowed disabled:opacity-50",
                           rowAllOn
@@ -377,7 +382,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                           <button
                             type="button"
                             onClick={() => toggleCell(p.id, j.code)}
-                            disabled={rowAuto}
+                            disabled={readOnly || rowAuto}
                             title={journalName(j)}
                             className={cn(
                               "inline-flex size-7 items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-60",
@@ -399,7 +404,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
                   <td
                     colSpan={filteredCatalog.length + 3}
                     className="px-4 py-10 text-center text-[13px] text-[#9b9fb3]"
-                  >{t.rich("table.emptyPositions", { hierarchy: (chunks) => <Link href="/settings/staff-hierarchy" className="text-[#3848c7] underline-offset-2 hover:underline">{chunks}</Link> })}</td>
+                  >{t.rich("table.emptyPositions", { positions: (chunks) => <Link href="/settings/positions" className="text-[#3848c7] underline-offset-2 hover:underline">{chunks}</Link> })}</td>
                 </tr>
               ) : null}
             </tbody>
@@ -408,6 +413,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
       </section>
 
       {/* Save bar */}
+      {readOnly ? null : (
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-[#ececf4] bg-white/95 px-5 py-3 shadow-[0_12px_32px_-16px_rgba(11,16,36,0.18)] backdrop-blur">
         <div className="text-[13px] text-[#3c4053]">
           {dirty.size === 0 ? t("summary.unchanged") : t("summary.changedPositions", { count: dirty.size })}
@@ -426,6 +432,7 @@ export function JournalsByPositionMatrix({ positions, catalog }: Props) {
           {t("save.button")}
         </Button>
       </div>
+      )}
     </div>
   );
 }

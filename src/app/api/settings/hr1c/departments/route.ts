@@ -4,7 +4,7 @@ import { z } from "zod";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { ALL_POINTS, readDepartmentPointMap } from "@/lib/hr1c/points";
-import { guardSupply } from "@/lib/supply/guard.server";
+import { guardSupplySettings } from "@/lib/supply/guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ const bodySchema = z.object({
  * у связанных — только точки, которые ставила 1С.
  */
 export async function PUT(request: Request) {
-  const { organizationId, denied } = await guardSupply();
+  const { organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Некорректное сопоставление" }, { status: 400 });

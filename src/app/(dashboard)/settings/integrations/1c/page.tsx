@@ -8,7 +8,7 @@ import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { readDepartmentPointMap, readDepartments } from "@/lib/hr1c/points";
 import { decryptSecret } from "@/lib/integration-crypto";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 import { Hr1cSettingsClient } from "./hr1c-settings-client";
 
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function Hr1cSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const [t, organization, connection, positions, targets] = await Promise.all([
     getTranslations("hr1c"),

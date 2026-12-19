@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { freezeLegacyPositionJournalModes, resetOrganizationJournalAcl } from "@/lib/position-journals.server";
 import { worksAtBuilding } from "@/lib/building-scope";
@@ -69,7 +69,7 @@ export async function PUT(
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 
@@ -283,7 +283,7 @@ export async function DELETE(
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const { code } = await params;

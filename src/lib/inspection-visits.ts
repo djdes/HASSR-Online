@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ORDER_SCAN_ERRORS, ORDER_SCAN_MAX_BYTES } from "@/lib/journal-order-scans";
 import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 
 /**
  * «Пришла проверка» → журнал посещений (2026-10-17, скан 83 руководителя):
@@ -227,6 +227,7 @@ type CabinetUser = {
   isRoot?: boolean | null;
   permissionPreset?: string | null;
   orgPresetOverrides?: Record<string, string[]> | null;
+  partnerAccess?: { level?: string | null } | null;
 };
 
 /**
@@ -238,9 +239,12 @@ export function canUseInspectionVisits(user: CabinetUser): boolean {
   return hasFullWorkspaceAccess(user) || hasCapability(user, "tasks.verify");
 }
 
-/** Скрыть запись как ошибочную и вернуть её — руководитель (как удаление в кабинете). */
+/**
+ * Скрыть запись как ошибочную и вернуть её — администратор (как удаление в
+ * кабинете): партнёру «на просмотр» и наблюдателю — нет.
+ */
 export function canHideInspectionVisits(user: CabinetUser): boolean {
-  return hasCapability(user, "admin.full");
+  return canAdministerOrganization(user);
 }
 
 /**

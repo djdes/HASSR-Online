@@ -2,7 +2,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { TasksFlowSettingsClient } from "./tasksflow-settings-client";
 import { PageGuide } from "@/components/ui/page-guide";
 
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function TasksFlowSettingsPage() {
   const t = await getTranslations("settingsUi.tasksflowPage");
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
   const orgId = getActiveOrgId(session);

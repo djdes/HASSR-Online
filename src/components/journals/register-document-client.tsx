@@ -53,6 +53,7 @@ import { useMobileView } from "@/lib/use-mobile-view";
 import { localDayKey } from "@/lib/entry-defaults";
 import { resolveJournalPeriodForDate } from "@/lib/journal-period";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 /**
  * Экран табличного журнала-реестра без собственной вёрстки: суточные
  * пробы, витаминизация, рацион, перевозка, бой посуды, вода в бассейне.
@@ -307,7 +308,11 @@ export function RegisterDocumentClient({
   const [savingSettings, setSavingSettings] = useState(false);
   const [isPending, startTransition] = useTransition();
   const { mobileView, switchMobileView } = useMobileView(templateCode);
-  const active = status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = status === "active";
+  const active = documentActive && canWrite;
 
   useEffect(() => {
     setConfig(normalizeRegisterDocumentConfig(initialConfig, registerFields));
@@ -518,7 +523,7 @@ export function RegisterDocumentClient({
             setSettingsDate(dateFrom);
             setSettingsOpen(true);
           }}
-          closed={!active}
+          closed={!documentActive}
           closedHint={t("document.closedHint")}
           menuItems={
             active
@@ -540,7 +545,7 @@ export function RegisterDocumentClient({
               orgName={organizationName}
               title={displayDefaultTitle}
               startedAt={dateFrom}
-              finishedAt={active ? null : config.finishedAt ?? null}
+              finishedAt={documentActive ? null : config.finishedAt ?? null}
             />
           }
           sheetTitle={displayDefaultTitle}

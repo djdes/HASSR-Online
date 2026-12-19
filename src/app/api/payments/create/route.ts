@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { PLANS, isValidPlanId } from "@/lib/plans";
-import { isManagerRole } from "@/lib/user-roles";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { refuseMobileAppPayment } from "@/lib/mobile-app-payments";
 
 const YOOKASSA_API = "https://api.yookassa.ru/v3";
@@ -18,12 +18,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
     }
 
-    // Только manager (или ROOT impersonating). head_chef не должен
+    // Только «Администратор» (или ROOT impersonating). head_chef не должен
     // создавать платежи — это финансовое решение собственника.
     // Раньше missing isRoot bypass — ROOT impersonating клиента
     // получал 403 при попытке создать платёж от имени клиента
     // (типичный сценарий support — провести платёж за клиента).
-    if (!isManagerRole(session.user.role) && !session.user.isRoot) {
+    // Этап 3: по «Роли», а не по роли — контроль-группа с ролью
+    // руководителя платёж не создаёт.
+    if (!canAdministerOrganizationDirectly(session.user)) {
       return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
     }
 

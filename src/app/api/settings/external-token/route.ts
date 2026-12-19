@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getActiveOrgId, requireApiRole } from "@/lib/auth-helpers";
+import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { isControlGroupMember, isObserverMember } from "@/lib/permission-presets";
 import { CONTROL_GROUP_READ_ONLY_CODE, CONTROL_GROUP_READ_ONLY_ERROR } from "@/lib/control-group-guard";
 import { OBSERVER_READ_ONLY_CODE, OBSERVER_READ_ONLY_ERROR } from "@/lib/observer-access";
@@ -38,14 +39,25 @@ function tokenDenied(session: Session): NextResponse | null {
 }
 
 /**
+ * Общий ключ организации — настройка «Администратора» (этап 3, 2026-12-19):
+ * шеф его не читает и не меняет, как и переключатель ключей сотрудников.
+ * Проверяется после `tokenDenied`, чтобы наблюдатель и контроль-группа
+ * получали свои прежние ответы.
+ */
+function adminDenied(session: Session): NextResponse | null {
+  if (canAdministerOrganization(session.user)) return null;
+  return NextResponse.json({ error: "Ключ внешнего API выдаёт администратор организации" }, { status: 403 });
+}
+
+/**
  * Returns the current organisation's external API token (or null if
- * unset). Owner/manager only.
+ * unset). «Администратор» only.
  */
 export async function GET() {
-  const auth = await requireApiRole(["owner", "manager", "technologist", "head_chef"]);
+  const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  const denied = tokenDenied(session);
+  const denied = tokenDenied(session) ?? adminDenied(session);
   if (denied) return denied;
   const org = await db.organization.findUnique({
     where: { id: getActiveOrgId(session) },
@@ -60,10 +72,10 @@ export async function GET() {
  * falling back to the shared EXTERNAL_API_TOKEN env for backwards-compat.
  */
 export async function POST() {
-  const auth = await requireApiRole(["owner", "manager"]);
+  const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  const denied = tokenDenied(session);
+  const denied = tokenDenied(session) ?? adminDenied(session);
   if (denied) return denied;
   const token = crypto.randomBytes(32).toString("hex");
   await db.organization.update({
@@ -74,10 +86,10 @@ export async function POST() {
 }
 
 export async function DELETE() {
-  const auth = await requireApiRole(["owner", "manager"]);
+  const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  const denied = tokenDenied(session);
+  const denied = tokenDenied(session) ?? adminDenied(session);
   if (denied) return denied;
   await db.organization.update({
     where: { id: getActiveOrgId(session) },

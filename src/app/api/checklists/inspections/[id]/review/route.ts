@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { checklistInspectionInArea, checklistInspectionReadWhere, requireChecklistAccess } from "@/lib/custom-checklists.server";
 import { canReviewInspection } from "@/lib/checklist-results";
-import { hasCapability } from "@/lib/permission-presets";
 import { recordAuditLog } from "@/lib/audit-log";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const dynamic = "force-dynamic";
 
 /**
  * «Принять результат» (2026-10-19): проверяющий по назначению или
- * руководитель (`admin.full`) отмечает завершённую проверку принятой.
+ * руководитель (`canAdministerOrganization`) отмечает завершённую проверку принятой.
  * Повторное принятие — 409, отметка не перезаписывается.
  */
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -31,7 +31,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     reviewedAt: inspection.reviewedAt,
     verifierUserId: inspection.assignment?.verifierUserId ?? null,
     userId,
-    isAdmin: hasCapability(auth.session.user, "admin.full"),
+    isAdmin: canAdministerOrganization(auth.session.user),
   });
   if (inspection.status !== "completed") return NextResponse.json({ error: "Сначала завершите проверку" }, { status: 409 });
   if (!allowed) return NextResponse.json({ error: "Принять результат может проверяющий по назначению или руководитель" }, { status: 403 });

@@ -125,6 +125,7 @@ import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-
 import { JournalClosedBanner } from "@/components/journals/journal-closed-banner";
 import {
   useCanManageJournalDocument,
+  useCanWriteJournalDocument,
   useDocumentDisplayTitle,
 } from "@/components/journals/journal-header-edit";
 import {
@@ -329,6 +330,12 @@ function CleaningDayColorLegend() {
 }
 
 export function CleaningDocumentClient(props: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = props.status === "active" && canWrite;
+  const closedT = useTranslations("journalWidgets.closed");
   const locale = useLocale();
   const t = useTranslations("cleaningGrid.cleaning");
   const ui = useTranslations("journalUi.cleaningDocument");
@@ -375,7 +382,7 @@ export function CleaningDocumentClient(props: Props) {
   // История отмены: только правки ячеек, сделанные этим человеком в
   // этой вкладке. Настройки журнала и состав помещений в неё не идут —
   // это не «ой, не туда нажал».
-  const undoStack = useJournalUndo({ enabled: props.status === "active" });
+  const undoStack = useJournalUndo({ enabled: editable });
   // Drag-state хранится в refs (а не useState), чтобы read из mouseenter
   // handler'а был синхронным. setState async и handler читал бы stale
   // значение между ячейками, drag «терял» промежуточные.
@@ -1114,7 +1121,7 @@ export function CleaningDocumentClient(props: Props) {
    * и блок «Подписи за день» на телефоне — правила одни на оба.
    */
   async function writeSignature(rowId: string, dateKey: string, next: string) {
-    if (props.status !== "active" || saving) return;
+    if (!editable || saving) return;
     const previousConfig = config;
     // Что было видно в клетке до снятия — по нему решаем, есть ли что
     // возвращать, и это же показываем в тосте.
@@ -1160,7 +1167,7 @@ export function CleaningDocumentClient(props: Props) {
     dateKey: string,
     codes: string[],
   ) {
-    if (props.status !== "active" || saving) return;
+    if (!editable || saving) return;
     if (codes.length === 0) return;
     // Source-of-truth: видимое значение (matrix override ИЛИ computed).
     // Раньше читали только matrix → клик на computed-derived "С1" вёл к
@@ -1776,7 +1783,7 @@ export function CleaningDocumentClient(props: Props) {
     dateKey: string,
     value: CleaningMatrixValue
   ) {
-    if (props.status !== "active") return;
+    if (!editable) return;
     // От последнего локального состояния, а не от протухшего `config`.
     const nextConfig = setCleaningMatrixValue({
       config: configRef.current,
@@ -1806,7 +1813,7 @@ export function CleaningDocumentClient(props: Props) {
   }
 
   async function updateCell(row: RowDescriptor, dateKey: string) {
-    if (props.status !== "active") return;
+    if (!editable) return;
     // В режиме выделения клик игнорируется — drag-handlers (mousedown +
     // mouseenter) добавляют/убирают ячейки в selection.
     if (cellSelectMode) return;
@@ -1841,7 +1848,7 @@ export function CleaningDocumentClient(props: Props) {
    * room-rows). Не требует выделения. Использует production calendar.
    */
   async function bulkSetHolidaysAndWeekends(value: CleaningMatrixValue) {
-    if (props.status !== "active") return;
+    if (!editable) return;
     // Источник списка room id'ов: pairs-mode → config.rooms,
     // rooms-mode → selectedRoomIds + buildings name lookup.
     const roomIds = isRoomsMode
@@ -1890,7 +1897,7 @@ export function CleaningDocumentClient(props: Props) {
    * сбрасывается.
    */
   async function bulkSetSelectedCells(value: CleaningMatrixValue) {
-    if (props.status !== "active") return;
+    if (!editable) return;
     if (selectedCells.size === 0) return;
     // Допустимые room-id для bulk: pairs-mode → config.rooms,
     // rooms-mode → selectedRoomIds.
@@ -2073,7 +2080,7 @@ export function CleaningDocumentClient(props: Props) {
                       onSelect: () =>
                         setResponsibleDialog(buildResponsibleState("control")),
                     },
-                    ...(props.status === "active"
+                    ...(editable
                       ? [
                           {
                             key: "bulk-fill",
@@ -2159,7 +2166,7 @@ export function CleaningDocumentClient(props: Props) {
                 только КОНТЕКСТНАЯ строка действий — она появляется, когда
                 режим выделения включён, и без неё выделенные ячейки нечем
                 было бы заполнить. */}
-            {props.status === "active" && cellSelectMode ? (
+            {editable && cellSelectMode ? (
               <div className="flex flex-wrap items-center gap-2 text-[13px]">
                     <span className="text-[12px] text-[#6f7282]">
                       {t("selectedCellsCount", { count: selectedCells.size })}
@@ -2220,7 +2227,7 @@ export function CleaningDocumentClient(props: Props) {
             roomCount={(config.selectedRoomIds ?? []).length}
             cleanerCount={(effectiveConfig.selectedCleanerUserIds ?? []).length}
             pinnedCount={Object.keys(effectiveConfig.cleanerByRoomId ?? {}).length}
-            disabled={props.status !== "active" || saving}
+            disabled={!editable || saving}
             onToggle={async (enabled) => {
               await patchDocument({
                 ...config,
@@ -2335,7 +2342,7 @@ export function CleaningDocumentClient(props: Props) {
           .join(", ");
         // Выбывшие подписывать больше нельзя — тот же список, что у клетки.
         const options = row.list.filter((resp) => row.activeCodes.includes(resp.code));
-        const locked = props.status !== "active" || saving || options.length === 0;
+        const locked = !editable || saving || options.length === 0;
         return (
           <div
             key={row.rowId}
@@ -2444,7 +2451,7 @@ export function CleaningDocumentClient(props: Props) {
                   t("templateDescription"),
                 onSelect: () => setSaveAsTemplateOpen(true),
               },
-              ...(props.status === "active"
+              ...(editable
                 ? [
                     {
                       key: "close-journal",
@@ -2494,7 +2501,7 @@ export function CleaningDocumentClient(props: Props) {
             <Switch
               checked={config.autoFill.enabled}
               onCheckedChange={toggleAutoFill}
-              disabled={props.status !== "active" || saving}
+              disabled={!editable || saving}
               className="data-[state=unchecked]:bg-[#d4d8ec]"
             />
             <span className={DOC_AUTOFILL_LABEL_CLASS}>
@@ -2553,11 +2560,15 @@ export function CleaningDocumentClient(props: Props) {
                   // по-разному на телефоне и на компьютере.
                   value: displayMatrixValue(before) || undefined,
                   disabledReason:
-                    props.status === "active" ? undefined : t("closedJournal"),
+                    props.status !== "active"
+                      ? t("closedJournal")
+                      : canWrite
+                        ? undefined
+                        : closedT("noWriteAccess"),
                   // Карточка помещения (расписание, уборщик, QR) — с телефона
                   // она была доступна только из таблицы.
                   onEdit:
-                    props.status === "active"
+                    editable
                       ? () => openRoomEditorFromRow(row.id)
                       : undefined,
                   editLabel: t("openRoomCardLabel"),
@@ -2621,7 +2632,7 @@ export function CleaningDocumentClient(props: Props) {
                 <div key={row.id} className="rounded-2xl border border-[#ececf4] bg-white">
                   <div className="flex items-center gap-3 px-3 py-3">
                     <span onClick={(event) => event.stopPropagation()} className="shrink-0">
-                      <Checkbox checked={isSelected} onCheckedChange={(checked) => setSelection((current) => Boolean(checked) ? [...current, row.id].filter((value, index, list) => list.indexOf(value) === index) : current.filter((id) => id !== row.id))} disabled={props.status !== "active"} className="size-5" />
+                      <Checkbox checked={isSelected} onCheckedChange={(checked) => setSelection((current) => Boolean(checked) ? [...current, row.id].filter((value, index, list) => list.indexOf(value) === index) : current.filter((id) => id !== row.id))} disabled={!editable} className="size-5" />
                     </span>
                     <button type="button" onClick={() => setExpandedRowId(expanded ? null : row.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                       <div className="min-w-0 flex-1">
@@ -2647,7 +2658,7 @@ export function CleaningDocumentClient(props: Props) {
                     </button>
                     {/* Карточка помещения (расписание, уборщик, QR) с телефона:
                         раньше это действие было только в таблице. */}
-                    {props.status === "active" ? (
+                    {editable ? (
                       <button
                         type="button"
                       aria-label={row.kind === "room" ? t("openRoomCard") : t("editResponsible")}
@@ -2693,7 +2704,7 @@ export function CleaningDocumentClient(props: Props) {
                               type="button"
                               title={dayKind.name ?? undefined}
                               onClick={(event) => {
-                                if (props.status !== "active") return;
+                                if (!editable) return;
                                 // В режиме выделения клик отдан drag-логике.
                                 if (cellSelectMode) return;
                                 if (row.kind !== "room") return;
@@ -2721,7 +2732,7 @@ export function CleaningDocumentClient(props: Props) {
                                 if (r && d) continueDragOnCell(r, d);
                               }}
                               data-cell-key={cellKey(row.id, dateKey)}
-                              disabled={props.status !== "active"}
+                              disabled={!editable}
                               className={`flex h-9 flex-col items-center justify-center rounded-lg border text-[11px] font-medium transition-colors disabled:opacity-60 select-none ${cellCls}`}
                             >
                               <span className="text-[12px] font-semibold tabular-nums">{Number(dateKey.slice(-2))}</span>
@@ -2730,7 +2741,7 @@ export function CleaningDocumentClient(props: Props) {
                           );
                         })}
                       </div>
-                      {props.status === "active" ? (
+                      {editable ? (
                         <div className="mt-3 text-[11px] text-[#6f7282]">
                           {row.kind === "room" ? t("chooseMarkHint") : t("tapToggleHint")}
                         </div>
@@ -2755,7 +2766,7 @@ export function CleaningDocumentClient(props: Props) {
               <div className="rounded-2xl border border-[#ececf4] bg-[#f6f6f6] p-3">
                 <button
                   type="button"
-                  disabled={props.status !== "active"}
+                  disabled={!editable}
                   onClick={() =>
                     setResponsibleDialog(
                       buildResponsibleState(
@@ -2785,7 +2796,7 @@ export function CleaningDocumentClient(props: Props) {
               <div className="rounded-2xl border border-[#ececf4] bg-[#f6f6f6] p-3">
                 <button
                   type="button"
-                  disabled={props.status !== "active"}
+                  disabled={!editable}
                   onClick={() =>
                     setResponsibleDialog(
                       buildResponsibleState(
@@ -2857,12 +2868,12 @@ export function CleaningDocumentClient(props: Props) {
               data-journal-grid-sheet
               data-jgrid-labels="2"
             >
-          <table className="w-full border-collapse text-[13px] print:text-[11px]" data-journal-grid><colgroup><col data-grid-col-check /><col data-grid-col-label /><col data-grid-col-label2 />{dayKeys.map((dateKey) => <col key={`col:${dateKey}`} data-grid-col-day />)}</colgroup><thead><tr><th rowSpan={2} data-grid-check className={`w-12 px-2 py-1.5 align-middle ${GRID_HEAD_CELL_PLAIN_CLASS} print:hidden leading-tight`}><Checkbox checked={allRowsSelected} onCheckedChange={(checked) => setSelection(Boolean(checked) ? [...selectableRowIds] : [])} className="size-4" disabled={props.status !== "active"} aria-label={t("selectAll")} /></th><th rowSpan={2} data-grid-label className={`w-[230px] px-2 py-1.5 align-middle font-semibold text-[#3c4053] ${GRID_HEAD_CELL_CLASS} leading-tight`}>{t("roomColumnName")}</th><th rowSpan={2} data-grid-label2 className={`w-[200px] px-2 py-1.5 align-middle font-semibold text-[#3c4053] ${GRID_HEAD_CELL_CLASS} leading-tight`}>{t("detergentsColumn")}</th><th className={`px-2 py-1.5 font-semibold text-[#3c4053] ${GRID_HEAD_CELL_CLASS} leading-tight`} colSpan={dayKeys.length}>{t("monthColumn")} {getCleaningGridMonthLabel(props.dateFrom, props.dateTo)}</th></tr><tr>{dayKeys.map((dateKey) => <th key={dateKey} data-grid-day data-focus-today={dateKey === todayKey ? "" : undefined} className={`px-2 py-1.5 text-[13px] font-semibold tabular-nums text-[#3c4053] ${GRID_HEAD_CELL_PLAIN_CLASS} leading-tight ${dateKey === todayKey ? "bg-[#eef1ff] text-[#3848c7] print:bg-transparent print:text-inherit" : ""}`}>{Number(dateKey.slice(-2))}</th>)}</tr></thead><tbody>
+          <table className="w-full border-collapse text-[13px] print:text-[11px]" data-journal-grid><colgroup><col data-grid-col-check /><col data-grid-col-label /><col data-grid-col-label2 />{dayKeys.map((dateKey) => <col key={`col:${dateKey}`} data-grid-col-day />)}</colgroup><thead><tr><th rowSpan={2} data-grid-check className={`w-12 px-2 py-1.5 align-middle ${GRID_HEAD_CELL_PLAIN_CLASS} print:hidden leading-tight`}><Checkbox checked={allRowsSelected} onCheckedChange={(checked) => setSelection(Boolean(checked) ? [...selectableRowIds] : [])} className="size-4" disabled={!editable} aria-label={t("selectAll")} /></th><th rowSpan={2} data-grid-label className={`w-[230px] px-2 py-1.5 align-middle font-semibold text-[#3c4053] ${GRID_HEAD_CELL_CLASS} leading-tight`}>{t("roomColumnName")}</th><th rowSpan={2} data-grid-label2 className={`w-[200px] px-2 py-1.5 align-middle font-semibold text-[#3c4053] ${GRID_HEAD_CELL_CLASS} leading-tight`}>{t("detergentsColumn")}</th><th className={`px-2 py-1.5 font-semibold text-[#3c4053] ${GRID_HEAD_CELL_CLASS} leading-tight`} colSpan={dayKeys.length}>{t("monthColumn")} {getCleaningGridMonthLabel(props.dateFrom, props.dateTo)}</th></tr><tr>{dayKeys.map((dateKey) => <th key={dateKey} data-grid-day data-focus-today={dateKey === todayKey ? "" : undefined} className={`px-2 py-1.5 text-[13px] font-semibold tabular-nums text-[#3c4053] ${GRID_HEAD_CELL_PLAIN_CLASS} leading-tight ${dateKey === todayKey ? "bg-[#eef1ff] text-[#3848c7] print:bg-transparent print:text-inherit" : ""}`}>{Number(dateKey.slice(-2))}</th>)}</tr></thead><tbody>
             {rows.map((row) => {
               const title = row.kind === "room" ? row.room.name : displayRowLabel(row.kind);
               const secondColumn = row.kind === "room" ? row.room.detergent : `${row.responsible.code} - ${row.responsible.userName || t("notAssigned")}`;
               return <tr key={row.id} className="transition-colors hover:bg-[#fafbff] print:hover:bg-transparent">
-                <td data-grid-check className={`px-2 py-1 text-center ${GRID_CELL_CLASS} print:hidden leading-tight`}><Checkbox checked={selection.includes(row.id)} onCheckedChange={(checked) => setSelection((current) => Boolean(checked) ? [...current, row.id].filter((value, index, list) => list.indexOf(value) === index) : current.filter((id) => id !== row.id))} className="size-4" disabled={props.status !== "active"} /></td>
+                <td data-grid-check className={`px-2 py-1 text-center ${GRID_CELL_CLASS} print:hidden leading-tight`}><Checkbox checked={selection.includes(row.id)} onCheckedChange={(checked) => setSelection((current) => Boolean(checked) ? [...current, row.id].filter((value, index, list) => list.indexOf(value) === index) : current.filter((id) => id !== row.id))} className="size-4" disabled={!editable} /></td>
                 <td data-grid-label className={`px-2 py-1 align-middle ${GRID_CELL_CLASS} leading-tight`}>
                   <div className="flex items-center justify-between gap-3">
                     {/* S10: содержимое бумажных ячеек у эталона по центру.
@@ -2872,7 +2883,7 @@ export function CleaningDocumentClient(props: Props) {
                       <button
                         type="button"
                         className="w-full transition-colors hover:text-[#5566f6]"
-                        disabled={props.status !== "active"}
+                        disabled={!editable}
                         onClick={() => {
                           if (row.kind === "room") {
                             openRoomEditorFromRow(row.id);
@@ -2889,7 +2900,7 @@ export function CleaningDocumentClient(props: Props) {
                         <button
                           type="button"
                           title={t("roomResponsibilityHint")}
-                          disabled={props.status !== "active"}
+                          disabled={!editable}
                           onClick={() => openRoomEditorFromRow(row.id)}
                           className={`mt-0.5 block w-full truncate text-[11px] font-normal transition-colors print:hidden ${
                             roomAssignmentLabel(row.id)?.pinned
@@ -2904,7 +2915,7 @@ export function CleaningDocumentClient(props: Props) {
                         <button
                           type="button"
                           title={t("roomResponsibilityHint")}
-                          disabled={props.status !== "active"}
+                          disabled={!editable}
                           onClick={() => openRoomEditorFromRow(row.id)}
                           className="block w-full truncate text-[11px] font-normal text-[#3848c7] transition-colors hover:text-[#5566f6] print:hidden"
                         >
@@ -2912,7 +2923,7 @@ export function CleaningDocumentClient(props: Props) {
                         </button>
                       ) : null}
                     </div>
-                    {props.status === "active" ? (
+                    {editable ? (
                       <button
                         type="button"
                         aria-label={t("editLabel")}
@@ -2952,7 +2963,7 @@ export function CleaningDocumentClient(props: Props) {
                       : dayKind.kind === "short"
                         ? GRID_DAY_SHORT_BG_CLASS
                         : "";
-                  const interactive = props.status === "active";
+                  const interactive = editable;
                   const rawValue = cellValue(row, dateKey);
                   const displayValue = displayMatrixValue(rawValue);
                   const valueLabel = rawValue === "T" ? t("currentCleaning") : rawValue === "G" ? t("generalCleaning") : rawValue === "/" ? t("notPerformed") : t("notFilled");
@@ -3017,7 +3028,7 @@ export function CleaningDocumentClient(props: Props) {
                         selection.includes(resp.id),
                       )
                     }
-                    disabled={props.status !== "active"}
+                    disabled={!editable}
                     onCheckedChange={(checked) => {
                       const ids = cleaningResponsibleList.map((resp) => resp.id);
                       setSelection((current) =>
@@ -3032,7 +3043,7 @@ export function CleaningDocumentClient(props: Props) {
                 <td data-grid-label className={`px-2 py-1 align-middle ${GRID_CELL_CLASS} leading-tight`}>
                   <button
                     type="button"
-                    disabled={props.status !== "active"}
+                    disabled={!editable}
                     onClick={() =>
                       setResponsibleDialog(
                         buildResponsibleState(
@@ -3063,7 +3074,7 @@ export function CleaningDocumentClient(props: Props) {
                         ? GRID_DAY_SHORT_BG_CLASS
                         : "";
                   const code = cleaningCodeForDay(dateKey);
-                  const interactive = props.status === "active";
+                  const interactive = editable;
                   const cleaningCodes = activeCleaningCodes;
                   return (
                     <td
@@ -3119,7 +3130,7 @@ export function CleaningDocumentClient(props: Props) {
                         selection.includes(resp.id),
                       )
                     }
-                    disabled={props.status !== "active"}
+                    disabled={!editable}
                     onCheckedChange={(checked) => {
                       const ids = controlResponsibleList.map((resp) => resp.id);
                       setSelection((current) =>
@@ -3134,7 +3145,7 @@ export function CleaningDocumentClient(props: Props) {
                 <td data-grid-label className={`px-2 py-1 align-middle ${GRID_CELL_CLASS} leading-tight`}>
                   <button
                     type="button"
-                    disabled={props.status !== "active"}
+                    disabled={!editable}
                     onClick={() =>
                       setResponsibleDialog(
                         buildResponsibleState(
@@ -3165,7 +3176,7 @@ export function CleaningDocumentClient(props: Props) {
                         ? GRID_DAY_SHORT_BG_CLASS
                         : "";
                   const code = controlCodeForDay(dateKey);
-                  const interactive = props.status === "active";
+                  const interactive = editable;
                   const controlCodes = activeControlCodes;
                   return (
                     <td
@@ -3279,7 +3290,7 @@ export function CleaningDocumentClient(props: Props) {
                 buildings={props.buildings}
                 users={props.users}
                 dbRooms={dbRoomResponsibles}
-                disabled={props.status !== "active" || saving}
+                disabled={!editable || saving}
                 cleaningMode={config.cleaningMode ?? "pairs"}
                 selectedRoomIds={config.selectedRoomIds ?? []}
                 selectedCleanerUserIds={config.selectedCleanerUserIds ?? []}
@@ -3478,7 +3489,7 @@ export function CleaningDocumentClient(props: Props) {
             <Checkbox
               checked={config.autoFill.skipWeekends}
               onCheckedChange={(checked) => toggleSkipWeekends(Boolean(checked))}
-              disabled={props.status !== "active" || saving}
+              disabled={!editable || saving}
               className="mt-0.5 size-5 rounded-md"
             />
             <span className="flex-1">

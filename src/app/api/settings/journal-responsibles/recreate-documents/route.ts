@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { documentBuildingTargets } from "@/lib/active-building";
 import { buildingWhere } from "@/lib/building-scope";
@@ -41,7 +41,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canManageWorkspace(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(auth.session);
@@ -58,7 +58,7 @@ export async function POST() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 

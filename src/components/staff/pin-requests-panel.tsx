@@ -76,22 +76,26 @@ export function PinRequestsPanel({ initial }: { initial: PinRequestListItem[] })
                 {[request.positionTitle, t(request.kind === "issue" ? "kind.issue" : "kind.change"), formatWhen(request.createdAt, locale)].filter(Boolean).join(" · ")}
               </div>
             </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setPending({ request, approve: false })}
-                className="h-10 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
-              >
-                {t("reject")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPending({ request, approve: true })}
-                className="h-10 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
-              >
-                {t("approve")}
-              </button>
-            </div>
+            {/* Решает тот, кому сервер даст выдать PIN этому человеку (этап 3, AC17):
+                запросы руководителя и владельца аккаунта у шефа — без кнопок. */}
+            {request.canApprove === true ? (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPending({ request, approve: false })}
+                  className="h-10 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                >
+                  {t("reject")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPending({ request, approve: true })}
+                  className="h-10 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors duration-150 hover:bg-[#4a5bf0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
+                >
+                  {t("approve")}
+                </button>
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>

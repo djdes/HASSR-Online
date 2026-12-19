@@ -15,7 +15,7 @@ import { openCommandPalette } from "@/components/layout/command-palette";
 import { cn } from "@/lib/utils";
 import { NavIconChip } from "@/components/layout/nav-icons";
 import { PLATFORM_PANEL_ENTRY } from "@/lib/platform-access";
-import { getWebHomeHref, hasFullWorkspaceAccess } from "@/lib/role-access";
+import { getWebHomeHref } from "@/lib/role-access";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ProfileSheet } from "@/components/layout/profile-sheet";
@@ -88,6 +88,16 @@ type HeaderProps = {
   /** Ссылка на панель платформы: владелец или сотрудник с разделами /root. */
   platformPanel?: boolean;
   /**
+   * «Администратор» компании (`canAdministerOrganization`, считает сервер):
+   * шестерёнка настроек организации у переключателя (этап 3, AC16/AC17).
+   */
+  orgAdmin?: boolean;
+  /**
+   * Может менять тариф: «Администратор», не руководитель точки — то же,
+   * что `canManagePlan` в layout и API оплаты.
+   */
+  canManagePlan?: boolean;
+  /**
    * Баллы организации. `null` — у пользователя нет прав на деньги
    * организации: пункт меню он видит, сумму — нет.
    */
@@ -105,7 +115,12 @@ type HeaderProps = {
     point: HeaderPoint;
     buildings: BuildingOption[];
     activeBuildingId: string | null;
+    /** «+ Добавить точку» — «Администратору» компании (этап 3, AC16). */
+    createHref?: string | null;
+    /** «Управление точками» — тем, кто ведёт кабинет. */
     manageHref: string | null;
+    /** Открыта страница точек: после выбора — на страницы точки. */
+    canOpenPoints?: boolean;
     /** Закреплённые скрепкой объекты (личное, 2026-11-23). */
     pinnedIds?: string[];
   };
@@ -162,6 +177,8 @@ export function Header({
   userRole,
   isRoot,
   platformPanel = isRoot,
+  orgAdmin = false,
+  canManagePlan = false,
   balanceRub = null,
   organizations,
   activeOrganizationId,
@@ -184,7 +201,6 @@ export function Header({
   const pathname = usePathname();
   const headerUndo = useHeaderUndo();
   const nav = useAppNav();
-  const fullAccess = hasFullWorkspaceAccess({ role: userRole, isRoot });
   // На телефоне меню профиля — лист снизу (как в приложениях), на
   // компьютере остаётся выпадающее меню.
   const narrowViewport = useIsNarrowViewport();
@@ -229,7 +245,8 @@ export function Header({
   // Тариф меняют из карточки «Мой кабинет» (там же сумма и расшифровка).
   // В приложении WeSetup ссылки на оплату в карточке нет (правила
   // магазинов) — страница тарифа для просмотра остаётся пунктом «Тариф».
-  const canManagePlan = fullAccess;
+  // Кто может менять тариф и видеть шестерёнку организации, решает сервер
+  // (`canManagePlan`, `orgAdmin`), а не роль в шапке (этап 3).
   const inApp = useInsideMobileApp();
   // Меню есть, когда разделов хотя бы два. Иначе (повар, уборщица) —
   // ни сайдбара, ни бургера: только логотип и шапка.
@@ -305,7 +322,9 @@ export function Header({
             point={currentPoint.point}
             buildings={currentPoint.buildings}
             activeBuildingId={currentPoint.activeBuildingId}
+            createHref={currentPoint.createHref}
             manageHref={currentPoint.manageHref}
+            canOpenPoints={currentPoint.canOpenPoints}
             pinnedIds={currentPoint.pinnedIds}
           />
         </div>
@@ -420,7 +439,7 @@ export function Header({
                   activeId={activeOrganizationId}
                   canCreate={canCreateOrganization}
                   onOpenCreate={openCreateDialog}
-                  showSettings={fullAccess}
+                  showSettings={orgAdmin}
                   onNavigate={() => setProfileMenuOpen(false)}
                   label={t("profile.organizationSwitcher")}
                 />
@@ -484,7 +503,7 @@ export function Header({
                   activeId={activeOrganizationId}
                   canCreate={canCreateOrganization}
                   onOpenCreate={openCreateDialog}
-                  showSettings={fullAccess}
+                  showSettings={orgAdmin}
                   onNavigate={() => setProfileMenuOpen(false)}
                   label={t("profile.organizationSwitcher")}
                 />
@@ -701,7 +720,7 @@ export function Header({
         partnerCabinet={partnerCabinet}
         balanceRub={balanceRub}
         canManagePlan={canManagePlan}
-        fullAccess={fullAccess}
+        orgAdmin={orgAdmin}
         canEditBranding={canEditBranding}
         isRoot={isRoot}
         platformPanel={platformPanel}
@@ -736,7 +755,9 @@ export function Header({
         point={currentPoint.point}
         buildings={currentPoint.buildings}
         activeBuildingId={currentPoint.activeBuildingId}
+        createHref={currentPoint.createHref}
         manageHref={currentPoint.manageHref}
+        canOpenPoints={currentPoint.canOpenPoints}
         pinnedIds={currentPoint.pinnedIds}
       />
     </>

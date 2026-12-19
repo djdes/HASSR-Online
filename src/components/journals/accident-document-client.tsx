@@ -54,6 +54,7 @@ import { confirmAsync } from "@/components/ui/confirm-async";
 import { localDayKey } from "@/lib/entry-defaults";
 
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -449,7 +450,11 @@ export function AccidentDocumentClient(props: Props) {
   const [editingRow, setEditingRow] = useState<AccidentRow | null>(null);
 
   const rows = useMemo(() => config.rows, [config.rows]);
-  const isActive = props.status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = props.status === "active";
+  const isActive = documentActive && canWrite;
   const allSelected = rows.length > 0 && selectedRowIds.length === rows.length;
   const { mobileView, switchMobileView } = useMobileView("accident_journal");
 
@@ -604,7 +609,7 @@ export function AccidentDocumentClient(props: Props) {
           documentId={props.documentId}
           backHref="/journals/accident_journal"
           onSettings={() => setSettingsOpen(true)}
-          closed={!isActive}
+          closed={!documentActive}
           closedHint={t("finish.closedHint")}
           menuItems={
             isActive
@@ -628,7 +633,7 @@ export function AccidentDocumentClient(props: Props) {
               orgName={props.organizationName || t("organization")}
               title={t("title")}
               startedAt={dateFrom}
-              finishedAt={isActive ? null : config.finishedAt || dateFrom}
+              finishedAt={documentActive ? null : config.finishedAt || dateFrom}
             />
           }
           sheetTitle={t("title")}

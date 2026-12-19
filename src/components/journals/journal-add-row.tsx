@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { GRID_CELL_CLASS } from "@/components/journals/journal-grid";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 
 /**
  * Последняя строка таблицы журнала — пустая строка, по которой
@@ -25,6 +26,9 @@ import { GRID_CELL_CLASS } from "@/components/journals/journal-grid";
  *
  * На печать не идёт — на бумаге пустые строки задаются настройкой
  * «Добавлять пустых строк при печати».
+ *
+ * Без права записи в журнал строки нет вовсе (этап 3, AC17): сервер такую
+ * запись отклонил бы (`useCanWriteJournalDocument`).
  */
 export function JournalAddRow({
   label,
@@ -54,6 +58,8 @@ export function JournalAddRow({
   cellClassName?: string;
 }) {
   const t = useTranslations("journalUi.addRow");
+  const canWrite = useCanWriteJournalDocument();
+  if (!canWrite) return null;
   const resolvedLabel = label ?? t("label");
   const trailingCount =
     trailing > 0

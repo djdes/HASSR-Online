@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getSiteLocale } from "@/i18n/site-locale-server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { TaskVisibilityClient } from "@/components/settings/task-visibility-client";
 import { PageGuide } from "@/components/ui/page-guide";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TaskVisibilityPage() {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const locale = await getSiteLocale();
   const t = await getTranslations({ locale, namespace: "settingsTaskVisibility" });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { buildOrgBackup } from "@/lib/org-backup";
 import { uploadJson, YandexDiskError } from "@/lib/yandex-disk";
 
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  */
 export async function POST() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "YANDEX_BACKUP_FORBIDDEN" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);

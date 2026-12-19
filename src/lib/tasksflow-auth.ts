@@ -5,7 +5,7 @@ import { decryptSecret } from "@/lib/integration-crypto";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 
 export function extractTasksFlowBearer(authHeader: string): string | null {
   const match = /^Bearer\s+(tfk_[A-Za-z0-9_-]+)$/.exec(authHeader);
@@ -44,9 +44,14 @@ export async function getMatchingTasksFlowIntegrations(
  * Bearer проверяется первым: если он есть и валидный — авторизуемся
  * как организация интеграции. Если Bearer есть но битый — сразу 401,
  * не fallback'имся на session (нельзя «подменить» ключ кукой).
+ *
+ * `tier` для входа по сессии (этап 3, AC16): "admin" — настройки
+ * подключения (связка сотрудников, список связей) только «Администратору»;
+ * "workspace" (по умолчанию) — вызовы со страниц журналов и задач, как было.
  */
 export async function resolveOrgFromTasksflowBearerOrSession(
   request: Request,
+  tier: "workspace" | "admin" = "workspace",
 ): Promise<
   | { ok: true; organizationId: string; source: "tf-key" | "session" }
   | { ok: false; response: NextResponse }
@@ -78,12 +83,14 @@ export async function resolveOrgFromTasksflowBearerOrSession(
       response: NextResponse.json({ error: "Не авторизован" }, { status: 401 }),
     };
   }
-  if (
-    !hasFullWorkspaceAccess({
-      role: session.user.role,
-      isRoot: session.user.isRoot,
-    })
-  ) {
+  const allowed =
+    tier === "admin"
+      ? canAdministerOrganization(session.user)
+      : hasFullWorkspaceAccess({
+          role: session.user.role,
+          isRoot: session.user.isRoot,
+        });
+  if (!allowed) {
     return {
       ok: false,
       response: NextResponse.json(

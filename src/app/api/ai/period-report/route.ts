@@ -5,6 +5,7 @@ import { enqueueAndWait } from "@/lib/ai-assistant/pf-client";
 import { NOT_AUTO_SEEDED } from "@/lib/journal-entry-filters";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { isObserverMember } from "@/lib/permission-presets";
 import { getTemplatesFilledToday } from "@/lib/today-compliance";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import { getViewedPointId } from "@/lib/active-building";
@@ -55,7 +56,9 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Наблюдатель отчёт не заказывает (как карточка на /reports); контрольная
+  // группа — может: маршрут в её списке разрешённых (этап 3, R25).
+  if (!hasFullWorkspaceAccess(session.user) || isObserverMember(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   let parsed;

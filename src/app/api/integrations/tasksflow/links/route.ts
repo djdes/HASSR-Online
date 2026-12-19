@@ -14,7 +14,8 @@ export const dynamic = "force-dynamic";
  * либо `Bearer tfk_…` (TasksFlow proxy `/api/wesetup/links`).
  */
 export async function GET(request: Request) {
-  const auth = await resolveOrgFromTasksflowBearerOrSession(request);
+  // Список связей — страница подключения: «Администратор» (этап 3).
+  const auth = await resolveOrgFromTasksflowBearerOrSession(request, "admin");
   if (!auth.ok) return auth.response;
   const orgId = auth.organizationId;
 

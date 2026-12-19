@@ -34,6 +34,9 @@ const cook: NavActor = { role: "cook", permissionPreset: "cook" };
 const cleaner: NavActor = { role: "cook", permissionPreset: "cleaner" };
 // Линейная роль, но пресет заведующей: проверяет задачи, видит команду.
 const verifyOnly: NavActor = { role: "cook", permissionPreset: "head_chef" };
+// Партнёр в кабинете клиента: сессия — `owner` с пресетом admin (auth.ts).
+const viewPartner: NavActor = { role: "owner", permissionPreset: "admin", partnerAccess: { level: "view" } };
+const editPartner: NavActor = { role: "owner", permissionPreset: "admin", partnerAccess: { level: "edit" } };
 
 const noChecklists: NavFacts = { checklists: false };
 const withChecklists: NavFacts = { checklists: true };
@@ -240,9 +243,10 @@ test("у заведующей «Журналы» начинаются с пан�
   const journals = visibleNav(headChef, withChecklists).find((s) => s.key === "journals");
   assert.ok(journals);
   assert.equal(journals.rootHref, "/control-board");
+  // «Журналы точек» заведующей открыты (этап 3, AC16), но вход в раздел — панель контроля.
   assert.deepEqual(
     journals.tabs.map((tab) => tab.href),
-    ["/control-board", "/verifications", "/settings/sections/journals"],
+    ["/control-board", "/journals/points", "/verifications", "/settings/sections/journals"],
   );
   // Подпись вкладки — «Сегодня», как у управляющей.
   assert.equal(journals.tabs[0].label, "today");
@@ -351,6 +355,13 @@ function guardTokens(access: NavAccess): string[][] {
       return [[FACT_GUARD_TOKENS[access.fact]]];
     case "notPointMode":
       return [["journalsPointMode("]];
+    // «Администратор» без партнёра: страница уводит партнёра сама
+    // (`partnerAccess` → redirect), дальше — тот же `canAdministerOrganization(`.
+    case "orgAdmin":
+    case "orgAdminDirect":
+      return [["canAdministerOrganization("]];
+    case "manage":
+      return [["canManageWorkspace("]];
   }
 }
 
@@ -393,7 +404,7 @@ test("«Иерархия» видна только Администратору 
   const items = (staff?.menu ?? []).flatMap((group) => group.items);
   const hierarchy = items.find((item) => item.href === "/settings/staff-hierarchy");
   assert.ok(hierarchy);
-  assert.deepEqual(hierarchy.access, { kind: "anyOf", capabilities: ["admin.full"] });
+  assert.deepEqual(hierarchy.access, { kind: "orgAdmin" });
   const observer: NavActor = { role: "owner", permissionPreset: "observer", observerSections: ["staff"] };
   const controlGroupManager: NavActor = { role: "manager", permissionPreset: "control_group" };
   const autoHeadChef: NavActor = { role: "head_chef", permissionPreset: null };
@@ -406,12 +417,15 @@ test("«Иерархия» видна только Администратору 
     ["наблюдатель", observer, false],
     ["контроль-группа", controlGroupManager, false],
     ["повар", cook, false],
+    // Этап 3 (P3-R1): партнёр на просмотр — не «Администратор», с правкой — да.
+    ["партнёр на просмотр", viewPartner, false],
+    ["партнёр с правкой", editPartner, true],
   ] as const) {
     assert.equal(navAllows(actor, hierarchy.href, hierarchy.access, withChecklists), allowed, name);
   }
   // Страница «Иерархии» пускает по тому же правилу.
   const hierarchyPage = readFileSync(pageFileFor("/settings/staff-hierarchy") ?? "", "utf8");
-  assert.match(hierarchyPage, /hasCapability\(session\.user, "admin\.full"\)/);
+  assert.match(hierarchyPage, /canAdministerOrganization\(session\.user\)/);
   // «Права доступа» — не пункт, не вкладка и не редактор пункта «Права и доступ»:
   // адрес только уводит на «Права и доступ».
   assert.ok(!items.some((item) => item.href === "/settings/permissions"));
@@ -428,9 +442,12 @@ test("«Иерархия» видна только Администратору 
   }
   const accessPage = readFileSync(pageFileFor("/settings/access") ?? "", "utf8");
   assert.doesNotMatch(accessPage, /sessionHasPermission|settings\.permissions/);
-  // Ссылка «Настроить наборы» — только с admin.full, как страница наборов.
-  assert.match(accessPage, /hasCapability\(session\.user, "admin\.full"\)/);
-  assert.match(readFileSync(pageFileFor("/settings/role-presets") ?? "", "utf8"), /"admin\.full"/);
+  // Ссылка «Настроить роли» — «Администратору», как страница ролей.
+  assert.match(accessPage, /const canChangePresets = canAdministerOrganization\(session\.user\)/);
+  assert.match(
+    readFileSync(pageFileFor("/settings/role-presets") ?? "", "utf8"),
+    /if \(!canAdministerOrganization\(session\.user\)\) forbidden\(\);/,
+  );
 });
 
 test("«Шаблон заведения» — пункт меню «Настроек и оформления»", () => {
@@ -586,8 +603,9 @@ test("у каждого раздела, кроме «Остального» и �
     ["more", ["team", "schedule", "health", "responsibles", "hierarchy", "visibility", "phone"]],
   ]);
   // «Настройка» — в общем списке, под ним наборы журналов (владелец, 2026-10-28).
+  // Панель контроля — первой: вход заведующей (у управляющей пункта нет).
   assert.deepEqual(menuShape("journals"), [
-    [null, ["points", "today", "control", "all", "own", "verify", "setup"]],
+    [null, ["control", "points", "today", "all", "own", "verify", "setup"]],
     ["sets", ["standard", "haccp", "extra"]],
   ]);
   assert.deepEqual(menuShape("monitoring"), [[null, ["overview"]], [null, ["checklists"]]]);
@@ -707,7 +725,8 @@ function visibleItemIds(actor: NavActor, key: string, facts: NavFacts = withChec
 
 test("«Сегодня»: у управляющей — журналы дня, у заведующей — панель контроля", () => {
   assert.deepEqual(visibleItemIds(manager, "journals"), ["points", "today", "all", "own", "verify", "setup", "standard", "haccp", "extra"]);
-  assert.deepEqual(visibleItemIds(headChef, "journals"), ["control", "own", "verify", "setup", "standard", "haccp", "extra"]);
+  // «Журналы точек» заведующей открыты (этап 3, AC16), вход — по-прежнему панель контроля.
+  assert.deepEqual(visibleItemIds(headChef, "journals"), ["control", "points", "own", "verify", "setup", "standard", "haccp", "extra"]);
   const journals = visibleNav(headChef, withChecklists).find((item) => item.key === "journals");
   assert.equal(journals?.menu?.[0].items[0].href, "/control-board");
 });
@@ -732,7 +751,8 @@ test("«Наборы журналов»: руководству и заведу�
   assert.equal(sectionForPath("/journals/hygiene")?.menuItemId, "all");
 });
 
-test("заведующая: пунктов только для admin.full нет", () => {
+test("заведующая: пунктов «Администратора» нет, рабочие настройки — есть (этап 3, AC16)", () => {
+  // «Ответственные за журналы» — рабочая настройка; «Иерархия» — «Администратору».
   assert.deepEqual(visibleItemIds(headChef, "staff"), [
     "users",
     "positions",
@@ -743,6 +763,7 @@ test("заведующая: пунктов только для admin.full нет
     "team",
     "schedule",
     "health",
+    "responsibles",
     "visibility",
     "phone",
   ]);
@@ -754,9 +775,11 @@ test("заведующая: пунктов только для admin.full нет
   // Одна страница без вкладок — и для заведующей.
   assert.equal(access?.tabs, undefined);
   assert.equal(access?.href, "/settings/access");
-  // «Пришла проверка»: заведующей — всё, кроме «Готовности» (admin.full).
+  // «Пришла проверка»: заведующей — всё, кроме «Готовности» и спецрежима («Администратор»).
   assert.deepEqual(visibleItemIds(headChef, "inspection"), ["laws", "norms", "portal", "experts", "now", "visits"]);
-  assert.deepEqual(visibleItemIds(headChef, "billing"), ["plan", "balance", "services", "clientOrders"]);
+  // Тариф и заказы — «Администратору»; баланс и услуги остаются.
+  assert.deepEqual(visibleItemIds(headChef, "billing"), ["balance", "services"]);
+  assert.equal(visibleNav(headChef, withChecklists).find((item) => item.key === "billing")?.rootHref, "/settings/balance");
 });
 
 test("руководитель видит все пункты меню каждого раздела", () => {
@@ -808,7 +831,7 @@ test("«Моя компания»: реквизиты с вкладками, м�
     "/settings/organization/documents",
     "/settings/organization/contacts",
   ]);
-  for (const tab of requisites?.tabs ?? []) assert.deepEqual(tab.access, { kind: "anyOf", capabilities: ["admin.full"] }, tab.id);
+  for (const tab of requisites?.tabs ?? []) assert.deepEqual(tab.access, { kind: "orgAdmin" }, tab.id);
   assert.equal(sectionForPath("/settings/organization")?.menuItemId, "organization");
   assert.equal(sectionForPath("/settings/organization/documents")?.menuItemId, "organization");
   assert.deepEqual(visibleItemIds(manager, "company"), ["office", "points", "master", "organization", "more"]);
@@ -896,7 +919,7 @@ test("«Чек-листы»: «Назначение» — только руко�
   assert.ok(!keys(headChef, noChecklists).includes("checklists"));
   const assignments = NAV_SECTIONS.find((item) => item.key === "checklists")
     ?.menu?.[0].items.find((item) => item.id === "assignments");
-  assert.deepEqual(assignments?.access, { kind: "anyOf", capabilities: ["admin.full"] });
+  assert.deepEqual(assignments?.access, { kind: "orgAdmin" });
 });
 
 // ---- Руководитель точки (фаза 2 «Офис и точки», 2026-10-27) ---------------
@@ -954,12 +977,15 @@ test("«Нет доступа» на месте страницы: закрыты
     assert.ok(cookDenied.includes(href), href);
   }
   assert.ok(!cookDenied.includes("/settings/balance"));
-  // Заведующей закрыто только то, что просит admin.full.
+  // Заведующей закрыто то, что ведёт «Администратор» (этап 3, AC16); рабочие
+  // настройки открыты.
   const headChefDenied = deniedNavHrefs(headChef, withChecklists);
-  assert.ok(headChefDenied.includes("/settings/organization"));
-  assert.ok(headChefDenied.includes("/checklists/assignments"));
-  assert.ok(!headChefDenied.includes("/settings/users"));
-  assert.ok(!headChefDenied.includes("/production-control"));
+  for (const href of ["/settings/organization", "/checklists/assignments", "/settings/subscription", "/settings/orders", "/settings/integrations/iiko", "/settings/partner"]) {
+    assert.ok(headChefDenied.includes(href), href);
+  }
+  for (const href of ["/settings/users", "/production-control", "/settings/journal-responsibles", "/journals/points", "/settings/journal-pipelines", "/settings/journal-flow"]) {
+    assert.ok(!headChefDenied.includes(href), href);
+  }
   // Режим точки — не отказ: «Журналы точек» и «Все журналы» сами объясняют,
   // что нужна «Вся организация» (PointModeUnavailable).
   const pointMode: NavFacts = { ...allFacts, journalsPointMode: true };
@@ -1047,4 +1073,139 @@ test("наблюдатель видит в меню только выбранн�
   }
   // Без списка разделов (не наблюдатель) меню не режется.
   assert.ok(visibleNav({ role: "owner", permissionPreset: "admin" }, withChecklists).length > 3);
+});
+
+// ---- Два уровня настроек (этап 3, AC16 / AC17) -----------------------------
+
+/** Все пункты, вкладки и карточки меню с их правилом. */
+function allNavLinks(): { name: string; href: string; access: NavAccess }[] {
+  return [
+    ...NAV_SECTIONS.flatMap((section) => [
+      ...section.tabs.map((tab) => ({ name: `${section.key}/${tab.id}`, href: tab.href, access: tab.access })),
+      ...(section.menu ?? []).flatMap((group) =>
+        group.items.flatMap((item) => [
+          { name: `${section.key}/${item.id}`, href: item.href, access: item.access },
+          ...(item.tabs ?? []).map((tab) => ({ name: `${section.key}/${item.id}/${tab.id}`, href: tab.href, access: tab.access })),
+        ]),
+      ),
+    ]),
+    ...SETTINGS_CARDS.map((card) => ({ name: `card ${card.id}`, href: card.href, access: card.access })),
+  ];
+}
+
+test("пункты «Администратора»: заведующей и партнёру на просмотр — нет, партнёру с правкой и ROOT — да", () => {
+  const orgAdmin = allNavLinks().filter((link) => link.access.kind === "orgAdmin");
+  const hrefs = new Set(orgAdmin.map((link) => link.href));
+  for (const href of [
+    "/settings/organization",
+    "/settings/organization/office",
+    "/settings/staff-hierarchy",
+    "/settings/master-cabinet",
+    "/settings/orders",
+    "/settings/appearance",
+    "/settings/organization/branding",
+    "/settings/onboarding",
+    "/settings/onboarding-template",
+    "/dashboard/compliance-audit",
+    "/checklists/assignments",
+    "/settings/integrations/tasksflow",
+    "/settings/webhooks",
+    "/settings/backup",
+    "/settings/audit",
+  ]) {
+    assert.ok(hrefs.has(href), href);
+  }
+  const observerManager: NavActor = { role: "owner", permissionPreset: "observer" };
+  const controlGroupManager: NavActor = { role: "manager", permissionPreset: "control_group" };
+  for (const link of orgAdmin) {
+    for (const [name, actor, allowed] of [
+      ["владелец", owner, true],
+      ["ROOT", root, true],
+      ["партнёр с правкой", editPartner, true],
+      ["заведующая", headChef, false],
+      ["партнёр на просмотр", viewPartner, false],
+      ["наблюдатель", observerManager, false],
+      ["контроль-группа", controlGroupManager, false],
+    ] as const) {
+      const facts: NavFacts = { checklists: true, accountNetwork: true };
+      assert.equal(navAllows(actor, link.href, link.access, facts), allowed, `${link.name}: ${name}`);
+    }
+  }
+  // Тариф — «Администратор» без партнёра (P3-R18): оплату партнёрский прокси
+  // отклоняет и партнёру с правкой, страница уводит его сама.
+  const direct = allNavLinks().filter((link) => link.access.kind === "orgAdminDirect");
+  assert.ok(direct.some((link) => link.href === "/settings/subscription"));
+  for (const link of direct) {
+    for (const [name, actor, allowed] of [
+      ["владелец", owner, true],
+      ["ROOT", root, true],
+      ["партнёр с правкой", editPartner, false],
+      ["заведующая", headChef, false],
+      ["партнёр на просмотр", viewPartner, false],
+    ] as const) {
+      assert.equal(navAllows(actor, link.href, link.access, withChecklists), allowed, `${link.name}: ${name}`);
+    }
+  }
+  // Раздел «Моя компания» партнёру на просмотр закрыт целиком, с правкой — открыт.
+  assert.ok(!keys(viewPartner, withChecklists).includes("company"));
+  assert.ok(keys(editPartner, withChecklists).includes("company"));
+});
+
+test("рабочие настройки (manage): заведующей — да, тем, кто только смотрит, — нет", () => {
+  const manage = allNavLinks().filter(
+    (link) => link.access.kind === "manage" || (link.access.kind === "all" && link.access.rules.some((rule) => rule.kind === "manage")),
+  );
+  assert.deepEqual(
+    [...new Set(manage.map((link) => link.href))].sort(),
+    [
+      "/journals/points",
+      "/settings/journal-checklists",
+      "/settings/journal-flow",
+      "/settings/journal-pipelines",
+      "/settings/journal-responsibles",
+      "/settings/task-visibility",
+    ],
+  );
+  const observerManager: NavActor = { role: "owner", permissionPreset: "observer" };
+  const controlGroupManager: NavActor = { role: "manager", permissionPreset: "control_group" };
+  const autoHeadChef: NavActor = { role: "head_chef", permissionPreset: null };
+  for (const link of manage) {
+    for (const [name, actor, allowed] of [
+      ["владелец", owner, true],
+      ["ROOT", root, true],
+      ["заведующая", headChef, true],
+      ["заведующая «по должности»", autoHeadChef, true],
+      ["партнёр с правкой", editPartner, true],
+      ["партнёр на просмотр", viewPartner, false],
+      ["наблюдатель", observerManager, false],
+      ["контроль-группа", controlGroupManager, false],
+      ["повар", cook, false],
+    ] as const) {
+      assert.equal(navAllows(actor, link.href, link.access, withChecklists), allowed, `${link.name}: ${name}`);
+    }
+  }
+  // «Журналы точек» — страница всей организации: в режиме точки пункта нет и у заведующей.
+  const pointMode: NavFacts = { ...withChecklists, journalsPointMode: true };
+  assert.ok(visibleItemIds(headChef, "journals").includes("points"));
+  assert.ok(!visibleItemIds(headChef, "journals", pointMode).includes("points"));
+  assert.ok(visibleItemIds(headChef, "staff").includes("responsibles"));
+});
+
+test("партнёр на просмотр: меню без пунктов «Администратора» и рабочих настроек, чтение — как раньше", () => {
+  const sections = visibleNav(viewPartner, withChecklists);
+  const hrefs = sections.flatMap((section) => [
+    section.rootHref,
+    ...section.tabs.map((tab) => tab.href),
+    ...(section.menu ?? []).flatMap((group) => group.items.flatMap((item) => [item.href, ...(item.tabs ?? []).map((tab) => tab.href)])),
+  ]);
+  for (const link of allNavLinks()) {
+    if (link.access.kind === "orgAdmin" || link.access.kind === "orgAdminDirect" || link.access.kind === "manage") {
+      assert.ok(!hrefs.includes(link.href), link.name);
+    }
+  }
+  // Сводки, которые читает консультант, остаются (P3-R1).
+  for (const href of ["/settings/users", "/journals", "/monitoring"]) assert.ok(hrefs.includes(href), href);
+  const cards = visibleSettingsCards(viewPartner, withChecklists).map((card) => card.href);
+  assert.ok(!cards.includes("/settings/journal-pipelines"));
+  assert.ok(!cards.includes("/settings/integrations/iiko"));
 });

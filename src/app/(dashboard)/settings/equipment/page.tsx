@@ -21,7 +21,8 @@ import { DeleteButton } from "@/components/settings/delete-button";
 import { ObjectTrashControls } from "@/components/settings/object-trash-controls";
 import { PageGuide } from "@/components/ui/page-guide";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly, canManageWorkspace } from "@/lib/role-access";
+import { smartLifeAccess } from "@/lib/smartlife-access";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { BuildingGroupHeader } from "@/components/settings/building-group-header";
 import { EquipmentQrButtons } from "@/components/settings/equipment-qr-buttons";
@@ -220,13 +221,14 @@ export default async function EquipmentSettingsPage({
     name: item.name,
     buildingId: showPlaceFilter ? item.area.buildingId : null,
   }));
-  const canManage = isManagementRole(session.user.role);
-  // Согласовано с DELETE /api/equipment/[id] на hasFullWorkspaceAccess.
-  // Раньше head_chef видел список, но кнопка «Удалить» была скрыта.
-  const canDelete = hasFullWorkspaceAccess({
-    role: session.user.role,
-    isRoot: session.user.isRoot === true,
-  });
+  // Этап 3 (AC17): кнопки — только тем, кто ведёт кабинет. Наблюдатель,
+  // контроль-группа и партнёр на просмотр видят список без кнопок: их
+  // изменения прокси всё равно отклонит. Согласовано с DELETE
+  // /api/equipment/[id] (полный доступ, а «только смотрит» режет прокси).
+  const canManage = canManageWorkspace(session.user);
+  const canDelete = canManage;
+  // Smart Life: привязать датчики — шеф тоже, подключить аккаунт — «Администратор».
+  const smartLife = smartLifeAccess(session.user);
 
   // Оборудование без точки — общее, его ведёт офис: руководителю точки — только просмотр.
   const sharedReadOnly = isPointScoped(session.user);
@@ -300,7 +302,7 @@ export default async function EquipmentSettingsPage({
             прокрутке — закрепляются снизу (`PageActions`, владелец 2026-11-23). */}
         {canManage ? (
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-          {!isPointScoped(session.user) ? <SmartLifeConnect key={orgId} equipment={scope.items
+          {smartLife.manage ? <SmartLifeConnect key={orgId} canConnect={smartLife.connect} equipment={scope.items
             .filter((item) => ["fridge", "refrigerator", "freezer"].includes(item.type))
             .map((item) => ({ id: item.id, name: item.name, area: item.area.name }))} /> : null}
         <PageActions dock>
@@ -331,8 +333,9 @@ export default async function EquipmentSettingsPage({
         ) : null}
       </div>
 
-      {/* Холодильники без датчика: на ВИП — докупка, без ВИП — ссылка на тарифы (2026-12-18). */}
-      {hasFullWorkspaceAccess(session.user) && !isPointScoped(session.user) ? <VipSensorUpsell organizationId={orgId} /> : null}
+      {/* Холодильники без датчика: на ВИП — докупка, без ВИП — ссылка на тарифы (2026-12-18).
+          Покупка и тариф — «Администратор» без партнёра (этап 3, как /api/equipment/vip-order). */}
+      {canAdministerOrganizationDirectly(session.user) && !isPointScoped(session.user) ? <VipSensorUpsell organizationId={orgId} /> : null}
 
       {/* Чипы мест и список — одна область: нажатие на чип показывает
           скелет списка, пока не придут данные места (2026-10-29). */}

@@ -12,7 +12,7 @@ import {
   trashProducts,
   type DirectoryTrashResult,
 } from "@/lib/directory-trash.server";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const { session } = auth;
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const parsed = parseDirectoryTrashRequest(await request.json().catch(() => null));

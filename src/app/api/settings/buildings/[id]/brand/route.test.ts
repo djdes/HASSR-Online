@@ -52,7 +52,7 @@ function handler({ capable = true, scope }: { capable?: boolean; scope?: string[
       if (name === "@/lib/auth-helpers") {
         return { getActiveOrgId: () => "org-a", requireApiAuth: async () => ({ ok: true, session }) };
       }
-      if (name === "@/lib/permission-presets") return { hasCapability: () => capable };
+      if (name === "@/lib/role-access") return { canAdministerOrganization: () => capable };
       if (name === "@/lib/audit-log") return { recordAuditLog: async (entry: { action: string }) => void audits.push(entry.action) };
       if (name === "@/lib/print-brand") return printBrand;
       if (name === "@/lib/point-scope") return pointScope;

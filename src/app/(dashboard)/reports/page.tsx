@@ -6,6 +6,7 @@ import { loadBuildingContext } from "@/lib/active-building";
 import { buildingWhere, viewedPointId } from "@/lib/building-scope";
 import { areaPointWhere, journalEntryPointWhere } from "@/lib/point-filters";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { isObserverMember } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
 import { NOT_AUTO_SEEDED } from "@/lib/journal-entry-filters";
 import { ReportForm } from "@/components/reports/report-form";
@@ -190,7 +191,11 @@ export default async function ReportsPage() {
           ✉ {t("shareByEmail")}
         </a>
       </div>
-      <AiPeriodReportCard />
+      {/* ИИ-отчёт — как правило сервера: наблюдатель и партнёр «только
+          просмотр» его не заказывают, контрольная группа — может (этап 3, R25). */}
+      {!isObserverMember(session.user) && session.user.partnerAccess?.level !== "view" ? (
+        <AiPeriodReportCard />
+      ) : null}
 
       {/* E7 — Сравнение «эта неделя vs прошлая». Δ-стрелки + %.
           Помогает заметить тренды без ковыряния в графиках. */}

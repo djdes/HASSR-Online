@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
  * только через support (то есть пайплайн на менеджера: даём
  * возможность отказаться, но не «всем подряд» — нужна re-confirm).
  *
- * Auth: только owner организации (не management в целом).
+ * Auth: только «Администратор» организации (не management в целом).
  *
  * Аудит: записывает action="subscription.cancelled" с reason +
  * Telegram-push в support-чат.
@@ -31,9 +32,9 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
 
-  // Только owner — менеджер не может одним кликом отрезать org.
-  const role = auth.session.user.role;
-  if (role !== "owner" && role !== "manager" && !auth.session.user.isRoot) {
+  // Только «Администратор» без партнёра (этап 3, то же правило, что у
+  // остальных маршрутов тарифа): шеф и контроль-группа подписку не отменяют.
+  if (!canAdministerOrganizationDirectly(auth.session.user)) {
     return NextResponse.json(
       { error: "Только владелец может отменить подписку" },
       { status: 403 }

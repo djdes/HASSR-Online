@@ -96,6 +96,7 @@ import { TodayStripForJournal } from "@/components/journals/today-strip-for-jour
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
 import { mergeIntoList, type OrgDirectoryKind } from "@/lib/org-directory";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 /**
  * ЭКРАН = WeSetup (мягкие серые рамки `#ececf4`, шапка `#f8f9fc`),
  * ПЕЧАТЬ (Ctrl+P) = «бумага» для инспектора РПН/СЭС (чёрные рамки,
@@ -1139,7 +1140,11 @@ export function FryerOilDocumentClient(props: Props) {
   const [dialogSeq, setDialogSeq] = useState(0);
   const [listsOpen, setListsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const isActive = status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = status === "active";
+  const isActive = documentActive && canWrite;
   // История отмены: только правки этого человека в этой вкладке.
   const undoStack = useJournalUndo({ enabled: status === "active" });
   const closeAction = useDocumentCloseAction({ documentId: props.documentId, title });
@@ -1459,7 +1464,7 @@ export function FryerOilDocumentClient(props: Props) {
               : []
           }
         />
-        {!isActive ? (
+        {!documentActive ? (
           <div className="mb-5">
             <JournalClosedBanner hint={t("closedHint")} documentId={props.documentId} />
           </div>
@@ -1519,7 +1524,7 @@ export function FryerOilDocumentClient(props: Props) {
                   // Реальная дата закрытия, иначе конец периода: раньше в
                   // «Окончен» стояла дата НАЧАЛА журнала.
                   finishedAt={
-                    isActive ? null : config.finishedAt || props.dateTo || dateFrom
+                    documentActive ? null : config.finishedAt || props.dateTo || dateFrom
                   }
                   controlPeriodicity={props.controlPeriodicity}
                   orgCellClass="w-[240px]"

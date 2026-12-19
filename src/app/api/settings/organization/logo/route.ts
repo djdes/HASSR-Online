@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { recordAuditLog } from "@/lib/audit-log";
 import { LOGO_MAX_BYTES } from "@/lib/partners/validation";
 import { prepareOrgLogo } from "@/lib/org-logo-file";
@@ -13,12 +13,12 @@ export const dynamic = "force-dynamic";
  * Логотип организации для сайдбара кабинета.
  * POST multipart/form-data: file=<png|svg> → { logoUrl }.
  * DELETE → убрать загруженный файл.
- * Права — как у страницы «Реквизиты» (`admin.full`).
+ * Права — как у страницы «Реквизиты»: «Администратор» (`canAdministerOrganization`).
  */
 export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const form = await request.formData().catch(() => null);
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(auth.session);

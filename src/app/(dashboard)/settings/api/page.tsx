@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Fingerprint, MessageSquareText, ScrollText, Sh
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { PageGuide } from "@/components/ui/page-guide";
 import { PageHeader, PageHeaderStat } from "@/components/ui/page-header";
@@ -24,6 +25,11 @@ export const dynamic = "force-dynamic";
  * С 2026-12-15 страница открыта и линейному сотруднику: он выпускает ключ
  * для себя (со своими правами), видит только свои ключи и не видит общий
  * ключ организации и настройки руководителя.
+ *
+ * Этап 3 (2026-12-19): все ключи организации, переключатель ключей
+ * сотрудников и общий ключ — только «Администратору» (`guard.admin`, те же
+ * правила, что у маршрутов). Шеф выпускает и видит свои ключи; наблюдатель
+ * и контроль-группа формы не видят — прокси отклонил бы выпуск.
  */
 export default async function ExternalApiSettingsPage() {
   const session = await requireAuth();
@@ -33,11 +39,18 @@ export default async function ExternalApiSettingsPage() {
   const guard = keyAdminGuard(session);
   // ROOT и партнёр работают как руководство — им виден весь список.
   const manager = guard.ok ? guard.manager : true;
+  // Весь список, переключатель и общий ключ — «Администратору»: ROOT «войти
+  // как» и партнёр с правкой — да, партнёр на просмотр — нет.
+  const admin = guard.ok ? guard.admin : canAdministerOrganization(session.user);
   const [t, tLegacy, org, keys] = await Promise.all([
     getTranslations("settingsManagement.aiConnect"),
     getTranslations("settingsManagement.apiPage"),
-    db.organization.findUnique({ where: { id: orgId }, select: { name: true, externalApiToken: true, staffAiKeys: true } }),
-    listOrgApiKeys(orgId, session.user.id, { manager }),
+    db.organization.findUnique({
+      where: { id: orgId },
+      // Общий ключ организации читаем только для «Администратора».
+      select: { name: true, staffAiKeys: true, externalApiToken: admin },
+    }),
+    listOrgApiKeys(orgId, session.user.id, { manager: admin }),
   ]);
   const prompts = manager
     ? [t("showcase.prompt1"), t("showcase.prompt2"), t("showcase.prompt3")]
@@ -45,9 +58,11 @@ export default async function ExternalApiSettingsPage() {
   const staffEnabled = org?.staffAiKeys !== false;
   const manageBlockedReason = !guard.ok
     ? t(`create.blocked.${guard.code}`)
-    : !manager && !staffEnabled
-      ? t("create.blocked.staffOff")
-      : null;
+    : guard.readOnly
+      ? t("create.blocked.readOnly")
+      : !manager && !staffEnabled
+        ? t("create.blocked.staffOff")
+        : null;
 
   return (
     <DomainMessagesBoundary namespaces={["settingsManagement"]}>
@@ -101,19 +116,21 @@ export default async function ExternalApiSettingsPage() {
           initialKeys={keys}
           tools={toolsFor({ access: "write", canManage: manager }).map((tool) => ({ name: tool.name, access: tool.access }))}
           manageBlockedReason={manageBlockedReason}
-          staffView={!manager}
+          ownKeysOnly={!admin}
+          staffHints={!manager}
+          canRevoke={guard.ok && !guard.readOnly}
         />
 
-        {guard.ok && guard.manager ? <StaffAiKeysToggle initialEnabled={staffEnabled} /> : null}
+        {guard.ok && guard.admin ? <StaffAiKeysToggle initialEnabled={staffEnabled} /> : null}
 
         <section className="rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)] sm:p-6">
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("security.title")}</h2>
           <ul className="mt-3 space-y-2.5 text-[14px] text-[#3c4053]">
             <li className="flex gap-3">
               <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-[#5566f6]" />
-              {manager ? t("security.owner") : t("security.staffOwner")}
+              {admin ? t("security.owner") : t("security.staffOwner")}
             </li>
-            {manager ? (
+            {admin ? (
             <li className="flex gap-3">
               <ScrollText className="mt-0.5 size-[18px] shrink-0 text-[#5566f6]" />
               <span>
@@ -132,8 +149,8 @@ export default async function ExternalApiSettingsPage() {
           </ul>
         </section>
 
-        {/* Общий ключ организации — дело руководителя: сотруднику не показываем. */}
-        {manager ? (
+        {/* Общий ключ организации — дело «Администратора»: шефу и сотруднику не показываем. */}
+        {admin ? (
         <details className="group rounded-3xl border border-[#ececf4] bg-[#fafbff] p-5 sm:p-6">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold text-[#0b1024]">
             {t("legacy.title")}

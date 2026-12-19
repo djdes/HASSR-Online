@@ -1,7 +1,7 @@
 import { forbidden } from "next/navigation";
 import { History } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { YandexBackupClient } from "./yandex-backup-client";
 import { ExportJournalsCard } from "@/components/settings/export-journals-card";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BackupSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
   const orgId = getActiveOrgId(session);

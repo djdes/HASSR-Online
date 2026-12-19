@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
 
@@ -34,7 +34,7 @@ export async function PUT(
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Нет прав" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);
@@ -96,7 +96,7 @@ export async function DELETE(
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Нет прав" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);

@@ -15,7 +15,7 @@ import { db } from "@/lib/db";
 import { normalizeSphere } from "@/lib/org-profile";
 import { isMonoParam } from "@/lib/print-brand";
 import { loadPrintBrand } from "@/lib/print-brand.server";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +35,9 @@ export default async function BadgeSignPage({
   searchParams: Promise<{ [name: string]: string | string[] | undefined }>;
 }) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  // Табличка открывается из карточки бейджа «Моей компании» — то же
+  // правило, что у /api/settings/badge (этап 3, 2026-12-19).
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const query = await searchParams;
   const mono = isMonoParam(query.bw);

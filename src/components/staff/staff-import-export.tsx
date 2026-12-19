@@ -20,7 +20,13 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
  * обновлять их. По умолчанию — пропускать: это безопасный вариант, при
  * котором повторная загрузка того же файла ничего не портит.
  */
-export function StaffImportExport() {
+export function StaffImportExport({ canImport = true }: {
+  /**
+   * Загрузка из файла и Google-таблицы — запись (этап 3, AC17): тому, кто
+   * только смотрит, её нет, выгрузка и шаблон остаются.
+   */
+  canImport?: boolean;
+} = {}) {
   const { toastApiError } = useBillingError();
   const t = useTranslations("staffManagement.importExport");
   const locale = useLocale();
@@ -112,20 +118,25 @@ export function StaffImportExport() {
         <Download className="size-4 text-[#5566f6]" />
         {t("export")}
       </a>
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={busy}
-        className={buttonClass}
-      >
-        {busy ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          <Upload className="size-4 text-[#5566f6]" />
-        )}
-        {t("upload")}
-      </button>
-      <GoogleSheetButton onFile={setPending} disabled={busy} className={buttonClass} />
+      {canImport ? (
+        <>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+            className={buttonClass}
+            data-staff-import-upload=""
+          >
+            {busy ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Upload className="size-4 text-[#5566f6]" />
+            )}
+            {t("upload")}
+          </button>
+          <GoogleSheetButton onFile={setPending} disabled={busy} className={buttonClass} />
+        </>
+      ) : null}
 
       <input
         ref={inputRef}

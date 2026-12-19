@@ -35,15 +35,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   // Одобрение задаёт человеку PIN — как выдача PIN в карточке: руководителю
   // и владельцу аккаунта его не одобряет кто попало (ревью ролей 2026-12-17).
-  if (body.decision === "approve") {
-    const pending = await db.qrPinRequest.findFirst({
-      where: { id, organizationId: getActiveOrgId(auth.session) },
-      select: { userId: true },
-    });
-    if (pending) {
-      const rankRefusal = await staffTargetRefusal(auth.session, pending.userId, "access");
-      if (rankRefusal) return rankRefusal;
-    }
+  // Отказ — то же правило (этап 3, AC17): кнопки «Отклонить» у таких запросов
+  // на странице нет, и прямым запросом его тоже не сделать.
+  const pending = await db.qrPinRequest.findFirst({
+    where: { id, organizationId: getActiveOrgId(auth.session) },
+    select: { userId: true },
+  });
+  if (pending) {
+    const rankRefusal = await staffTargetRefusal(auth.session, pending.userId, "access");
+    if (rankRefusal) return rankRefusal;
   }
   const result = await decideQrPinRequest({
     organizationId: getActiveOrgId(auth.session),

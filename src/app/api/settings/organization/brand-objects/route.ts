@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { copyPointBrand, resetPointBrands } from "@/lib/point-brand.server";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  *     `from` replaces the own style of each target (each gets its own copy of the files) → { changed }.
  *   { action: "reset", ids: [ids] } — «Сделать у всех как здесь» / «Сделать как у всех»:
  *     the objects drop their own style and follow the organization → { changed }.
- * Only this organization's objects, never the office. Rights — `admin.full`, not a point manager.
+ * Only this organization's objects, never the office. Rights — the «Администратор» tier (`canAdministerOrganization`), not a point manager.
  */
 
 const Id = z.string().min(1).max(64);
@@ -27,7 +27,7 @@ const Body = z.discriminatedUnion("action", [
 export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   // Company-wide (the proxy blocks /api/settings/organization for a point manager too).

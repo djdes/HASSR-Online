@@ -4,6 +4,8 @@ import { PageCrumbs } from "@/components/layout/page-nav";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { isManagementRole } from "@/lib/user-roles";
 import { staffInScope } from "@/lib/point-scope";
+import { staffTargetPermissions } from "@/lib/staff-target-guard";
+import { loadStaffTargetFacts } from "@/lib/staff-target-guard.server";
 import { db } from "@/lib/db";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -46,6 +48,13 @@ export default async function UserJournalAccessPage({ params }: PageProps) {
   // Человек другой точки — его ведёт офис (как и в API карточки).
   if (!staffInScope(session.user, user.buildingIds)) {
     notFound();
+  }
+  // Журналы человека меняют с правом «вход» по нему (этап 3, AC17), как
+  // PUT /api/users/[id]/access: тот, кто только смотрит, шеф у руководителя и
+  // чужой владелец аккаунта страницу не открывают.
+  const targetFacts = await loadStaffTargetFacts(user.organizationId, user.id);
+  if (!targetFacts || !staffTargetPermissions(session.user, targetFacts).access) {
+    forbidden();
   }
 
   // Организации аккаунта — только владельцу и только для руководителей:

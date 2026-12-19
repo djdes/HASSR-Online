@@ -56,6 +56,7 @@ import { toast } from "sonner";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { serverDocumentTitle } from "@/lib/journal-document-retitle";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 function useAuditProtocolCopy() {
   const text = useTranslations();
   const locale = useLocale();
@@ -259,6 +260,11 @@ export function AuditProtocolDocumentClient({
   planSources = [],
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const { text, committed } = useAuditProtocolCopy();
   const [failureRegistry] = useState(createAuditProtocolFailureRegistry);
   const router = useRouter();
@@ -355,7 +361,7 @@ export function AuditProtocolDocumentClient({
   const seq = useSequentialEdit({
     open: (id) => {
       const row = configRef.current.rows.find((item) => item.id === id);
-      if (!row || status !== "active") return false;
+      if (!row || !editable) return false;
       setEditingRow(row);
       setRowOpen(true);
       return true;
@@ -478,7 +484,7 @@ export function AuditProtocolDocumentClient({
           {resultLabel}
         </span>
       ) : undefined,
-      leading: status === "active" ? (
+      leading: editable ? (
         <Checkbox
           aria-label={text("journalAuditProtocol.selectRow", { number: auditProtocolText(index + 1) })}
           checked={selectedRowIds.includes(row.id)}
@@ -496,7 +502,7 @@ export function AuditProtocolDocumentClient({
         { label: text("journalAuditProtocol.result"), value: resultLabel, hideIfEmpty: true },
         { label: text("journalAuditProtocol.notes"), value: row.note, hideIfEmpty: true },
       ],
-      onClick: status === "active"
+      onClick: editable
         ? () => {
             setEditingRow(row);
             setRowOpen(true);
@@ -508,14 +514,14 @@ export function AuditProtocolDocumentClient({
   return (
     <>
       <div className="space-y-5">
-        {selectedRowIds.length > 0 && status === "active" && (
+        {selectedRowIds.length > 0 && editable && (
           <JournalSelectionBar
             count={selectedRowIds.length}
             onClear={() => setSelectedRowIds([])}
             onDelete={() => deleteSelected().catch((error) => toast.error(presentError(error, "deleteError")))}
             hint={text("journalAuditProtocol.deleteRowsHint")}
           >
-            <SelectionEditButton count={selectedRowIds.length} disabled={status !== "active"} onClick={() => seq.start(selectedRowIds)} />
+            <SelectionEditButton count={selectedRowIds.length} disabled={!editable} onClick={() => seq.start(selectedRowIds)} />
           </JournalSelectionBar>
         )}
 
@@ -525,11 +531,11 @@ export function AuditProtocolDocumentClient({
           title={<>{displayTitle}</>}
           documentId={documentId}
           backHref="/journals/audit_protocol"
-          onSettings={status === "active" ? () => setSettingsOpen(true) : undefined}
+          onSettings={editable ? () => setSettingsOpen(true) : undefined}
           closed={status !== "active"}
           closedHint={text("journalAuditProtocol.closedHint")}
           menuItems={
-            status === "active"
+            editable
               ? [
                   {
                     key: "close-journal",
@@ -575,7 +581,7 @@ export function AuditProtocolDocumentClient({
             </>
           }
           toolbar={
-            status === "active" ? (
+            editable ? (
               <>
                 <Button className="h-9 rounded-xl bg-[#5563ff] px-3.5 text-[13.5px] text-white hover:bg-[#4554ff]" onClick={() => { setEditingRow(null); setRowOpen(true); }}>
                   <Plus className="size-5" /> {text("journalAuditProtocol.addRow")}
@@ -595,12 +601,12 @@ export function AuditProtocolDocumentClient({
               <div className="text-[20px] font-semibold">{text("journalAuditProtocol.signatures")}</div>
               {config.signatures.map((signature, index) => (
                 <div key={signature.id} className="grid grid-cols-1 gap-3 sm:grid-cols-[220px_1fr_240px]">
-                  <Input aria-label={text("journalAuditProtocol.signatureRole")} value={signature.role} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, role: e.target.value } : item) }))} onBlur={() => saveSignature(index, config.signatures[index]).catch((error) => toast.error(presentError(error, "saveError")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
-                  <Input aria-label={text("journalAuditProtocol.signatureName")} value={signature.name} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, name: e.target.value } : item) }))} onBlur={() => saveSignature(index, config.signatures[index]).catch((error) => toast.error(presentError(error, "saveError")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
-                  <Input aria-label={text("journalAuditProtocol.signatureDate")} type="date" value={signature.signedAt} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, signedAt: e.target.value } : item) }))} onBlur={() => saveSignature(index, config.signatures[index]).catch((error) => toast.error(presentError(error, "saveError")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                  <Input aria-label={text("journalAuditProtocol.signatureRole")} value={signature.role} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, role: e.target.value } : item) }))} onBlur={() => saveSignature(index, config.signatures[index]).catch((error) => toast.error(presentError(error, "saveError")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                  <Input aria-label={text("journalAuditProtocol.signatureName")} value={signature.name} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, name: e.target.value } : item) }))} onBlur={() => saveSignature(index, config.signatures[index]).catch((error) => toast.error(presentError(error, "saveError")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                  <Input aria-label={text("journalAuditProtocol.signatureDate")} type="date" value={signature.signedAt} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, signedAt: e.target.value } : item) }))} onBlur={() => saveSignature(index, config.signatures[index]).catch((error) => toast.error(presentError(error, "saveError")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
                 </div>
               ))}
-              {status === "active" && (
+              {editable && (
                 <Button type="button" variant="outline" onClick={() => persist(documentTitle, { ...config, signatures: [...config.signatures, createAuditProtocolSignature()] }).catch((error) => toast.error(presentError(error, "saveError")))}>
                   {text("journalAuditProtocol.addSignature")}
                 </Button>
@@ -612,7 +618,7 @@ export function AuditProtocolDocumentClient({
             <thead>
               <tr>
                 <th className={`w-14 ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 font-semibold leading-tight print:hidden`}>
-                  <Checkbox aria-label={text("journalAuditProtocol.selectAllRows")} checked={allSelected} onCheckedChange={(checked) => setSelectedRowIds(checked === true ? config.rows.map((row) => row.id) : [])} disabled={status !== "active"} />
+                  <Checkbox aria-label={text("journalAuditProtocol.selectAllRows")} checked={allSelected} onCheckedChange={(checked) => setSelectedRowIds(checked === true ? config.rows.map((row) => row.id) : [])} disabled={!editable} />
                 </th>
                 <th className={`w-[60px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center font-semibold leading-tight`}>{text("journalAuditProtocol.rowNumber")}</th>
                 <th className={`min-w-[520px] ${GRID_HEAD_CELL_CLASS} px-3 py-1.5 font-semibold leading-tight`}>{text("journalAuditProtocol.requirements")}</th>
@@ -642,23 +648,23 @@ export function AuditProtocolDocumentClient({
                                   : current.filter((id) => id !== row.id)
                               )
                             }
-                            disabled={status !== "active"}
+                            disabled={!editable}
                           />
                         </td>
                         <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>{rowNumber}</td>
                         <td className={`${GRID_CELL_CLASS} px-3 py-1 leading-tight`}>
-                          <button type="button" disabled={status !== "active"} className="w-full text-left disabled:cursor-default" onClick={() => { if (status !== "active") return; setEditingRow(row); setRowOpen(true); }}>
+                          <button type="button" disabled={!editable} className="w-full text-left disabled:cursor-default" onClick={() => { if (!editable) return; setEditingRow(row); setRowOpen(true); }}>
                             {row.text}
                           </button>
                         </td>
                         <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>
-                          <Checkbox aria-label={text("journalAuditProtocol.yesResult", { number: auditProtocolText(rowNumber) })} checked={row.result === "yes"} disabled={status !== "active"} onCheckedChange={() => toggleRowResult(row.id, "yes")} />
+                          <Checkbox aria-label={text("journalAuditProtocol.yesResult", { number: auditProtocolText(rowNumber) })} checked={row.result === "yes"} disabled={!editable} onCheckedChange={() => toggleRowResult(row.id, "yes")} />
                         </td>
                         <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>
-                          <Checkbox aria-label={text("journalAuditProtocol.noResult", { number: auditProtocolText(rowNumber) })} checked={row.result === "no"} disabled={status !== "active"} onCheckedChange={() => toggleRowResult(row.id, "no")} />
+                          <Checkbox aria-label={text("journalAuditProtocol.noResult", { number: auditProtocolText(rowNumber) })} checked={row.result === "no"} disabled={!editable} onCheckedChange={() => toggleRowResult(row.id, "no")} />
                         </td>
                         <td className={`${GRID_CELL_CLASS} px-2 py-1 leading-tight`}>
-                          {status === "active" ? (
+                          {editable ? (
                             <Textarea aria-label={text("journalAuditProtocol.rowNote", { number: auditProtocolText(rowNumber) })} value={row.note} onChange={(event) => setConfig((current) => ({ ...current, rows: current.rows.map((item) => item.id === row.id ? { ...item, note: event.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentError(error, "saveError")))} className="min-h-[70px] border-0 px-0 py-0 text-[14px] shadow-none focus-visible:ring-0" />
                           ) : (
                             row.note
@@ -669,7 +675,7 @@ export function AuditProtocolDocumentClient({
                   })}
                 </Fragment>
               ))}
-              {status === "active" ? (
+              {editable ? (
                 <JournalAddRow
                   // Галочка + № п/п — leading, «Требования» (широкая
                   // колонка) — под подпись, «Да/Нет/Примечания» остаются

@@ -60,7 +60,7 @@ export function ProfileSheet({
   partnerCabinet,
   balanceRub,
   canManagePlan,
-  fullAccess,
+  orgAdmin,
   canEditBranding,
   isRoot,
   platformPanel = isRoot,
@@ -81,8 +81,10 @@ export function ProfileSheet({
   onOpenCreate: (kind: CreateDialogKind) => void;
   partnerCabinet: { brandName: string } | null;
   balanceRub: number | null;
+  /** Тариф и оплата — «Администратор» компании, не руководитель точки. */
   canManagePlan: boolean;
-  fullAccess: boolean;
+  /** «Администратор» компании: шестерёнка настроек организации (этап 3, AC16). */
+  orgAdmin: boolean;
   /** Может открыть настройки организации (логотип и цвет) — `admin.full`. */
   canEditBranding: boolean;
   isRoot: boolean;
@@ -139,7 +141,7 @@ export function ProfileSheet({
           activeId={activeOrganizationId}
           canCreate={canCreateOrganization}
           onOpenCreate={onOpenCreate}
-          showSettings={fullAccess}
+          showSettings={orgAdmin}
           onNavigate={onClose}
           label={t("profile.organizationSwitcher")}
           demoEntry={false}

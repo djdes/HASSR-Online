@@ -2,7 +2,7 @@ import { forbidden } from "next/navigation";
 import { Eye, Palette } from "lucide-react";
 
 import { requireAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { PageHeader } from "@/components/ui/page-header";
 import { ThemeModeControls } from "@/components/theme/theme-quick-switch";
 import { WhatsNewToggle } from "@/components/dashboard/whats-new-toggle";
@@ -26,7 +26,7 @@ export default async function AppearanceSettingsPage() {
   const t = await getTranslations("settingsManagement.appearance");
   const tView = await getTranslations("common.viewPrefs");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
 
   const me = await db.user
     .findUnique({

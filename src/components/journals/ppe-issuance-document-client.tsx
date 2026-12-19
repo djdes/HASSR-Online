@@ -65,6 +65,7 @@ import { toast } from "sonner";
 import { confirmAsync } from "@/components/ui/confirm-async";
 import { localDayKey } from "@/lib/entry-defaults";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -732,7 +733,11 @@ export function PpeIssuanceDocumentClient(props: Props) {
   }, [incomingIdentity, props.documentId, props.config, props.users, props.title, props.titleIsFallback, props.dateFrom]);
 
   const rows = config.rows;
-  const isClosed = props.status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = props.status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const allSelected = rows.length > 0 && selectedRowIds.length === rows.length;
   const { mobileView, switchMobileView } = useMobileView("ppe_issuance");
 
@@ -926,7 +931,7 @@ export function PpeIssuanceDocumentClient(props: Props) {
         documentId={props.documentId}
         backHref="/journals/ppe_issuance"
         onSettings={!isClosed ? () => setSettingsOpen(true) : undefined}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={p("closedHint")}
         menuItems={
           !isClosed

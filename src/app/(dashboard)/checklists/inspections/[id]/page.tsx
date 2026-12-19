@@ -10,6 +10,7 @@ import { formatChecklistTimestamp } from "@/lib/custom-checklist-display";
 import { ChecklistInspectionClient } from "@/components/checklists/checklist-inspection-client";
 import { ChecklistReviewBar } from "@/components/checklists/checklist-review-bar";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export default async function ChecklistInspectionPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireAuth();
@@ -28,7 +29,7 @@ export default async function ChecklistInspectionPage({ params }: { params: Prom
     reviewedAt: inspection.reviewedAt,
     verifierUserId: inspection.assignment?.verifierUserId ?? null,
     userId: session.user.id,
-    isAdmin: hasCapability(session.user, "admin.full"),
+    isAdmin: canAdministerOrganization(session.user),
   });
   return (
     <div className="space-y-4">

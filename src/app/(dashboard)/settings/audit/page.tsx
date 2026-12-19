@@ -3,17 +3,17 @@ import { Download } from "lucide-react";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { AuditLogViewer } from "@/components/settings/audit-log-viewer";
 import { TasksflowAuditFeed } from "@/components/settings/tasksflow-audit-feed";
 
 export default async function AuditPage() {
   // Раньше здесь стоял `requireRole(["owner"])`, и страница была недостижима
   // ни для кого: normalizeUserRole переводит legacy-«owner» в «manager»,
-  // и список ["owner"] не совпадал даже с владельцем. Проверка та же, что
-  // у API журнала действий (`/api/audit`).
+  // и список ["owner"] не совпадал даже с владельцем. Журнал действий —
+  // «Администратору» (этап 3, AC16): в нём выдача прав, ключи и оплата.
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
   const t = await getTranslations("settingsUi.auditPage");

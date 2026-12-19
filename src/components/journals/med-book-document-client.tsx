@@ -95,6 +95,7 @@ import { JournalAddRow } from "@/components/journals/journal-add-row";
 import { localDayKey } from "@/lib/entry-defaults";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 // Должность из карточки (как в UserLike) — подставляется в медкнижку.
 type Employee = {
   id: string;
@@ -317,7 +318,11 @@ export function MedBookDocumentClient({
   const tc = useTranslations("common");
   const tw = useTranslations("journalWidgets.staff");
   const tl = useTranslations("journalControls.list");
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   // Единый источник status/pdf-действий над журнальным документом.
   const { setStatus, isChangingStatus } = useJournalDocumentActions(documentId);
   const { mobileView, switchMobileView } = useMobileView("med_books");
@@ -901,7 +906,7 @@ export function MedBookDocumentClient({
           setSettingsOpen(true);
         }}
         menuItems={[
-          isClosed
+          documentClosed
             ? {
                 key: "reopen-journal",
                 label: tl("restoreMenu"),
@@ -918,7 +923,7 @@ export function MedBookDocumentClient({
               },
         ]}
       />
-      {isClosed ? (
+      {documentClosed ? (
         <div className="mb-5">
           <JournalClosedBanner hint={t("closedHint")} documentId={documentId} />
         </div>
@@ -1038,7 +1043,7 @@ export function MedBookDocumentClient({
             orgName={organizationName}
             title={t("journalTitle")}
             startedAt={documentDateKey}
-            finishedAt={isClosed ? documentDateKey : null}
+            finishedAt={documentClosed ? documentDateKey : null}
             controlPeriodicity={controlPeriodicity}
           />
         </div>

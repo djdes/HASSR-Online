@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { requireAuth } from "@/lib/auth-helpers";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { hasFullWorkspaceAccess, isReadOnlyViewer } from "@/lib/role-access";
 import { PageHeader } from "@/components/ui/page-header";
 import { groupedOrderTemplates } from "@/lib/orders/catalog";
 import { listOrders } from "@/lib/orders/store";
@@ -30,7 +30,10 @@ export default async function OrdersPage() {
   const t = await getTranslations("ordersUi");
   const session = await requireAuth();
   const organizationId = getActiveOrgId(session);
-  const canManage = hasFullWorkspaceAccess(session.user);
+  // Пункт меню — руководству (`hasFullWorkspaceAccess`), страница открыта всем.
+  // Правка — как `/api/orders` (`canManageWorkspace`): наблюдатель,
+  // контроль-группа и партнёр «на просмотр» приказы только читают.
+  const canManage = hasFullWorkspaceAccess(session.user) && !isReadOnlyViewer(session.user);
 
   const [orders, groups] = await Promise.all([
     listOrders(organizationId),

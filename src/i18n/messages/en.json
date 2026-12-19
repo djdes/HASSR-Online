@@ -5439,7 +5439,8 @@
       "reopenFailed": "Could not reopen the journal",
       "reopenSuccess": "The journal is active again",
       "closedReadOnly": "Journal closed — view only",
-      "reopening": "Reopening…"
+      "reopening": "Reopening…",
+      "noWriteAccess": "view only"
     },
     "today": {
       "doneWithWarning": "Today is complete · {warning}",
@@ -10328,7 +10329,7 @@
         },
         "head_chef": {
           "label": "Head chef / Manager",
-          "description": "Sees staff and verifies completed tasks. Does not see journals as journals."
+          "description": "Runs the workspace: staff below manager rank, responsibles, journal and task settings, areas, equipment, products; verifies completed work. Company details, billing, API keys and integrations stay with the administrator."
         },
         "control_group": {
           "label": "Control group",
@@ -10348,11 +10349,11 @@
         },
         "seller": {
           "label": "Seller",
-          "description": "Shift tasks and receiving deliveries."
+          "description": "Only their shift tasks in the app."
         },
         "cashier": {
           "label": "Cashier",
-          "description": "Shift tasks, receiving, write-offs and the cash desk."
+          "description": "Only their shift tasks in the app."
         },
         "cleaner": {
           "label": "Cleaner",
@@ -10623,6 +10624,7 @@
         "newPositionName": "New position name",
         "newPositionCategory": "Where to add the position",
         "becomesManager": "This employee becomes a manager and gets manager rights.",
+        "becomesHeadChef": "This employee gets head chef rights: only an administrator can grant manager rights.",
         "losesManager": "This employee stops being a manager and loses manager rights."
       },
       "archive": {
@@ -11731,7 +11733,8 @@
           "role": "Keys are issued by the organization’s manager.",
           "impersonation": "You are viewing this cabinet in “log in as” mode. The organization’s manager issues keys personally — with their own permissions.",
           "partner": "You are working in a client’s cabinet as a partner. The organization’s keys are issued by its manager.",
-          "staffOff": "Your manager has turned off AI assistants for staff. Keys already issued do not work — you can revoke them below."
+          "staffOff": "Your administrator has turned off AI assistants for staff. Keys already issued do not work — you can revoke them below.",
+          "readOnly": "View-only access: AI assistant keys are not issued."
         },
         "staffHint": "The key works with your rights: the assistant sees your journals and sites and marks only your own row for today.",
         "accessWriteStaffHint": "Check status and mark your own row in journals"
@@ -11836,7 +11839,7 @@
         "audit": "Every entry made through AI appears in the activity log.",
         "auditLink": "Open the activity log",
         "hash": "Only a fingerprint of the key is stored — it cannot be recovered, only reissued.",
-        "staffOwner": "The key works with your rights and only in this organization; your manager sees issued keys and can revoke them."
+        "staffOwner": "The key works with your rights and only in this organization; your administrator sees issued keys and can revoke them."
       },
       "legacy": {
         "title": "Key for sensors and older integrations",
@@ -13116,7 +13119,7 @@
         "legacyUserAccess": "Journals of their position until the first change",
         "legacyPositionAccess": "Tick at least one journal or turn on “Auto”",
         "emptyUsers": "No employees match this filter",
-        "emptyPositions": "No positions match this filter. Create positions in the <hierarchy>position hierarchy</hierarchy>.",
+        "emptyPositions": "No positions match this filter. Create positions in <positions>Positions</positions>.",
         "managementCategory": "Management",
         "staffCategory": "Employees",
         "activeUsers": "{count, number} {count, plural, one {employee} other {employees}}",
@@ -22110,7 +22113,7 @@
       "categories": {
         "management": {
           "title": "Management",
-          "hint": "Managers, supervisors, technologists — full access to the workspace."
+          "hint": "Managers, supervisors, technologists — run the workspace; company details, billing and keys stay with the administrator."
         },
         "staff": {
           "title": "Staff",
@@ -30043,7 +30046,9 @@
     },
     "observerBanner": {
       "text": "Observer mode: you can view, but not change anything",
-      "readOnlyToast": "Observers can only view — changes are not available"
+      "readOnlyToast": "Observers can only view — changes are not available",
+      "controlGroupText": "Control group: you verify and assign tasks, you don’t fill in journals",
+      "controlGroupToast": "Control group members only view and verify — changes are not available"
     },
     "pausedBanner": {
       "title": "Account paused",
@@ -30935,7 +30940,7 @@
       "error": "Error",
       "message": "The organisation will be deleted on <b>{when}</b> together with all journals and staff.",
       "canCancel": "Until then, the deletion can be cancelled.",
-      "cannotCancel": "Only a manager can cancel it.",
+      "cannotCancel": "Only an administrator can cancel it.",
       "cancelling": "Cancelling…",
       "cancel": "Cancel deletion"
     },
@@ -33231,7 +33236,8 @@
       "appStep3": "In the app on the tablet, tap «Quick sign-in with QR» and point the camera at the QR code on this screen.",
       "appDownload": "Download APK",
       "appRustore": "RuStore",
-      "appKb": "Detailed guide"
+      "appKb": "Detailed guide",
+      "pinsSkipped": "Skipped: {count} — you can't issue them a PIN here"
     },
     "kioskPage": {
       "title": "Shared tablet",
@@ -33567,7 +33573,7 @@
       "title": "Roles",
       "description": "What each role sees on the site and in the bot",
       "staff": "Staff",
-      "headChefWarning": "<strong>The production manager</strong> does NOT have the <code>journals.view</code> permission by default — they see “tasks” instead of “journals”, work on the Control Board and review completed tasks. If needed, tick the box below and they will get access to the Journals section.",
+      "headChefWarning": "<strong>The production manager</strong> does NOT have the <code>Sees journals</code> permission by default — they see “tasks” instead of “journals”, work on the Control Board and review completed tasks. If needed, tick the box below and they will get access to the Journals section.",
       "changePresetHint": "Assign a role to an employee under <link>Staff</link>",
       "observer": {
         "title": "Observer: which sections they see",

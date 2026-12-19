@@ -6,6 +6,7 @@ import { getServerSession } from "@/lib/server-session";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { STAFF_OUT_OF_SCOPE_ERROR, buildingInScope, staffInScope } from "@/lib/point-scope";
 import { endPointAssignment } from "@/lib/point-assignments.server";
+import { staffTargetRefusal } from "@/lib/staff-target-guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +33,10 @@ export async function DELETE(
     select: { id: true, buildingId: true, endedAt: true, user: { select: { buildingIds: true } } },
   });
   if (!assignment) return NextResponse.json({ error: "Замена не найдена" }, { status: 404 });
+  // Как назначение замены (POST): точки руководителя — только тому, кто
+  // выдаёт руководителя (этап 3, P3-R22: кнопки «Завершить» у таких нет).
+  const rankRefusal = await staffTargetRefusal(session, id, "edit");
+  if (rankRefusal) return rankRefusal;
   // Руководитель точки завершает замены на своей точке или своих людей.
   if (!buildingInScope(session.user, assignment.buildingId) && !staffInScope(session.user, assignment.user.buildingIds)) {
     return NextResponse.json({ error: STAFF_OUT_OF_SCOPE_ERROR }, { status: 403 });

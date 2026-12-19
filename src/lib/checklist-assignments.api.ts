@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import type { Session } from "next-auth";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { localClock, onceDueInPast, type ChecklistAssignmentInput } from "@/lib/checklist-assignments";
 import { loadAssignmentContext, targetName, type AssignmentContext } from "@/lib/checklist-assignments.server";
 import { assignmentTargetRefusal, checklistPointArea, type ChecklistPointArea } from "@/lib/checklist-point-scope";
@@ -14,14 +13,17 @@ import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 
 /**
  * Общие проверки API назначений: чтение — руководству
- * (`hasFullWorkspaceAccess`), изменения — `admin.full` (решение раздела 7:
- * «Назначение» — блок администрации). Организация — всегда из сессии.
+ * (`hasFullWorkspaceAccess`), изменения — «Администратору»
+ * (`canAdministerOrganization`, как страница и пункт меню «Назначение»;
+ * решение раздела 7: «Назначение» — блок администрации; этап 3 — партнёр
+ * на просмотр не назначает). Организация — всегда из сессии.
  */
 export async function requireAssignmentAccess(operation: "read" | "write") {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth;
   const user = auth.session.user;
-  const allowed = operation === "write" ? hasCapability(user, "admin.full") : hasFullWorkspaceAccess(user) || hasCapability(user, "admin.full");
+  const allowed =
+    operation === "write" ? canAdministerOrganization(user) : hasFullWorkspaceAccess(user) || canAdministerOrganization(user);
   if (!allowed) {
     return { ok: false as const, response: NextResponse.json({ error: "Назначать чек-листы может руководитель" }, { status: 403 }) };
   }

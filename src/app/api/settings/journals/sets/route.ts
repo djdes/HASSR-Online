@@ -14,7 +14,7 @@ import {
   isJournalSetId,
   journalSetStatus,
 } from "@/lib/journal-sets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ const SOURCE: JournalEnableSource = "journal-set";
 async function requireManager() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth;
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  if (!canManageWorkspace(auth.session.user)) {
     return {
       ok: false as const,
       response: NextResponse.json({ error: "Наборы журналов настраивает руководитель" }, { status: 403 }),

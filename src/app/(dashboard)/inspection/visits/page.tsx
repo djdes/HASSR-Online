@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { listInspectionVisits } from "@/lib/inspection-visits.server";
 import { visibleObjectBuildingIds } from "@/lib/point-objects.server";
 import { InspectionVisitsCard } from "@/components/inspection/inspection-visits-card";
@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
  * «Журнал посещений» раздела «Пришла проверка» (скан 83: «отметка в журнале
  * посещения ⇒ отсылка к документу проверки»). Право — как у журнала
  * (`canUseInspectionVisits`): руководство или «проверка задач». Скрывать
- * ошибочные записи — руководителю (`canHideInspectionVisits`, admin.full).
+ * ошибочные записи — администратору (`canAdministerOrganization`, как
+ * `canHideInspectionVisits` у API).
  */
 export default async function InspectionVisitsPage() {
   const session = await requireAuth();
@@ -65,7 +66,7 @@ export default async function InspectionVisitsPage() {
         <InspectionVisitsCard
           visits={visits}
           timeZone={org?.timezone || "Europe/Moscow"}
-          canHide={hasCapability(session.user, "admin.full")}
+          canHide={canAdministerOrganization(session.user)}
         />
       </section>
     </div>

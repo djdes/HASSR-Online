@@ -34,6 +34,7 @@ export function ServicesCatalog({
   telegramUrl,
   initialServiceKey = null,
   balanceRub = 0,
+  canSpend = false,
 }: {
   groups: Group[];
   canOrder: boolean;
@@ -47,6 +48,12 @@ export function ServicesCatalog({
   initialServiceKey?: string | null;
   /** Баланс организации: у услуг с фиксированной ценой — галочка «Списать с баланса». */
   balanceRub?: number;
+  /**
+   * Заказ на организацию со счётом и оплатой с баланса — «Администратор»
+   * (этап 3, то же правило, что `canSpend` маршрута). Остальным услуга с
+   * ценой уходит обычной заявкой — так и показываем.
+   */
+  canSpend?: boolean;
 }) {
   const t = useTranslations("settingsUi.servicesCatalog");
   const router = useRouter();
@@ -56,7 +63,7 @@ export function ServicesCatalog({
   const [sending, setSending] = useState(false);
   // Заказы (11.12.2026): по умолчанию списываем с баланса, на остаток — счёт.
   const [useBalance, setUseBalance] = useState(true);
-  const payable = active !== null && isInstantPayable(active);
+  const payable = canSpend && active !== null && isInstantPayable(active);
   const priceRub = payable && active ? (active.priceRub ?? 0) : 0;
   const fromBalanceRub = payable && useBalance ? Math.min(Math.max(0, Math.floor(balanceRub)), priceRub) : 0;
   const toInvoiceRub = priceRub - fromBalanceRub;

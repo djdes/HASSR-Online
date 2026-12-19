@@ -118,6 +118,7 @@ import { NO_ROW_EMPLOYEE_MESSAGE, useRosterViewerId } from "@/components/journal
 import { TodayStripForJournal } from "@/components/journals/today-strip-for-journal";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { useAutomationOn } from "@/components/journals/journal-controls-provider";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -899,7 +900,11 @@ export function CleaningVentilationChecklistDocumentClient({
   const [editingProcedure, setEditingProcedure] = useState<
     { dateKey: string; procedureId: string } | null
   >(null);
-  const isActive = status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = status === "active";
+  const isActive = documentActive && canWrite;
   // История отмены (Ctrl+Z) — только правки этого человека в этой вкладке.
   const undoStack = useJournalUndo({ enabled: status === "active" });
   const { mobileView, switchMobileView } = useMobileView("cleaning_ventilation_checklist");
@@ -1251,7 +1256,7 @@ export function CleaningVentilationChecklistDocumentClient({
           {copyYesterday.dialog}
         </DocumentActionsBar>
 
-        {!isActive ? (
+        {!documentActive ? (
           <JournalClosedBanner hint={t("closedHint")} documentId={documentId} />
         ) : (
           (() => {
@@ -1430,7 +1435,7 @@ export function CleaningVentilationChecklistDocumentClient({
                 orgName={organizationName || ORG_NAME_FALLBACK}
                 title={CLEANING_VENTILATION_CHECKLIST_TITLE.toUpperCase()}
                 startedAt={dateFrom}
-                finishedAt={isActive ? null : dateFrom}
+                finishedAt={documentActive ? null : dateFrom}
                 controlPeriodicity={controlPeriodicity}
                 orgCellClass="w-[220px]"
                 sideCellClass="w-[250px]"

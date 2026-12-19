@@ -39,6 +39,8 @@ type CatalogItem = { code: string; name: string };
 type Props = {
   users: UserRow[];
   catalog: CatalogItem[];
+  /** Только просмотр (наблюдатель, партнёр «просмотр»): без пресетов, переключателей и сохранения. */
+  readOnly?: boolean;
 };
 
 type Matrix = AccessMatrix;
@@ -105,7 +107,7 @@ function toMatrix(users: UserRow[]): Matrix {
   return m;
 }
 
-export function JournalAccessMatrix({ users, catalog }: Props) {
+export function JournalAccessMatrix({ users, catalog, readOnly = false }: Props) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("settingsManagement.accessMatrices");
@@ -208,6 +210,7 @@ export function JournalAccessMatrix({ users, catalog }: Props) {
   return (
     <div className="space-y-4">
       {/* Presets */}
+      {readOnly ? null : (
       <section className="rounded-3xl border border-[#ececf4] bg-[#fafbff] p-5">
         <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">
           <Sparkles className="size-3.5 text-[#5566f6]" />
@@ -229,6 +232,7 @@ export function JournalAccessMatrix({ users, catalog }: Props) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Filters */}
       <section className="flex flex-wrap items-center gap-3 rounded-3xl border border-[#ececf4] bg-white p-4 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
@@ -318,8 +322,9 @@ export function JournalAccessMatrix({ users, catalog }: Props) {
                       <button
                         type="button"
                         onClick={() => setRowAll(u.id, !rowAllOn)}
+                        disabled={readOnly}
                         className={cn(
-                          "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                          "rounded-full border px-2 py-0.5 text-[10px] font-medium disabled:cursor-not-allowed disabled:opacity-50",
                           rowAllOn
                             ? "border-[#5566f6] bg-[#5566f6] text-white"
                             : "border-[#dcdfed] bg-white text-[#3c4053] hover:bg-[#f5f6ff]"
@@ -335,9 +340,10 @@ export function JournalAccessMatrix({ users, catalog }: Props) {
                           <button
                             type="button"
                             onClick={() => toggleCell(u.id, j.code)}
+                            disabled={readOnly}
                             title={journalName(j)}
                             className={cn(
-                              "inline-flex size-7 items-center justify-center rounded-md border transition-colors",
+                              "inline-flex size-7 items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-60",
                               granted
                                 ? "border-[#7cf5c0] bg-[#ecfdf5] text-[#136b2a]"
                                 : "border-[#dcdfed] bg-white text-[#c7ccea] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
@@ -367,6 +373,7 @@ export function JournalAccessMatrix({ users, catalog }: Props) {
       </section>
 
       {/* Save bar */}
+      {readOnly ? null : (
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-[#ececf4] bg-white/95 px-5 py-3 shadow-[0_12px_32px_-16px_rgba(11,16,36,0.18)] backdrop-blur">
         <div className="text-[13px] text-[#3c4053]">
           {dirty.size === 0 ? t("summary.unchanged") : t("summary.changedPeople", { count: dirty.size })}
@@ -385,6 +392,7 @@ export function JournalAccessMatrix({ users, catalog }: Props) {
           {t("save.button")}
         </Button>
       </div>
+      )}
     </div>
   );
 }

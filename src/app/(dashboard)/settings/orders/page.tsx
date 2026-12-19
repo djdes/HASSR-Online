@@ -6,7 +6,7 @@ import { formatDate, formatNumber, type Locale } from "@/i18n/locales";
 import { getActiveOrgId, isImpersonating, requireAuth } from "@/lib/auth-helpers";
 import { loadClientOrders } from "@/lib/client-orders/orders.server";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { forbidden } from "next/navigation";
 
 import { CancelOrderButton } from "./cancel-order-button";
@@ -22,19 +22,24 @@ export async function generateMetadata() {
 /**
  * Настройки → «Заказы» (2026-12-11): подписка и услуги одним списком —
  * что заказано, сколько списано с баланса, сколько по счёту, статус.
- * Счёт PDF, УПД и отмена заказа «Ждёт оплаты» — здесь же. Руководителю.
+ * Счёт PDF, УПД и отмена заказа «Ждёт оплаты» — здесь же. «Администратору»
+ * (этап 3, AC16).
  */
 export default async function ClientOrdersPage() {
   const t = await getTranslations("settingsUi.ordersPage");
   const locale = (await getLocale()) as Locale;
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const [rows, org] = await Promise.all([
     loadClientOrders({ organizationId, take: 200 }),
     db.organization.findUnique({ where: { id: organizationId }, select: { balanceRub: true } }),
   ]);
-  const canCancel = !isImpersonating(session);
+  // Отмена заказа — как у API отмены: «Администратор» без партнёра (его
+  // отклоняет partner-guard) и не ROOT в «Войти» (этап 3, AC17).
+  const canCancel = canAdministerOrganizationDirectly(session.user) && !isImpersonating(session);
+  // Счёт и закрывающие PDF — как у их API: «Администратор» напрямую, не партнёр.
+  const canDocs = canAdministerOrganizationDirectly(session.user);
   const rub = (value: number) => `${formatNumber(locale, value)} ₽`;
 
   return (
@@ -99,12 +104,12 @@ export default async function ClientOrdersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-col items-start gap-1 text-[13px]">
-                      {row.orderId && row.hasInvoice && row.status !== "cancelled" ? (
+                      {canDocs && row.orderId && row.hasInvoice && row.status !== "cancelled" ? (
                         <a href={`/api/payments/invoice/${row.orderId}/pdf`} target="_blank" rel="noopener" className="font-medium text-[#3848c7] hover:underline">
                           {t("invoicePdf")}
                         </a>
                       ) : null}
-                      {row.orderId && (row.status === "paid" || row.status === "done") && row.toInvoiceRub > 0 ? (
+                      {canDocs && row.orderId && (row.status === "paid" || row.status === "done") && row.toInvoiceRub > 0 ? (
                         <a href={`/api/closing-documents/${row.orderId}/pdf`} target="_blank" rel="noopener" className="font-medium text-[#3848c7] hover:underline">
                           {t("closingPdf")}
                         </a>

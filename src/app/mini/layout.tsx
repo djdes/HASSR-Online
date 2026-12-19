@@ -18,6 +18,8 @@ import { KIOSK_DEVICE_COOKIE } from "@/lib/kiosk-device";
 import { KioskReturn } from "./_components/kiosk-return";
 import { cabinetMaintenanceScreen } from "@/components/maintenance/cabinet-maintenance";
 import { getActiveOrgId } from "@/lib/auth-helpers";
+import { ObserverBanner } from "@/components/layout/observer-banner";
+import { isObserverMember, isReadOnlyMember } from "@/lib/permission-presets";
 import "./mini-theme.css";
 // app-theme.css scopes site dashboard styles to `.app-shell` — needed
 // here because the Mini App embeds site components (e.g. document
@@ -97,6 +99,11 @@ export default async function MiniLayout({
               собирается заново из данных новой (`lib/cabinet-scope.ts`). */}
           <ContentTransitionProvider>
             <ScopeBoundary scopeKey={shell.scope.data}>
+              {/* Та же полоса «только смотрю», что на сайте и в оболочке
+                  страниц сайта (этап 3, AC17): наблюдатель и контроль-группа. */}
+              {session?.user && isReadOnlyMember(session.user) ? (
+                <ObserverBanner kind={isObserverMember(session.user) ? "observer" : "control_group"} variant="mini" />
+              ) : null}
               {shell.authed ? (
                 <MiniRoleBar
                   roleKind={shell.roleKind}

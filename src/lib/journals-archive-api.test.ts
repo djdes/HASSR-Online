@@ -15,7 +15,7 @@ function fixture(options: { locale?: string | null; organizationLocale?: string 
     module: fixtureModule, exports: fixtureModule.exports, URL, Buffer, Uint8Array, console: { error() {} },
     require: (id: string) => {
       if (id === "@/lib/auth-helpers") return { requireAuth: async () => session, getActiveOrgId: () => "active-org" };
-      if (id === "@/lib/role-access") return { hasFullWorkspaceAccess: () => options.management !== false };
+      if (id === "@/lib/role-access") return { canAdministerOrganization: () => options.management !== false };
       if (id === "@/lib/db") return { db: { organization: { findUnique: async (query: unknown) => { calls.push({ type: "organization", value: query }); return { locale: options.organizationLocale }; } } } };
       if (id === "@/lib/rate-limit") return { createRateLimiter: (config: unknown) => { calls.push({ type: "limiterConfig", value: config }); return { consume: (key: string) => { calls.push({ type: "consume", value: key }); return !options.limited; } }; } };
       if (id === "@/lib/journals-archive") return { buildJournalsArchive: async (...args: unknown[]) => { calls.push({ type: "archive", value: args }); if (options.fail) throw new Error("RAW failure"); return { zip: Buffer.from("ZIP fixture"), documents: 2, fieldJournals: 3, truncated: true }; } };

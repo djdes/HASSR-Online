@@ -19,21 +19,25 @@ test("общий ключ внешнего API наблюдателю не вы�
 
 test("выгрузка всей организации наблюдателю не отдаётся", () => {
   const src = source("src/app/api/settings/organization/export/route.ts");
-  assert.match(src, /!hasFullWorkspaceAccess\(auth\.session\.user\) \|\| isObserverMember\(auth\.session\.user\)/);
+  // Этап 3 (AC17): выгрузку получает только «Администратор» — ни шеф, ни
+  // наблюдатель, ни контроль-группа.
+  assert.match(src, /if \(!canAdministerOrganization\(auth\.session\.user\)\) \{\s*return NextResponse\.json\(\{ error: "[^"]+" \}, \{ status: 403 \}\);/);
+  assert.doesNotMatch(src, /hasFullWorkspaceAccess/);
 });
 
 test("кабинет не показывает наблюдателю окна, где нужно что-то сохранить", () => {
   const layout = source("src/app/(dashboard)/layout.tsx");
   assert.match(layout, /const observer = isObserverMember\(session\.user\);/);
-  // Анкета заведения и мастер новой организации.
-  assert.match(layout, /const canFillCompanyProfile =\s*hasFullWorkspaceAccess\(session\.user\) &&\s*!observer &&/);
+  // Анкета заведения и мастер новой организации — «Администратор» (этап 3,
+  // AC17): наблюдателя и контроль-группу он уже исключает.
+  assert.match(layout, /const canFillCompanyProfile =\s*canAdministerOrganization\(session\.user\) &&/);
   // «Мы обновили условия».
   assert.match(layout, /\{hasFullWorkspaceAccess\(session\.user\) &&\s*!observer &&\s*!isImpersonating\(session\) &&/);
-  // Тариф и окно «бесплатный период закончился» решает руководство, не наблюдатель
-  // и не контроль-группа (её изменения закрыты, ревью ролей 2026-12-17).
+  // Тариф и окно «бесплатный период закончился» решает «Администратор» компании
+  // (этап 3, AC17): не шеф, не наблюдатель и не контроль-группа.
   assert.match(
     source("src/lib/billing-view.server.ts"),
-    /const fullAccess = hasFullWorkspaceAccess\(args\.user\) && !isObserverMember\(args\.user\) && !isControlGroupMember\(args\.user\) && !isPointScoped\(args\.user\);/,
+    /const fullAccess = canAdministerOrganizationDirectly\(args\.user\) && !isPointScoped\(args\.user\);/,
   );
 });
 

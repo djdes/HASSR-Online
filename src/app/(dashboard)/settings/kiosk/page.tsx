@@ -4,13 +4,15 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader, PageHeaderStat } from "@/components/ui/page-header";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
 import { isPointScoped } from "@/lib/point-scope";
 import { getViewedPointId, listPersonBuildings } from "@/lib/active-building";
 import { isOfficeBuilding } from "@/lib/building-scope";
 import { kioskBindingNames } from "@/lib/kiosk-points";
 import { visibleStaffWhere } from "@/lib/people-scope.server";
+import { staffTargetPermissions, type StaffTargetFacts } from "@/lib/staff-target-guard";
+import { loadStaffTargetFactsMany } from "@/lib/staff-target-guard.server";
 
 import { KioskClient, type KioskDeviceRow, type KioskEmployeeRow } from "./kiosk-client";
 
@@ -25,6 +27,9 @@ export default async function KioskSettingsPage() {
   const t = await getTranslations("settingsUi.kioskPage");
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  // Партнёр «просмотр», наблюдатель и контроль-группа видят страницу без кнопок
+  // (этап 3): то же правило, что у API планшетов и ПИН.
+  const readOnly = !canManageWorkspace(session.user);
   const orgId = getActiveOrgId(session);
   // Точка в шапке (аудит 2026-11-01): планшеты точки и общие, люди точки —
   // у руководства с выбранной точкой тоже, не только у руководителя точки.
@@ -54,7 +59,7 @@ export default async function KioskSettingsPage() {
     db.user.findMany({
       // Оба условия занимают `AND` — объединяем, а не перезаписываем.
       where: { organizationId: orgId, AND: [ORG_ROSTER_WHERE, await visibleStaffWhere(session)] },
-      select: { id: true, name: true, positionTitle: true, qrPinHash: true },
+      select: { id: true, name: true, positionTitle: true, qrPinHash: true, role: true, isRoot: true, canManageSettings: true },
       orderBy: { name: "asc" },
     }),
     // Объекты для привязки нового планшета (у руководителя точки — его объекты).
@@ -72,12 +77,19 @@ export default async function KioskSettingsPage() {
     lastSeenAt: d.lastSeenAt ? d.lastSeenAt.toISOString() : null,
     objects: kioskBindingNames(d, buildingNames),
   }));
-  const employeeRows: KioskEmployeeRow[] = employees.map((e) => ({
-    id: e.id,
-    name: e.name,
-    positionTitle: e.positionTitle,
-    hasPin: Boolean(e.qrPinHash),
-  }));
+  // ПИН — право «вход» по человеку (P3-R22): кнопки «Показать»/«Выдать» — только
+  // у тех, кому API `/api/staff/[id]/qr-pin` его выдаст.
+  const staffFacts = readOnly ? new Map<string, StaffTargetFacts>() : await loadStaffTargetFactsMany(employees);
+  const employeeRows: KioskEmployeeRow[] = employees.map((e) => {
+    const facts = staffFacts.get(e.id);
+    return {
+      id: e.id,
+      name: e.name,
+      positionTitle: e.positionTitle,
+      hasPin: Boolean(e.qrPinHash),
+      canManagePin: !readOnly && facts !== undefined && staffTargetPermissions(session.user, facts).access,
+    };
+  });
   const withoutPin = employeeRows.filter((e) => !e.hasPin).length;
 
   return (
@@ -95,6 +107,7 @@ export default async function KioskSettingsPage() {
         objects={objects}
         pointScoped={isPointScoped(session.user)}
         viewedPointId={viewedPoint}
+        readOnly={readOnly}
       />
     </div>
   );

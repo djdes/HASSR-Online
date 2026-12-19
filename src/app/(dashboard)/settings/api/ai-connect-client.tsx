@@ -41,15 +41,24 @@ export function AiConnectClient({
   initialKeys,
   tools,
   manageBlockedReason = null,
-  staffView = false,
+  ownKeysOnly = false,
+  staffHints = false,
+  canRevoke = !manageBlockedReason,
 }: {
   baseUrl: string;
   initialKeys: ApiKeyView[];
   tools: ToolInfo[];
   /** Причина из keyAdminGuard (ROOT «войти как», партнёр) или выключенные ключи сотрудников: форма скрыта. */
   manageBlockedReason?: string | null;
-  /** Линейный сотрудник: свои ключи, свои права. */
-  staffView?: boolean;
+  /** Список — только свои ключи (не «Администратор»): заголовок «Мои ключи». */
+  ownKeysOnly?: boolean;
+  /** Линейный сотрудник: подсказки «ключ с вашими правами, только ваша строка». */
+  staffHints?: boolean;
+  /**
+   * Кнопка «Отозвать» — тому, чей отзыв сервер примет (guard ok и не «только
+   * смотрит»); свой ключ отзывают и при выключенных ключах сотрудников.
+   */
+  canRevoke?: boolean;
 }) {
   const t = useTranslations("settingsManagement.aiConnect");
   const copy = useCopy();
@@ -82,7 +91,7 @@ export function AiConnectClient({
     {
       value: "write" as const,
       label: t("create.accessWrite"),
-      hint: staffView ? t("create.accessWriteStaffHint") : t("create.accessWriteHint"),
+      hint: staffHints ? t("create.accessWriteStaffHint") : t("create.accessWriteHint"),
       recommended: true,
     },
     { value: "read" as const, label: t("create.accessRead"), hint: t("create.accessReadHint"), recommended: false },
@@ -93,7 +102,7 @@ export function AiConnectClient({
       <section className={CARD}>
         <div className={STEP}>{t("create.step")}</div>
         <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-[#0b1024]">{t("create.title")}</h2>
-        {staffView ? <p className="mt-1 text-[13.5px] text-[#6f7282]">{t("create.staffHint")}</p> : null}
+        {staffHints ? <p className="mt-1 text-[13.5px] text-[#6f7282]">{t("create.staffHint")}</p> : null}
 
         {manageBlockedReason ? (
           <p className="mt-4 flex items-start gap-2 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-4 py-3 text-[14px] text-[#3c4053]">
@@ -224,9 +233,9 @@ export function AiConnectClient({
 
       <ApiKeysList
         keys={keys}
-        title={staffView ? t("keys.mineTitle") : t("keys.title")}
-        // Отзыв своего ключа доступен и при выключенных ключах сотрудников.
-        canManage={!manageBlockedReason || staffView}
+        title={ownKeysOnly ? t("keys.mineTitle") : t("keys.title")}
+        // Наблюдатель и контроль-группа кнопки не видят — прокси отклонил бы отзыв.
+        canManage={canRevoke}
         onRevoked={(id) => setKeys((list) => list.filter((k) => k.id !== id))}
       />
     </div>

@@ -1,7 +1,7 @@
 import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { isEmailVerified } from "@/lib/email-verification";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function OrganizationContactsPage() {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const activeStaff = { organizationId, isActive: true, archivedAt: null };
 

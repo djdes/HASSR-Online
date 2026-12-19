@@ -16,8 +16,21 @@ test("canGrantManagerRole: head chef and line staff may not give «manager»", (
   assert.equal(canGrantManagerRole({}), false);
 });
 
+test("canGrantManagerRole = «Администратор» (этап 3): по «Роли», а не по роли сессии", () => {
+  // Участник сети: роль сессии owner, домашняя «Роль» — заведующий.
+  assert.equal(canGrantManagerRole({ role: "owner", permissionPreset: "head_chef" }), false);
+  assert.equal(canGrantManagerRole({ role: "owner", permissionPreset: "admin", partnerAccess: { level: "edit" } }), true);
+  assert.equal(canGrantManagerRole({ role: "owner", permissionPreset: "admin", partnerAccess: { level: "view" } }), false);
+  assert.equal(canGrantManagerRole({ role: "owner", permissionPreset: "observer" }), false);
+  assert.equal(canGrantManagerRole({ role: "manager", permissionPreset: "control_group" }), false);
+  // Без «Роли» — по роли, как раньше.
+  assert.equal(canGrantManagerRole({ role: "owner" }), true);
+  assert.equal(canGrantManagerRole({ role: "owner", isRoot: true, permissionPreset: "observer" }), true);
+});
+
 test("clampGrantedRole: a head chef's «manager» becomes «head_chef»", () => {
   assert.equal(clampGrantedRole({ role: "head_chef" }, "manager"), "head_chef");
+  assert.equal(clampGrantedRole({ role: "owner", permissionPreset: "head_chef" }, "manager"), "head_chef");
 });
 
 test("clampGrantedRole: other roles and manager-level actors keep the role", () => {
@@ -62,7 +75,7 @@ test("PUT /api/users/[id]: «manager» only from a manager-level actor; the reti
 
 test("staff creation from a «Руководство» position clamps the role to the creator's", () => {
   const create = source("src/lib/staff-create.ts");
-  assert.match(create, /grantedBy\?: \{ role\?: string \| null; isRoot\?: boolean \| null \}/);
+  assert.match(create, /grantedBy\?: ManagerGrantActor;/);
   assert.match(create, /role: input\.grantedBy\s*\?\s*clampGrantedRole\(input\.grantedBy, deriveRoleFromCategory\(position\.categoryKey\)\)/);
   const api = source("src/app/api/staff/route.ts");
   assert.match(api, /grantedBy: session\.user/);
@@ -73,5 +86,8 @@ test("staff creation from a «Руководство» position clamps the role 
     assert.match(source(rel), /clampGrantedRole\(session\.user, /, rel);
   }
   assert.match(source("src/app/api/staff/timesheet/apply/route.ts"), /grantedBy: session\.user/);
-  assert.match(source("src/lib/ai-assistant/actions.ts"), /grantedBy: ctx\.actor/);
+  const actions = source("src/lib/ai-assistant/actions.ts");
+  assert.match(actions, /grantedBy:\s*ctx\.actor/);
+  // По ключу API ранг — по домашней роли и «Роли» (этап 3).
+  assert.match(actions, /role: ctx\.actor\.homeRole, isRoot: ctx\.actor\.isRoot, permissionPreset: ctx\.actor\.permissionPreset \?\? null/);
 });

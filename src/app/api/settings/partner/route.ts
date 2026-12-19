@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { actorName, optionalPartnerApi, readJson } from "@/lib/partners/api";
 import { partnerErrorResponse } from "@/lib/partners/errors";
 import {
@@ -61,7 +61,8 @@ export async function GET(request: Request) {
           createdAt: membership.partner.createdAt.toISOString(),
         }
       : null,
-    canApply: !session.user.partnerAccess && hasFullWorkspaceAccess(session.user),
+    // Заявку подаёт «Администратор» в своём кабинете (этап 3), не партнёр.
+    canApply: canAdministerOrganizationDirectly(session.user),
     prefill: {
       companyName: org?.name ?? "",
       inn: org?.inn ?? "",
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
   if (session.user.partnerAccess) {
     return NextResponse.json({ error: "Из кабинета клиента заявку подать нельзя" }, { status: 403 });
   }
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return NextResponse.json({ error: "Заявку подаёт руководитель организации" }, { status: 403 });
   }
   try {

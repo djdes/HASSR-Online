@@ -19,7 +19,7 @@ function fixture(item: boolean, options: { allowed?: boolean; found?: boolean; c
   vm.runInNewContext(source,{module:fixtureModule,exports:fixtureModule.exports,Date,Request,Response,
     require:(id:string)=>{
       if(id==="@/lib/auth-helpers")return {requireAuth:async()=>({user:{id:"employee",organizationId:"home-org"}}),getActiveOrgId:()=>"active-org"};
-      if(id==="@/lib/role-access")return {hasFullWorkspaceAccess:()=>options.allowed!==false};
+      if(id==="@/lib/role-access")return {canAdministerOrganization:()=>options.allowed!==false};
       if(id==="@/lib/audit-log")return {recordAuditLog:record("audit",{})};
       if(id==="@/lib/db")return {db:{webhook:{findMany:record("findMany",[webhook]),findFirst:record("findFirst",options.found===false?null:webhook),count:record("count",options.count??0),create:record("create",webhook),update:record("update",webhook),delete:record("delete",{})},webhookDelivery:{findMany:record("deliveries",[]),create:record("delivery",{id:"delivery"})}}};
       if(id==="@/lib/webhooks/sign")return {...require(id),generateWebhookSecret:()=>"new-fixture-secret"};

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { decryptSecret, encryptSecret, isIntegrationCryptoConfigured } from "@/lib/integration-crypto";
 import { createZupClient, ZupError } from "@/lib/hr1c/odata";
-import { guardSupply } from "@/lib/supply/guard.server";
+import { guardSupplySettings } from "@/lib/supply/guard.server";
 import { assertPublicBaseUrl, UnsafeUrlError } from "@/lib/supply/safe-url";
 
 export const runtime = "nodejs";
@@ -27,7 +27,7 @@ const bodySchema = z.object({
  * DELETE — отключить; связи сотрудников и сами сотрудники остаются.
  */
 export async function PUT(request: Request) {
-  const { session, organizationId, denied } = await guardSupply();
+  const { session, organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Некорректные настройки" }, { status: 400 });
@@ -79,7 +79,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE() {
-  const { organizationId, denied } = await guardSupply();
+  const { organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
   await db.hrConnection.deleteMany({ where: { organizationId } });
   return NextResponse.json({ ok: true });

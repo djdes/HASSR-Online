@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { confirmAsync } from "@/components/ui/confirm-async";
 import { PositionNativeOptions } from "@/components/shared/position-select";
 import { isFetchNetworkError } from "@/lib/humanize-fetch-error";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -93,7 +94,11 @@ export function GlassListDocumentClient({
   const ui = useTranslations("journalUi.glassList");
   const format = useFormatter();
   const router = useRouter();
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const { mobileView, switchMobileView } = useMobileView("glass_items_list");
   const [config, setConfig] = useState(() => normalizeGlassListConfig(initialConfig));
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
@@ -251,7 +256,7 @@ export function GlassListDocumentClient({
         documentId={documentId}
         backHref="/journals/glass_items_list"
         onSettings={isClosed ? undefined : () => setSettingsOpen(true)}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={t("closedHint")}
         menuItems={
           isClosed

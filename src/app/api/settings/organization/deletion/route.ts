@@ -4,19 +4,25 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { cancelOrganizationDeletion, requestOrganizationDeletion } from "@/lib/org-deletion";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { canGrantManagerRole } from "@/lib/role-grant";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** POST { confirmName } — запланировать удаление через 30 дней; DELETE — отменить. */
+/**
+ * POST { confirmName } — запланировать удаление через 30 дней; DELETE — отменить.
+ *
+ * Этап 3 (2026-12-19): и то и другое — «Администратор» без партнёра
+ * (`canAdministerOrganizationDirectly`; партнёру удаление отклоняет и
+ * `partner-guard`). Шеф — нет, шеф сети в чужой организации — тоже нет.
+ * Запланировать удаление ROOT не может, отменить — может. То же правило у
+ * баннера удаления на сайте и в Mini App.
+ */
 export async function POST(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user) || session.user.isRoot) return NextResponse.json({ error: "Доступно руководителям" }, { status: 403 });
-  // Удаление всей организации планирует руководитель, не главный повар
-  // (ревью ролей 2026-12-17). Отменить может любой из руководства.
-  if (!canGrantManagerRole(session.user)) return NextResponse.json({ error: "Удалить организацию может только руководитель" }, { status: 403 });
+  if (!canAdministerOrganizationDirectly(session.user) || session.user.isRoot) {
+    return NextResponse.json({ error: "Доступно руководителям" }, { status: 403 });
+  }
   const orgId = getActiveOrgId(session);
   const org = await db.organization.findUnique({ where: { id: orgId }, select: { name: true, deletionRequestedAt: true, isDemo: true } });
   if (!org) return NextResponse.json({ error: "Организация не найдена" }, { status: 404 });
@@ -33,7 +39,9 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) return NextResponse.json({ error: "Доступно руководителям" }, { status: 403 });
+  if (!canAdministerOrganizationDirectly(session.user)) {
+    return NextResponse.json({ error: "Доступно руководителям" }, { status: 403 });
+  }
   const orgId = getActiveOrgId(session);
   await cancelOrganizationDeletion(orgId);
   await recordAuditLog({ organizationId: orgId, session, request, action: "organization.deletion.cancel", entity: "Organization", entityId: orgId });

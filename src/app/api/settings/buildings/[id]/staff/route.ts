@@ -13,7 +13,7 @@ import {
   staffInScope,
 } from "@/lib/point-scope";
 import { loadStaffScopeCheck } from "@/lib/point-scope.server";
-import { STAFF_TARGET_ERRORS, decideStaffTargetAction } from "@/lib/staff-target-guard";
+import { staffTargetsRefusal } from "@/lib/staff-targets.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,18 +86,14 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
     return NextResponse.json({ error: STAFF_OUT_OF_SCOPE_ERROR }, { status: 403 });
   }
   // Точки руководителя меняет только руководитель — как в карточке
-  // (ревью ролей 2026-12-17); кого форма не меняет — не проверяем.
-  for (const user of users) {
-    if (wanted.has(user.id) === user.buildingIds.includes(building.id)) continue;
-    const refusal = decideStaffTargetAction(
-      actor,
-      { id: user.id, role: user.role, isRoot: false, canManageSettings: user.canManageSettings === true, isAccountOwner: false },
-      "edit",
-    );
-    if (refusal) {
-      return NextResponse.json({ error: STAFF_TARGET_ERRORS[refusal], code: `staff_target_${refusal}` }, { status: 403 });
-    }
-  }
+  // (ревью ролей 2026-12-17); кого форма не меняет — не проверяем. Факты —
+  // те же, что у карточки (настоящий владелец аккаунта, этап 3, P3-R22).
+  const rankRefusal = await staffTargetsRefusal(
+    auth.session,
+    users.filter((user) => wanted.has(user.id) !== user.buildingIds.includes(building.id)),
+    "edit",
+  );
+  if (rankRefusal) return rankRefusal;
   let changed = 0;
   for (const user of users) {
     const has = user.buildingIds.includes(building.id);

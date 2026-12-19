@@ -1,8 +1,7 @@
 import { forbidden } from "next/navigation";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { computeStaffing, positionCategoryOf } from "@/lib/staffing";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
 import { positionJournalOptions } from "@/lib/journal-access-catalog";
@@ -34,8 +33,8 @@ export default async function PositionsPage({
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   // Создать, переименовать, удалить и переставить разрешает API `/api/positions*` —
-  // то же правило; остальным страница только показывает.
-  const canManage = isManagementRole(session.user.role) || session.user.isRoot === true;
+  // то же правило; остальным (наблюдатель, партнёр «на просмотр») страница только показывает.
+  const canManage = canManageWorkspace(session.user);
 
   const [positions, members, journalCodes, organization] = await Promise.all([
     db.jobPosition.findMany({

@@ -11,7 +11,7 @@ function resolve(partial: Partial<Parameters<typeof resolveHeaderPoint>[0]>): He
     companyName: COMPANY,
     organizationBuildings: [],
     context: OFF,
-    canManage: true,
+    canCreate: true,
     ...partial,
   });
 }
@@ -26,9 +26,10 @@ test("название сравнивается без регистра, кав�
   assert.ok(!sameAsCompany("ООО", "ООО"));
 });
 
-test("точек нет: руководителю — «Добавить точку», остальным — ничего", () => {
-  assert.deepEqual(resolve({ canManage: true }), { kind: "add" });
-  assert.deepEqual(resolve({ canManage: false }), { kind: "none" });
+test("точек нет: «Администратору» — «Добавить точку», остальным — ничего", () => {
+  assert.deepEqual(resolve({ canCreate: true }), { kind: "add" });
+  // Заведующий ведёт кабинет, но точку не заводит (этап 3, AC16): центр пуст.
+  assert.deepEqual(resolve({ canCreate: false }), { kind: "none" });
 });
 
 test("одна точка со своим названием — название, адрес второй строкой", () => {
@@ -222,7 +223,7 @@ test("уровень организации — «Выберите объект�
 test("без журналов по объектам офис тоже не объект", () => {
   const office = { id: "o", name: "Офис", address: null, kind: "office" };
   assert.deepEqual(resolve({ organizationBuildings: [office] }), { kind: "add" });
-  assert.deepEqual(resolve({ organizationBuildings: [office], canManage: false }), { kind: "none" });
+  assert.deepEqual(resolve({ organizationBuildings: [office], canCreate: false }), { kind: "none" });
   const single = resolve({ organizationBuildings: [office, { id: "b1", name: "Кафе", address: null }] });
   assert.deepEqual(single, { kind: "single", point: { id: "b1", title: { source: "name", text: "Кафе" }, address: null } });
   const all = resolve({

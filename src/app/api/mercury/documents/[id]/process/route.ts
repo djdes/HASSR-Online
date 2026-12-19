@@ -9,7 +9,7 @@ import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { JournalLoadError, journalLoadErrorStatus } from "@/lib/mercury/journal-load.server";
 import { processIncomingVetDocument } from "@/lib/mercury/process-incoming";
 import { getServerSession } from "@/lib/server-session";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +53,9 @@ export async function POST(
   if (!session?.user) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Тот, кто ведёт кабинет: наблюдатель, контроль-группа и партнёр на
+  // просмотр не гасят — то же правило, что у кнопки «Принять» (этап 3, AC17).
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json(
       { error: "Гашение ВСД доступно руководству" },
       { status: 403 },

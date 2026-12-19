@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isManagementRole } from "@/lib/user-roles";
 import { computeStaffing, plannedHeadcountSchema } from "@/lib/staffing";
 import { createJobPosition } from "@/lib/job-position-create";
 import { POSITION_JOURNAL_CODES } from "@/lib/journal-access-catalog";
 import { POSITION_JOURNALS_REQUIRED_ERROR, cleanJournalCodes } from "@/lib/position-journals";
+import { canManageWorkspace } from "@/lib/role-access";
 
 
 const createSchema = z.object({
@@ -64,7 +64,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await requireAuth();
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return forbidden();
   }
   const orgId = getActiveOrgId(session);

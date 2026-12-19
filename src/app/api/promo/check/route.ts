@@ -6,7 +6,7 @@ import { resolveCheckoutDiscount } from "@/lib/promo/checkout";
 import { discountForPrice, discountLabel, type AppliedDiscount } from "@/lib/promo/discounts";
 import { parseCheckoutTarget, quoteCheckout } from "@/lib/plan-checkout.server";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 export const runtime = "nodejs";
@@ -42,8 +42,10 @@ export async function POST(request: NextRequest) {
   const now = new Date();
 
   const session = await getServerSession(authOptions).catch(() => null);
+  // То же правило, что у создания заказа: организацию привязывает только
+  // «Администратор» без партнёра (этап 3).
   const organizationId =
-    session?.user && hasFullWorkspaceAccess(session.user) && !isImpersonating(session)
+    session?.user && canAdministerOrganizationDirectly(session.user) && !isImpersonating(session)
       ? getActiveOrgId(session)
       : null;
   const quote = await quoteCheckout({ organizationId, target, now });

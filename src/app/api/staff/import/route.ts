@@ -4,7 +4,9 @@ import crypto from "node:crypto";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { positionGrantCodes } from "@/lib/position-journals";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
+import { decideStaffTargetAction } from "@/lib/staff-target-guard";
+import { loadStaffTargetFactsMany } from "@/lib/staff-target-guard.server";
 import { clampGrantedRole } from "@/lib/role-grant";
 import { normalizePhone } from "@/lib/phone";
 import { recordAuditLog } from "@/lib/audit-log";
@@ -12,7 +14,7 @@ import { ensurePlanForHeadcount } from "@/lib/plan-limits.server";
 import { seatAllowance, seatLimitSummary } from "@/lib/billing.server";
 import { tryAutolinkTasksflowByPhone } from "@/lib/tasksflow-autolink";
 import { DEFAULT_WEEKLY_DAYS_OFF } from "@/lib/staff-days-off";
-import { STAFF_SHEET_NAME, parseStaffSheet } from "@/lib/staff-excel";
+import { STAFF_SHEET_NAME, importUpdateTargetKind, parseStaffSheet } from "@/lib/staff-excel";
 import { mergeScopedBuildingIds, staffInScope } from "@/lib/point-scope";
 
 export const runtime = "nodejs";
@@ -39,7 +41,9 @@ function syntheticEmail(orgId: string) {
  */
 export async function POST(request: Request) {
   const session = await requireAuth();
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  // Загрузка — запись: руководство, которое ведёт кабинет, а не только
+  // смотрит (этап 3, AC17).
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -195,7 +199,7 @@ export async function POST(request: Request) {
             name: row.fullName,
             jobPositionId: position.id,
           },
-      select: { id: true, buildingIds: true },
+      select: { id: true, buildingIds: true, phone: true, role: true, isRoot: true, canManageSettings: true },
     });
 
     // Сотрудник другой точки: руководитель точки его не обновляет и не
@@ -207,6 +211,18 @@ export async function POST(request: Request) {
 
     if (existing) {
       if (mode !== "update") {
+        skipped += 1;
+        continue;
+      }
+      // Та же проверка цели, что у карточки и доступа сотрудника (этап 3,
+      // AC17): шеф-повар не меняет руководителю телефон, выходные и журналы,
+      // а владельцу аккаунта — телефон входа и журналы. Строку пропускаем.
+      const targetKind = importUpdateTargetKind({
+        phoneChanges: phone !== null && phone !== existing.phone,
+        journalsChange: explicitCodes !== null,
+      });
+      const targetFacts = (await loadStaffTargetFactsMany([existing])).get(existing.id);
+      if (targetFacts && decideStaffTargetAction(session.user, targetFacts, targetKind)) {
         skipped += 1;
         continue;
       }

@@ -12,7 +12,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { getCoreSetupStatus } from "@/lib/onboarding-core-status";
@@ -51,7 +51,7 @@ export const dynamic = "force-dynamic";
 export default async function OnboardingPage() {
   const t = await getTranslations("settingsUi.onboardingPage");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
 
   // Условия трёх этапов живут в `getCoreSetupStatus` — их же читает

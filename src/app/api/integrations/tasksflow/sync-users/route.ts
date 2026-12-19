@@ -28,7 +28,8 @@ export const dynamic = "force-dynamic";
  * Returns counts so the UI can show "Связано 7 из 12 сотрудников".
  */
 export async function POST(request: Request) {
-  const auth = await resolveOrgFromTasksflowBearerOrSession(request);
+  // Связка сотрудников — настройка подключения: «Администратор» (этап 3).
+  const auth = await resolveOrgFromTasksflowBearerOrSession(request, "admin");
   if (!auth.ok) return auth.response;
   const orgId = auth.organizationId;
   const integration = await db.tasksFlowIntegration.findUnique({

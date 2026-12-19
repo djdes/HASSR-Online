@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { readLegalProfile } from "@/lib/org-legal-profile";
 import { cityFromAddress } from "@/lib/orders/org-snapshot";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 import { getBalance, listTransactions, type BalanceTransactionView } from "./ledger";
 import {
@@ -17,8 +17,10 @@ import { getMyReview, type ReviewView } from "./reviews";
  * страницу сайта, экран Mini App и `GET /api/balance` (обновление после
  * отправки формы). Иначе три места считали бы одно и то же по-разному.
  *
- * Баланс, история и чужие приглашения — только `admin.full`: это деньги
- * организации. Форма отзыва и «как заработать» — всем сотрудникам.
+ * Баланс, история и чужие приглашения — только «Администратору»
+ * (`canAdministerOrganization`, этап 3): это деньги организации; шеф и
+ * партнёр на просмотр их не видят. Форма отзыва и «как заработать» — всем
+ * сотрудникам.
  */
 export type BalanceOverview = {
   organizationName: string;
@@ -46,13 +48,14 @@ type Actor = {
   role?: string | null;
   isRoot?: boolean | null;
   orgPresetOverrides?: Record<string, string[]> | null;
+  partnerAccess?: { level?: string | null } | null;
 };
 
 export async function loadBalanceOverview(
   organizationId: string,
   user: Actor,
 ): Promise<BalanceOverview> {
-  const canSeeBalance = hasCapability(user, "admin.full");
+  const canSeeBalance = canAdministerOrganization(user);
 
   const [organization, referralCode, myReview] = await Promise.all([
     db.organization.findUnique({

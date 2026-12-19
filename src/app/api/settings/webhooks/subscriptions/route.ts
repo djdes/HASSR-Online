@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { serializeWebhook } from "@/lib/webhooks/serialize";
 import { generateWebhookSecret, isValidWebhookUrl, isWebhookEvent, type WebhookEvent } from "@/lib/webhooks/sign";
@@ -15,7 +15,7 @@ const MAX_WEBHOOKS = 10;
 
 async function guard() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return { session, orgId: "", denied: NextResponse.json({ error: "Доступно руководителям", errorCode: "WEBHOOK_FORBIDDEN" }, { status: 403 }) };
   }
   // Подписки компании с секретами подписи (аудит 2026-11-01): страница

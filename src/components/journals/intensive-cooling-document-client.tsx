@@ -87,6 +87,7 @@ import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { attachLifecycleErrorMetadata, presentLifecycleError, useLifecycleFeedbackRef, type LifecycleFeedbackRef } from "@/components/journals/document-lifecycle-error";
 import { JournalEmpty } from "@/components/journals/journal-empty";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -685,7 +686,11 @@ export function IntensiveCoolingDocumentClient(props: Props) {
   const dishSuggestions = useNameSuggestions("dish");
 
   const rows = useMemo(() => config.rows, [config.rows]);
-  const isActive = props.status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = props.status === "active";
+  const isActive = documentActive && canWrite;
   const { mobileView, switchMobileView } = useMobileView("intensive_cooling");
   const allSelected = rows.length > 0 && selectedRowIds.length === rows.length;
 
@@ -910,7 +915,7 @@ export function IntensiveCoolingDocumentClient(props: Props) {
         documentId={props.documentId}
         backHref={`/journals/${props.routeCode}`}
         onSettings={isActive ? () => setSettingsOpen(true) : undefined}
-        closed={!isActive}
+        closed={!documentActive}
         closedHint={tCooling("closedHint")}
         menuItems={
           isActive
@@ -982,7 +987,7 @@ export function IntensiveCoolingDocumentClient(props: Props) {
             /* Закрытый журнал: реальная дата закрытия, иначе конец периода.
                Раньше в шапке всегда было пусто. */
             finishedAt={
-              isActive ? null : config.finishedAt || props.dateTo || dateFrom
+              documentActive ? null : config.finishedAt || props.dateTo || dateFrom
             }
           />
         }

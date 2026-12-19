@@ -16,7 +16,7 @@ import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { JOURNAL_SETS, journalSetAllCodes, type JournalSetId } from "@/lib/journal-sets";
 import { journalSetTodayStatus, summarizeJournalSet } from "@/lib/journal-set-today";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { getTemplatesFilledToday } from "@/lib/today-compliance";
 
 const CATALOG_NAMES = new Map<string, string>(ACTIVE_JOURNAL_CATALOG.map((item) => [item.code, item.name]));
@@ -31,7 +31,8 @@ const CATALOG_NAMES = new Map<string, string>(ACTIVE_JOURNAL_CATALOG.map((item) 
  * набор» — `POST /api/settings/journals/sets`, «Включить» у журнала —
  * `POST /api/settings/journals/<код>/enable`.
  *
- * Guard — на самих страницах (`hasFullWorkspaceAccess`, как у API наборов).
+ * Guard — на самих страницах (`hasFullWorkspaceAccess`); кнопки «Включить» —
+ * `canManageWorkspace`, как у API наборов.
  */
 export async function JournalSetPage({ setId, session }: { setId: JournalSetId; session: Session }) {
   const set = JOURNAL_SETS[setId];
@@ -83,7 +84,9 @@ export async function JournalSetPage({ setId, session }: { setId: JournalSetId; 
     related: (item.related ?? []).map(present),
   }));
   const summary = summarizeJournalSet(items);
-  const canManage = hasFullWorkspaceAccess(session.user);
+  // Кнопки «Включить» — как у API наборов (`canManageWorkspace`): наблюдателю и
+  // партнёру «на просмотр» набор только показываем.
+  const canManage = canManageWorkspace(session.user);
   const toEnable = items.filter((item) => !item.enabled);
 
   const copy = {

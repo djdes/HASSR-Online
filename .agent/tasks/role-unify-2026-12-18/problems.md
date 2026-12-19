@@ -486,3 +486,104 @@ deliberately refuses such a membership everywhere (`decideOrgMembership`: only a
 home management). The scenario now uses a home manager for the positive case and adds two checks
 for the new rule: a home cook member is not offered and cannot be appointed (404). Local
 `npm run e2e:exchange`: 21/21 scenarios, 1038 checks passed (`raw/phase2-e2e-exchange.log`).
+
+# Phase 3 — readings (design workflow `phase3-design`, wf_2b7ad2bb-ac7)
+
+Owner decisions: (2) organization-admin settings stay with «Администратор», operational settings open
+to the head chef; (4) controls the server refuses are hidden. Shared rules after Phase 3:
+- `canManageWorkspace` = `isWorkspaceManager` = management and not a read-only viewer (observer,
+  control group, view-level partner; never ROOT). `isReadOnlyViewer` is the one helper.
+- `canAdministerOrganization` (unchanged) for every organization-level surface; page = menu/card = API.
+- `canAdministerOrganizationDirectly` = the same without any partner, for surfaces the partner proxy
+  denylist refuses at both levels (deletion, billing/payments, profile/complete, partner/consultant).
+- `canGrantManagerRole` = `canAdministerOrganization`; `decideStaffTargetAction` refuses a view partner;
+  `staffTargetPermissions(actor, target)` drives per-person buttons on the staff page.
+
+- **P3-R1** A view-level partner opens every admin.full page today (session preset 'admin') and sees buttons the proxy refuses. Should it keep read-only access to org-admin pages?
+  Decision: No. Wherever admin.full means «Администратор», the check becomes canAdministerOrganization, so the view partner gets 403 and no menu item, card or button. Pure read dashboards that also accept tasks.verify or staff.view (team, control-board, journals-progress, today-status, home) stay as they are, because reading is the consultant's job. Buildings pages keep their read-only view (readOnly = !canManageWorkspace).
+- **P3-R2** The newly opened operational editors (responsibles, pipelines and trees, journal checklists, flow, task visibility, journals by points): should read-only viewers open them read-only, or should only those who may change them see them?
+  Decision: Page = nav/card = write API = canManageWorkspace (new nav kind 'manage'). The observer, control group and view partner do not open them. This gives less access, builds no read-only modes, and satisfies decision 4 directly. The node and guide tree APIs keep hasFullWorkspaceAccess: the proxy already refuses read-only writes, so their effective rule equals canManageWorkspace.
+- **P3-R3** Does «checklists» in AC16 mean the journal-checklists settings or the whole /checklists module (assignments, assign buttons, results, inspection review)?
+  Decision: It means /settings/journal-checklists (the settings card next to pipelines), which is operational. The /checklists module stays with Администратор: assignments page, nav :502, write API, templates/monitoring canAssign, results and inspection review all go from admin.full to canAdministerOrganization. Nothing changes for the head chef; the view partner loses the refused controls.
+- **P3-R4** Onboarding wizard, advanced onboarding, the onboarding template and appearance, and /api/onboarding/apply, which the operational journals-by-position page also calls.
+  Decision: The onboarding pages, the template and appearance are Администратор (ORG_ADMIN; organization setup and identity). /api/onboarding/apply stays operational (canManageWorkspace) so the OnboardingApplyButton on journals-by-position keeps working, but the organization type change (`updateOrgType`) is applied only for canAdministerOrganization.
+- **P3-R5** The office page mixes company leadership, create-point links and a GET side effect that opens the office and sets perLocationJournals. buildings/[id] redirects the office point there.
+  Decision: Администратор: page plus nav :366/:600 become ORG_ADMIN. The buildings/[id] office redirect goes to the office page only for admins; others are sent to /settings/buildings, and the list does not link the office row for them, so there is no 403 dead end. Editing other points stays operational.
+- **P3-R6** The perLocationJournals toggle (PATCH /api/settings/buildings, buildings-client toggle).
+  Decision: Администратор. It is a company-structure decision that rescopes every journal, so it goes with creating and deleting points. The toggle is hidden for the head chef.
+- **P3-R7** The journal-controls PATCH carries special mode (automation), sensor camera and the brakerage-setup decline; the brakerage-setup API and prompt are admin.full today.
+  Decision: automation and camera are Администратор (company-wide; the special-mode card uses canAdministerOrganization && !isPointScoped). `setup` (decline) plus brakerage-setup GET/PUT and the prompt are operational (canManageWorkspace).
+- **P3-R8** The responsibles page opens to the head chef. What about delete-all-documents, recreate-documents, resync-all, apply-presets and backfill-verifiers?
+  Decision: Bulk delete-all-documents stays Администратор: the API uses canAdministerOrganization and the button is hidden through a canAdminister prop. recreate, resync, apply-presets and backfill are operational (canManageWorkspace): they reissue documents from the responsibles, which is the page's purpose.
+- **P3-R9** Audit log page and export, experimental flags.
+  Decision: Администратор (ORG_ADMIN card, page and API). The audit covers grants, keys and billing; the experimental flags change behaviour for the whole organization.
+- **P3-R10** Custom names (/settings/names), kiosk, print agent, inspector portal and tokens, QR posters, offline, schedule, HACCP group, commission.
+  Decision: Operational, unchanged (FULL_ACCESS). The kiosk page hides its controls for read-only viewers (W4).
+- **P3-R11** Settings index redirect for a head chef who no longer passes admin.full.
+  Decision: canAdministerOrganization goes to /settings/organization, canManageWorkspace to /settings/sections/journals, tasks.verify to /control-board, and everyone else to /journals.
+- **P3-R12** Header «+ Добавить точку» and «Управление точками», and navigation after a point switch, once creating a point is admin-only.
+  Decision: Split the props: createHref = canAdministerOrganization && !isPointScoped; manageHref = canManageWorkspace; canManagePoints (hrefAfterPointSwitch) = hasFullWorkspaceAccess (the /settings/buildings page guard). The head chef still lands on point pages after a switch, and read-only viewers see neither link. The journal point picker uses the same createHref.
+- **P3-R13** Services: the catalog, requesting a service and paying from the organization balance.
+  Decision: The catalog stays STAFF_PATH. Requesting a service is a lead (the route also takes guests), so canOrder = canManageWorkspace. Showing balanceRub, the pay-from-balance option and the server canSpend are Администратор. No new text.
+- **P3-R14** HR sync and store mapping (supply stores/staff, hr1c run/departments), which the iiko PRs set to canManageWorkspace.
+  Decision: Администратор (guardSupplySettings). Every UI caller sits on the integration pages that become admin-only (iiko-stores-card, iiko-staff-card, hr1c-settings-client), and the HR apply creates and archives staff in bulk, bypassing the per-person staff rule. Imports and EDO documents stay operational (guardSupply plus canManageWorkspace).
+- **P3-R15** Billing windows for the head chef once billing is admin-only.
+  Decision: The head chef sees the plan title only and gets the staff notice (billing-view staffNotice) instead of the trial banner, the blocking decision window and the pay links. Operational work is not locked: the gate only asks the decider.
+- **P3-R16** API keys: the head chef is a 'manager' in key-admin-guard today (lists and revokes everyone's keys, toggles staff keys, reads the raw org token).
+  Decision: Listing and revoking others' keys, the staff-key toggle and the legacy org token (GET included) become Администратор (new guard.admin). The head chef keeps issuing and using an own key even with staff keys off (guard.manager unchanged, staffAccess.offHint stays true). Observer and control group get create.blocked.readOnly instead of a form the proxy refuses.
+- **P3-R17** Organization deletion by an edit partner or an impersonating ROOT, and who may cancel.
+  Decision: Request: canAdministerOrganizationDirectly && !isRoot. Cancel: canAdministerOrganizationDirectly, the same in the web banner, the Mini App and the API. ROOT may cancel, and the partner denylist already refuses partners for both. The banner text becomes «Отменить может администратор.» in ru/en/uz.
+- **P3-R18** The edit-level partner is an Администратор under the spec, but the partner proxy denylist refuses deletion, billing/payments, profile/complete, partner/consultant and /api/organizations/*.
+  Decision: Keep the denylist (less access). The UI for those surfaces uses canAdministerOrganizationDirectly (nav kind orgAdminDirect for the partner/consultant cards), so the edit partner sees no control the proxy refuses. The /api/organizations/* controls on operational pages (auto-journals, schedule) are recorded as a follow-up gap.
+- **P3-R19** Who may grant the manager rank: role only, an extra home-role DB read (staffRankActor), or «Роль»?
+  Decision: canGrantManagerRole = canAdministerOrganization. P2-A already gives the web session the home preset in member organizations, and channel actors carry homeRole plus preset, so a network-member head chef ranks as head chef everywhere with no new query. The join link drops the canManageSettings lift (P2-E) and passes the creator's preset.
+- **P3-R20** Staff page: should observers and view partners still open /settings/users, and what happens with a mixed bulk selection?
+  Decision: They still open it, read-only (all allowed flags false, no selection checkboxes; export stays). A bulk action shows only when every selected person allows it. No new page text.
+- **P3-R21** Login data in GET /api/users/[id]/access, and staff export for read-only viewers.
+  Decision: login and telegram are null when allowed.access is false (always for read-only viewers; the account owner's login is hidden from other admins). Staff export (contacts) stays readable for the page audience.
+- **P3-R22** Should the server add target checks where the UI hides a control (users access PUT, point-assignment DELETE, PIN reject, periods, work-off, kiosk pins-bulk)?
+  Decision: Yes, in W4. Each route is small, and this keeps server rule = UI rule. Without it a head chef could still change managers' days off, journal access or PINs by direct request.
+- **P3-R23** «Телефон» (/settings/phone) for the observer: the menu shows it, but the proxy refuses POST /api/users/me/phone.
+  Decision: Treat it as own account, which is the documented observer rule («свой аккаунт наблюдатель меняет сам») and matches CONTROL_GROUP_WRITE_ALLOWLIST, which already allows /api/users/me. Add /settings/phone to OBSERVER_PERSONAL_PAGES and /api/users/me to OBSERVER_WRITE_ALLOWLIST.
+- **P3-R24** Read-only banner: does the view partner get it too? Does it appear on Mini App /mini/* pages?
+  Decision: One banner for observer and control group in the web shell, MiniShellDashboard and the /mini layout (non-sticky mini variant). The view partner keeps its existing PartnerAccessBanner (already says view-only) and gets only the refusal toast, reusing dashboardUi.partnerAccessBanner.viewTitle.
+- **P3-R25** AI period report and ideas for read-only viewers.
+  Decision: Follow today's server rule. The AI card is hidden for the observer and the view partner; the control group keeps it (allowlisted read). Ideas: proposing and voting need canManageWorkspace, and the vote route gets the role check it lacks (a cook can vote by direct request today).
+
+Builder additions (items promised for Phase 3 that the critic left as gaps):
+- **P3-X1** `/settings/role-presets` shows hard-coded Russian capability and preset labels although
+  `staffManagement.access.{capabilities,presets}` translations exist: the page uses the translations.
+- **P3-X2** «Продавец» and «Кассир» descriptions promise acceptance, write-offs and the cash desk, but
+  `mini.acceptance`, `mini.writeoff` and `mini.cashier` are enforced nowhere: the descriptions say what
+  the person really gets today (shift tasks in the app, like «Сотрудник»). Building or removing those
+  capabilities is the owner's product decision (follow-up).
+- **P3-X3** The knowledge-base article «Права и доступ» (`src/content/kb/articles.ts`, slug
+  `prava-dostupa`) follows the two tiers (generated `shots.ts` is not edited by hand).
+
+Follow-ups kept out of Phase 3 (critic gaps): control-board assign/remind for the view partner; edit
+partner and `/api/organizations/*` controls on operational pages; Mini App nav vs observer sections;
+inspector-portal token on GET; legacy `canManageSettings` lift in `auth.ts` (P2-E cleanup); TasksFlow
+bulk-assign link label i18n; positions category change and bulk role recompute; operational fields on
+the admin-only organization form; urgent kinds for health-QR and similar (from Phase 2).
+
+# Phase 3 — verification round 1 (workflow `verify-phase3-r1`, wf_223d4a48-a91)
+
+Result: AC16 PASS; AC17 FAIL with 7 confirmed findings (each with a written refutation attempt), all fixed:
+- **P3-R1-1 (high)** `POST /api/staff/import` mode=update rewrote phone, days off and journal access of
+  managers and the account owner for a head chef. Fix: guard `canManageWorkspace`; per row
+  `decideStaffTargetAction` (kind from `importUpdateTargetKind`: phone → deactivate, journals → access,
+  else edit); refused rows count as skipped.
+- **P3-R1-2** Point pages showed «Изменить» pencils for people the head chef may not edit. Fix: per-person
+  `staffTargetPermissions(...).edit` computed on the server (point page and buildings list).
+- **P3-R1-3** Staff upload / Google-sheet import buttons for read-only viewers. Fix: `canImport={!readOnly}`.
+- **P3-R1-4** «Запланировать удаление» shown to an edit partner and ROOT, which the route refuses. Fix:
+  card only for `canAdministerOrganizationDirectly && !isRoot`.
+- **P3-R1-5** Invoice / closing-document PDF links on `/settings/orders` for an edit partner. Fix: `canDocs`.
+- **P3-R1-6** Company type select in «Применить» for a head chef while the server ignores the type
+  change. Fix: `canChangeType = canAdministerOrganization`.
+- **P3-R1-7** Journals-by-position and journal-access editors for read-only viewers. Fix:
+  `readOnly = !canManageWorkspace`, matrices read-only, apply button hidden.
+
+# Phase 3 — verification round 2 (workflow `verify-phase3-r2`, wf_83a90f45-7a1)
+
+Fresh check of P3-R1-1 … P3-R1-7: all PASS, no regressions.

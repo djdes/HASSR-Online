@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { BuildingOption } from "@/lib/building-scope";
 import type { JournalOption } from "@/components/staff/journal-multi-select";
+import type { StaffAllowed } from "@/lib/staff-target-guard";
 
 /** «commission» — сторонняя бракеражная комиссия (третья колонка «Комиссия»). */
 export type PositionCategory = "management" | "staff" | "commission";
@@ -66,6 +67,26 @@ export type StaffEmployee = {
   qrAccess?: boolean;
   /** Явная «Роль» из окна доступа; null — по должности. */
   permissionPreset?: string | null;
+  /** Владелец аккаунта (тарифа) — вход и увольнение меняет только он сам. */
+  isAccountOwner?: boolean;
+  /**
+   * Что смотрящему можно с этим человеком (этап 3, AC17): то же правило, что
+   * у маршрутов (`staffTargetPermissions`). edit — карточка, должность, точки,
+   * график; access — вход, Telegram, ПИН, QR; deactivate — архив, удаление,
+   * увольнение, «Роль».
+   */
+  allowed: StaffAllowed;
+};
+
+/** Кнопки сотрудника — см. `staffTargetPermissions` (`src/lib/staff-target-guard.ts`). */
+export type { StaffAllowed };
+
+/** Кто смотрит страницу «Сотрудники». */
+export type StaffViewer = {
+  /** Наблюдатель, контроль-группа, партнёр «на просмотр»: только смотрит (`!canManageWorkspace`). */
+  readOnly: boolean;
+  /** Может выдать роль руководителя (`canGrantManagerRole` = «Администратор»). */
+  canGrantManager: boolean;
 };
 
 export type StaffTelegramInvitePayload = {
@@ -94,6 +115,8 @@ export type StaffPeriodRow = {
   dateFrom: string;
   /// ISO YYYY-MM-DD
   dateTo: string;
+  /** Удалить запись можно: отпуск и больничный — карточка (edit), см. `StaffAllowed`. */
+  canDelete?: boolean;
 };
 
 export type StaffDismissalRow = {
@@ -105,10 +128,14 @@ export type StaffDismissalRow = {
   positionRoleCode?: string | null;
   /// ISO YYYY-MM-DD
   date: string;
+  /** Отменить увольнение можно (deactivate), см. `StaffAllowed`. */
+  canDelete?: boolean;
 };
 
 export type StaffPageProps = {
   organization: { id: string; name: string };
+  /** Кто смотрит: только смотрит ли и выдаёт ли роль руководителя. */
+  viewer: StaffViewer;
   /** Точки организации — чипы «Точки» в диалогах сотрудника. */
   buildings?: BuildingOption[];
   /** Журналы ведутся отдельно по точкам — чипы показываются только тогда. */

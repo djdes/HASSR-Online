@@ -73,6 +73,7 @@ import {
 import { JournalAddRow } from "@/components/journals/journal-add-row";
 import { localDayKey } from "@/lib/entry-defaults";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 /**
  * Screen ↔ print duality (см. `cleaning-document-client.tsx`).
  * На экране — скруглённый viewport дизайн-системы; в печати wrapper
@@ -1349,7 +1350,11 @@ export function DisinfectantDocumentClient({
     users.find((user) => user.id === normalized.responsibleEmployeeId),
     normalized.responsibleRole
   );
-  const readOnly = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const readOnly = documentClosed || !canWrite;
   const { mobileView, switchMobileView } = useMobileView("disinfectant_usage");
   // «Сегодня» в поясе организации — якорь для «Перейти к сегодня».
   const todayKey = useTodayKey();
@@ -1692,7 +1697,7 @@ export function DisinfectantDocumentClient({
         documentId={documentId}
         backHref="/journals/disinfectant_usage"
         onSettings={!readOnly ? () => setSettingsOpen(true) : undefined}
-        closed={readOnly}
+        closed={documentClosed}
         closedHint={t("journalDisinfectant.closedHint")}
         tablesInOwnFrames
         mobileView={mobileView}

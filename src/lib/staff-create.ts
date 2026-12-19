@@ -12,7 +12,7 @@ import type { PaidTier } from "@/lib/tariff-plans";
 import { normalizeWeeklyDaysOff } from "@/lib/staff-days-off";
 import { resolveJournalAccessBootstrap } from "@/lib/staff-journal-bootstrap";
 import { positionGrantCodes } from "@/lib/position-journals";
-import { clampGrantedRole } from "@/lib/role-grant";
+import { clampGrantedRole, type ManagerGrantActor } from "@/lib/role-grant";
 import type { UserRole } from "@/lib/user-roles";
 
 /**
@@ -41,9 +41,10 @@ export type CreateStaffInput = {
   keepsCoreJournals?: boolean;
   /// «Доступ к QR» (2026-12-15); по умолчанию — включён.
   qrAccess?: boolean;
-  /// Кто заводит (2026-12-16): должность из «Руководства», выбранная главным
-  /// поваром, даёт роль главного повара — роль выше своей не выдают.
-  grantedBy?: { role?: string | null; isRoot?: boolean | null };
+  /// Кто заводит (2026-12-16): должность из «Руководства», выбранная не
+  /// «Администратором» (главным поваром), даёт роль главного повара — роль
+  /// выше своей не выдают. Ранг — по «Роли» (этап 3, `canGrantManagerRole`).
+  grantedBy?: ManagerGrantActor;
 };
 
 export type CreateStaffResult =

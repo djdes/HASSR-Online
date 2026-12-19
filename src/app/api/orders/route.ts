@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { isOrderTemplateCode } from "@/lib/orders/catalog";
 import {
@@ -43,7 +43,7 @@ async function requireManagement() {
   const auth = await requireApiAuth();
   if (!auth.ok) return { ok: false as const, response: auth.response };
 
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  if (!canManageWorkspace(auth.session.user)) {
     return {
       ok: false as const,
       response: NextResponse.json(

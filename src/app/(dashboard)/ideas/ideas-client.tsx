@@ -193,6 +193,9 @@ export function IdeasClient() {
             return (
               <li key={idea.id} data-testid="idea-card" className="rounded-3xl border border-[#ececf4] bg-white p-5 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
                 <div className="flex items-start gap-4">
+                  {/* Голосуют те, кто может предлагать идеи (руководитель с правом
+                      управлять работой); остальные видят только число голосов. */}
+                  {canPost ? (
                   <button
                     type="button"
                     onClick={() => void vote(idea)}
@@ -209,6 +212,12 @@ export function IdeasClient() {
                     <ThumbsUp className="size-4" />
                     <span className="text-[15px] font-semibold tabular-nums">{idea.votes}</span>
                   </button>
+                  ) : (
+                    <div className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-[var(--app-veil)] py-2.5 text-[#0b1024]">
+                      <ThumbsUp className="size-4" />
+                      <span className="text-[15px] font-semibold tabular-nums">{idea.votes}</span>
+                    </div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-[15px] font-semibold text-[#0b1024]">{idea.title}</h3>

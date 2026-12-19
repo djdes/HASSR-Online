@@ -5,7 +5,7 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { invoiceFilename, invoiceVariantFilename } from "@/lib/invoices/build";
 import { renderInvoice } from "@/lib/invoices/service";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 export const runtime = "nodejs";
@@ -27,7 +27,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
   const own =
     order.organizationId !== null &&
     order.organizationId === getActiveOrgId(session) &&
-    hasFullWorkspaceAccess(session.user);
+    canAdministerOrganizationDirectly(session.user);
   if (!own && !session.user.isRoot) return NextResponse.json({ error: "Не найдено" }, { status: 404 });
   if (order.status === "cancelled") return NextResponse.json({ error: "Счёт отменён" }, { status: 410 });
 

@@ -6,7 +6,7 @@ const director = { id: "p-dir", categoryKey: "management" };
 const chef = { id: "p-chef", categoryKey: "management" };
 const cook = { id: "p-cook", categoryKey: "staff" };
 
-const manager: JoinLinkCreator = { role: "manager", isRoot: false, isActive: true, archivedAt: null, canManageSettings: false };
+const manager: JoinLinkCreator = { role: "manager", isRoot: false, isActive: true, archivedAt: null, permissionPreset: null };
 
 test("the QR form lists staff positions and only the suggested management one", () => {
   assert.deepEqual(joinablePositions([director, chef, cook], null), [cook]);
@@ -26,10 +26,30 @@ test("role: staff → cook; management → manager only from a creator who may g
   assert.equal(joinRoleFor(director, manager), "manager");
   assert.equal(joinRoleFor(director, { ...manager, role: "owner" }), "manager");
   assert.equal(joinRoleFor(director, { ...manager, role: "head_chef" }), "head_chef");
-  assert.equal(joinRoleFor(director, { ...manager, role: "cook", canManageSettings: true }), "manager");
-  // Главный повар с «Разрешением менять настройки» руководителя не выдаёт — как в сессии.
-  assert.equal(joinRoleFor(director, { ...manager, role: "head_chef", canManageSettings: true }), "head_chef");
   assert.equal(joinRoleFor(director, { ...manager, role: "cook", isRoot: true }), "manager");
+});
+
+test("этап 3: ранг выписавшего — по «Роли»; прежняя галка настроек ничего не поднимает", () => {
+  // Участник сети: дома заведующий («Роль» по домашней роли) — руководителя не выдаёт.
+  assert.equal(joinRoleFor(director, { ...manager, role: "head_chef", permissionPreset: "head_chef" }), "head_chef");
+  // Дома руководитель — выдаёт.
+  assert.equal(joinRoleFor(director, { ...manager, role: "manager", permissionPreset: "admin" }), "manager");
+  // Руководитель с «Ролью» «Наблюдатель» или «Контроль-группа» только смотрит.
+  assert.equal(joinRoleFor(director, { ...manager, permissionPreset: "observer" }), "head_chef");
+  assert.equal(joinRoleFor(director, { ...manager, permissionPreset: "control_group" }), "head_chef");
+  // Повар (раньше — с галкой «Разрешение менять настройки») руководителя не выдаёт.
+  assert.equal(joinRoleFor(director, { ...manager, role: "cook" }), "head_chef");
+});
+
+test("QR join route: no settings-flag lift, the creator's «Роль» (home «Роль» in a network) is passed", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("src/app/api/join/[token]/route.ts", "utf8");
+  assert.doesNotMatch(src, /canManageSettings/);
+  assert.match(src, /role: creatorElevated \? "manager" : creator\.role,/);
+  assert.match(
+    src,
+    /permissionPreset: creatorElevated\s*\? null\s*: creatorMember\s*\? memberPresetFor\(\{ permissionPreset: creator\.permissionPreset, homeRole: creator\.role \}\)\s*: creator\.permissionPreset,/,
+  );
 });
 
 test("a link from a dismissed, archived or unknown creator never gives the manager role", () => {
