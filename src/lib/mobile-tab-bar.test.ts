@@ -6,7 +6,7 @@ import { visibleNav, type NavActor, type NavFacts } from "./app-nav";
 import { getWebHomeHref } from "./role-access";
 import { activeMobileTab, journalsTabHref, mobileTabs } from "./mobile-tab-bar";
 
-const facts: NavFacts = { checklists: true, settingsPermissions: true };
+const facts: NavFacts = { checklists: true };
 const owner: NavActor = { role: "owner", permissionPreset: "admin" };
 const cook: NavActor = { role: "cook", permissionPreset: "cook" };
 

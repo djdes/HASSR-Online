@@ -43,8 +43,10 @@ async function isJournalDisabled(ctx: ApiCallContext, code: string): Promise<boo
   return code !== "" && (await getDisabledJournalCodes(ctx.orgId)).has(code);
 }
 
+// «Роль» ключа уже известна (`decideApiKeyOwner`): ACL не читает её из базы
+// заново, наблюдатель и контроль-группа только читают.
 function aclActor(ctx: ApiCallContext) {
-  return { id: ctx.actor.id, role: ctx.actor.role, isRoot: false };
+  return { id: ctx.actor.id, role: ctx.actor.role, isRoot: false, permissionPreset: ctx.actor.permissionPreset };
 }
 
 const dateField = z.string().max(10).describe("Дата YYYY-MM-DD; по умолчанию — сегодня в часовом поясе организации");

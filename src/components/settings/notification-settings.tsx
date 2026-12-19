@@ -70,6 +70,8 @@ export function NotificationSettings({
   useEffect(() => { feedback.current = t; }, [t]);
   const router = useRouter();
   const [isLinked, setIsLinked] = useState(false);
+  // Тумблеры открыты с любым каналом — Telegram, MAX или приложение WeSetup.
+  const [canConfigure, setCanConfigure] = useState(false);
   const [prefs, setPrefs] = useState<NotificationPrefs>({
     temperature: true,
     deviations: true,
@@ -92,6 +94,7 @@ export function NotificationSettings({
       })
       .then((data) => {
         setIsLinked(data.isLinked);
+        setCanConfigure(data.canConfigure ?? data.isLinked);
         setPrefs(data.prefs);
       })
       .catch(() => toast.error(feedback.current("loadError")))
@@ -106,6 +109,12 @@ export function NotificationSettings({
       });
       if (!res.ok) throw new Error();
       setIsLinked(false);
+      // Без Telegram тумблеры открыты, только если остался другой канал
+      // (MAX или приложение) — спрашиваем сервер заново.
+      const fresh = await fetch("/api/notifications/preferences")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      setCanConfigure(Boolean(fresh?.canConfigure));
       toast.success(feedback.current("unlinkedSuccess"));
       router.refresh();
     } catch {
@@ -306,9 +315,9 @@ export function NotificationSettings({
             <h3 className="text-[20px] font-semibold tracking-tight text-[#0b1024]">
               {t("typesTitle")}
             </h3>
-            {/* Пока Telegram не привязан, тумблеры неактивны — объясняем почему. */}
-            {isLinked ? null : (
-              <p className="mt-1 text-[14px] text-[#6f7282]">{t("typesUnlinked")}</p>
+            {/* Пока не подключён ни один канал, тумблеры неактивны — объясняем почему. */}
+            {canConfigure ? null : (
+              <p className="mt-1 text-[14px] text-[#6f7282]">{t("typesNoChannel")}</p>
             )}
           </div>
         </header>
@@ -320,7 +329,7 @@ export function NotificationSettings({
               <li
                 key={item.key}
                 className={`flex items-center justify-between gap-6 px-8 py-5 ${
-                  !isLinked ? "opacity-60" : ""
+                  !canConfigure ? "opacity-60" : ""
                 }`}
               >
                 <div className="flex items-start gap-4">
@@ -339,7 +348,7 @@ export function NotificationSettings({
                 <SwitchToggle
                   label={t(`preferences.${item.key}.label`)}
                   checked={value}
-                  disabled={!isLinked}
+                  disabled={!canConfigure}
                   onChange={(v) => handlePrefChange(item.key, v)}
                 />
               </li>

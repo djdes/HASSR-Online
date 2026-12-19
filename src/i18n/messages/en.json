@@ -16309,7 +16309,8 @@
       "invalidDecision": "Choose to approve or return for correction",
       "rejectionReason": "Give a reason for returning the journal (at least 3 characters)",
       "notVerifierTask": "This is not a review task",
-      "itemNotFound": "Checklist item not found"
+      "itemNotFound": "Checklist item not found",
+      "employeeUnavailable": "The employee on this task is deactivated, archived or view-only, so the task cannot be filled in."
     }
   },
   "printAgent": {
@@ -17964,7 +17965,7 @@
         "notConfigured": "You’re all set, {name}. The Mini App is not configured yet. Ask your manager to connect SETAP.",
         "managerPending": "👋 Hello, <b>{name}</b>!\n\n{hasPending, select, yes {📬 <b>{pending, plural, one {# task is open} other {# tasks are open}}</b> · <b>{employeesWithPending, plural, one {# employee has tasks} other {# employees have tasks}}</b>} other {✨ All tasks for today are complete. Have a great shift!}}\n\nYour workspace has logs, reports, staff and schedules. Tap the button to open it here in Telegram.",
         "managerButton": "🏠 Open workspace",
-        "readonlyBody": "👋 Hello, <b>{name}</b>!\n\nYou have read-only access: you can open logs, view reports and check shift schedules.\n\nTo get permission to fill in logs, contact your manager.",
+        "readonlyBody": "👋 Hello, <b>{name}</b>!\n\nYou have read-only access: you can open logs.\n\nTo get permission to fill in logs, contact your manager.",
         "readonlyButton": "📖 Open SETAP",
         "staffNextAction": "👋 <b>{name}</b>, your workspace is ready.\n\n🎯 Next action: <b>{action}</b>\n\nFill in logs with one tap right here in Telegram — no browser or paperwork needed.",
         "staffNoAction": "👋 <b>{name}</b>, your workspace is ready.\n\n✅ All required logs for today are complete. You can take a breath.\n\nFill in logs with one tap right here in Telegram — no browser or paperwork needed.",
@@ -18312,7 +18313,8 @@
       "lampJustOff": "The lamp was just switched off. Refresh the page.",
       "otherPoint": "This employee works at another site. Only employees of this site can record here.",
       "qrAccessOff": "QR access is turned off for this employee. A manager can turn it on in the employee card.",
-      "sensorLocked": "This journal is on sensor auto-fill — manual changes to readings are disabled."
+      "sensorLocked": "This journal is on sensor auto-fill — manual changes to readings are disabled.",
+      "readOnlyRole": "Your role is view-only, so you cannot fill in journals."
     }
   },
   "notificationSettings": {
@@ -18342,7 +18344,6 @@
     "stepDoneTitle": "Done",
     "stepDoneBody": "The bot will send <strong>a greeting and a button to open your workspace</strong>. The link code is valid for 15 minutes; refresh the page if it expires.",
     "typesTitle": "Notification types",
-    "typesUnlinked": "Available after connecting Telegram.",
     "preferences": {
       "temperature": {
         "label": "Temperature deviations",
@@ -18405,7 +18406,8 @@
       "locationHeading": "Location",
       "locationSwitchFailed": "Could not switch locations. Please try again."
     },
-    "quietEnabled": "Quiet hours on. Temperature deviations and incidents arrive immediately, everything else after the window."
+    "quietEnabled": "Quiet hours on. Temperature deviations and incidents arrive immediately, everything else after the window.",
+    "typesNoChannel": "Available after you connect Telegram, MAX or the WeSetup app."
   },
   "complaintRegister": {
     "title": "Complaint register",
@@ -18517,7 +18519,8 @@
       "greetingMorning": "Good morning",
       "greetingDay": "Good afternoon",
       "greetingEvening": "Good evening",
-      "fallbackName": "employee"
+      "fallbackName": "employee",
+      "controlGroupReadOnly": "Control group members only view and verify — changes are not available"
     },
     "shift": {
       "greeting": "🕓 <b>{greeting}, {name}!</b>",
@@ -24492,7 +24495,7 @@
       "withoutSelection": "You can connect locations later with a directory code in their settings.",
       "directoryNote": "The workspace will appear in the profile menu under “Workspace”. The “Create reference workspace” button stays available, so you can create more than one.",
       "moving": "{count, plural, one {# location will move} other {# locations will move}} from “{cabinetName}”; it will stop receiving menus and ingredients from that workspace.",
-      "emptyCabinet": "The new workspace starts with no menus or ingredients. Add them there, or grant someone access in Settings → Access rights → Reference workspaces by inviting them by email or choosing a staff member at a location.",
+      "emptyCabinet": "The new workspace starts with no menus or ingredients. Add them there, or grant someone access in My company → Office → Rights and access → Reference workspaces by inviting them by email or choosing a staff member at a location.",
       "tooMany": "A workspace can include no more than {max, number} locations.",
       "cancel": "Cancel",
       "create": "Create reference workspace",
@@ -24500,7 +24503,7 @@
     },
     "success": {
       "title": "Reference workspace “{cabinetName}” created",
-      "description": "It is in the profile menu under “Workspace”. Manage access in Settings → Access rights.",
+      "description": "It is in the profile menu under “Workspace”. Manage access in My company → Office → Rights and access.",
       "open": "Open"
     },
     "errors": {

@@ -474,7 +474,10 @@ async function executeAddStaff(
   const scope = await loadManagerPointScope(ctx.orgId, ctx.actor.id);
   const result = await createStaffMember(ctx.orgId, {
     ...(scope ? { ...input, buildingIds: scope.points } : input),
-    grantedBy: ctx.actor,
+    // Ранг — по домашней роли, если канал её знает: по ключу API в рабочей
+    // организации сети роль — `owner`, но заведующий дома руководителя не
+    // назначает. Сессия сайта — как раньше.
+    grantedBy: ctx.actor.homeRole != null ? { role: ctx.actor.homeRole, isRoot: ctx.actor.isRoot } : ctx.actor,
   });
   if (!result.ok) return result.code === "billing_free_limit"
     ? { ok: false, error: seatLimitReply(t, result, ctx.inApp === true), code: result.code }

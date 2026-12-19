@@ -2,11 +2,10 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { forgetSessionVersions } from "@/lib/session-version";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { userHasPermission } from "@/lib/permissions-server";
 import { canWriteJournal } from "@/lib/journal-acl";
-import { isObserverMember } from "@/lib/permission-presets";
-import { isManagementRole, getUserDisplayTitle } from "@/lib/user-roles";
+import { getUserDisplayTitle } from "@/lib/user-roles";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { getManagerScope, managerScopeUserWhere } from "@/lib/manager-scope";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
 import { journalDisplayName } from "@/lib/custom-names";
 import { parseDisabledCodes } from "@/lib/disabled-journals";
@@ -62,6 +61,7 @@ import {
   unlinkedView,
 } from "./bot-views";
 import { claimMaxInvite, issueMaxInvite, MAX_INVITE_TTL_DAYS, parseMaxInvitePayload } from "./invite";
+import { maxInviteRefusal } from "./policy";
 
 /**
  * Бот MAX без мини-сайта: меню, задачи дня, пошаговое заполнение журналов,
@@ -94,21 +94,34 @@ function dateLabel(timezone: string | null | undefined): string {
   return stampFor(timezone || "Europe/Moscow").date;
 }
 
-function isManager(ctx: Ctx): boolean {
-  if (isObserverMember(ctx.user)) return false;
-  return ctx.user.isRoot || ctx.user.canManageSettings || isManagementRole(ctx.actor.role);
+/** Раздел меню по «Роли» (`maxMenuPolicy`): сервер отказывает так же, как прячет кнопку. */
+function requireMenu(ctx: Ctx, part: "manager" | "invite"): void {
+  if (!ctx.policy[part]) throw new MaxError("Этот раздел доступен руководителю.", 403);
 }
 
-/** Заполнять из бота можно в своей организации и с правом заполнения. */
+/** Заполнять из бота можно в своей организации и не в режиме «только смотрит». */
 async function fillAccess(ctx: Ctx): Promise<{ ok: true } | { ok: false; note: string }> {
   if (ctx.user.isRoot) return { ok: false, note: "Вы вошли как администратор платформы: журналы заполняют сотрудники организации." };
   if (ctx.organizationId !== ctx.user.organizationId) return { ok: false, note: "Заполнять журналы из бота можно в своей организации. Здесь доступны сводка, напоминания и подключение сотрудников." };
-  if (!(await userHasPermission(ctx.user.id, "journals.fill"))) return { ok: false, note: "Заполнение журналов вам не назначено. Обратитесь к руководителю." };
+  if (!ctx.policy.fill) return { ok: false, note: "Ваша роль только смотрит и проверяет — журналы заполняют сотрудники." };
   return { ok: true };
 }
 
 function aclActor(ctx: Ctx) {
-  return { id: ctx.user.id, role: ctx.actor.role, isRoot: ctx.user.isRoot };
+  return { id: ctx.user.id, role: ctx.actor.role, isRoot: ctx.actor.isRoot, permissionPreset: ctx.actor.permissionPreset };
+}
+
+/**
+ * «Иерархия» (ManagerScope): не «Администратор» видит и зовёт только своих
+ * людей — как напоминания на сайте и сводки в Telegram. null — все.
+ */
+async function scopedPeople(ctx: Ctx) {
+  if (ctx.actor.admin) return null;
+  return managerScopeUserWhere(await getManagerScope(ctx.user.id, ctx.organizationId), ctx.user.id);
+}
+
+function rosterWhere(people: Awaited<ReturnType<typeof scopedPeople>>) {
+  return people ? { AND: [ORG_ROSTER_WHERE, people] } : ORG_ROSTER_WHERE;
 }
 
 async function displayNames(organizationId: string) {
@@ -176,7 +189,8 @@ async function menuScreen(ctx: Ctx): Promise<MaxView> {
     canFill: access.ok,
     fillNote: access.ok ? null : access.note,
     tasks,
-    manager: isManager(ctx),
+    manager: ctx.policy.manager,
+    canInvite: ctx.policy.invite,
     multipleOrganizations: orgs.length > 1,
   });
 }
@@ -309,6 +323,13 @@ async function saveFill(event: MaxEvent, identity: Identity, ctx: Ctx, state: Ma
     await saveState(identity.id, null);
     return respond(event, messageView("Форма журнала сейчас недоступна. Ничего не записано — попробуйте ещё раз."));
   }
+  // Права — на момент «Сохранить»: шаги живут до двух часов, за это время
+  // «Роль» или доступ к журналу могли поменять.
+  const access = await fillAccess(ctx);
+  if (!access.ok || !(await canWriteJournal(aclActor(ctx), state.code))) {
+    await saveState(identity.id, null);
+    return respond(event, messageView(access.ok ? `Заполнять «${state.name}» вам больше не разрешено — ничего не записано. Обратитесь к руководителю.` : access.note));
+  }
   const submission = fillSubmission(state, loaded.form);
   const token = mintQrFillToken("journal", `${state.orgId}:${state.code}`);
   // Забираем состояние до записи: повторное нажатие «Сохранить» ничего не продублирует.
@@ -419,10 +440,10 @@ async function pendingByEmployee(ctx: Ctx) {
   }
   // Руководитель точки видит и напоминает только по своим точкам (и общим)
   // и только своим людям; руководитель офиса — по всей компании.
-  const scope = await loadManagerPointScope(ctx.organizationId, ctx.user.id);
+  const [scope, people] = await Promise.all([loadManagerPointScope(ctx.organizationId, ctx.user.id), scopedPeople(ctx)]);
   const [allRows, name] = await Promise.all([
     db.journalObligation.findMany({
-      where: { organizationId: ctx.organizationId, dateKey, user: ORG_ROSTER_WHERE, ...documentWorkerScopeWhere(scope) },
+      where: { organizationId: ctx.organizationId, dateKey, user: rosterWhere(people), ...documentWorkerScopeWhere(scope) },
       select: { userId: true, status: true, journalCode: true, template: { select: { name: true } }, user: { select: { name: true, buildingIds: true, maxIdentity: { select: { privateChatId: true } } } } },
     }),
     displayNames(ctx.organizationId),
@@ -439,32 +460,28 @@ async function pendingByEmployee(ctx: Ctx) {
   return { total: rows.length, done: rows.filter((row) => row.status === "done").length, pending, scope };
 }
 
-async function requireManager(ctx: Ctx) {
-  if (!isManager(ctx)) throw new MaxError("Этот раздел доступен руководителю.", 403);
-}
-
 async function summaryScreen(ctx: Ctx): Promise<MaxView> {
-  await requireManager(ctx);
+  requireMenu(ctx, "manager");
   const [data, org] = await Promise.all([pendingByEmployee(ctx), db.organization.findUnique({ where: { id: ctx.organizationId }, select: { timezone: true } })]);
   const rows: SummaryRow[] = data.pending.map((entry) => ({ name: entry.name, journals: [...entry.journals.values()], inMax: entry.chatId !== null, self: entry.userId === ctx.user.id }));
-  return summaryView({ organizationName: ctx.organization.name, dateLabel: dateLabel(org?.timezone), total: data.total, done: data.done, rows });
+  return summaryView({ organizationName: ctx.organization.name, dateLabel: dateLabel(org?.timezone), total: data.total, done: data.done, rows, canInvite: ctx.policy.invite });
 }
 
 async function remindScreen(ctx: Ctx): Promise<MaxView> {
-  await requireManager(ctx);
+  requireMenu(ctx, "manager");
   const [data, integration] = await Promise.all([pendingByEmployee(ctx), db.maxOrganizationIntegration.findUnique({ where: { organizationId: ctx.organizationId }, select: { lastReminderAt: true, lastReminderByPoint: true } })]);
   const targets = data.pending.filter((entry) => entry.userId !== ctx.user.id);
   const reachable = targets.filter((entry) => entry.chatId).length;
   // Пауза — своя у области руководителя (точка или вся компания).
   const last = lastReminderFor(integration?.lastReminderByPoint, remindScopeKey(data.scope), integration?.lastReminderAt);
-  return remindConfirmView({ reachable, notInMax: targets.length - reachable, waitMinutes: reachable ? remindWaitMinutes(last) : null });
+  return remindConfirmView({ reachable, notInMax: targets.length - reachable, waitMinutes: reachable ? remindWaitMinutes(last) : null, canInvite: ctx.policy.invite });
 }
 
 async function sendReminders(ctx: Ctx): Promise<MaxView> {
-  await requireManager(ctx);
+  requireMenu(ctx, "manager");
   const data = await pendingByEmployee(ctx);
   const targets = data.pending.filter((entry) => entry.userId !== ctx.user.id && entry.chatId);
-  if (targets.length === 0) return remindConfirmView({ reachable: 0, notInMax: data.pending.length, waitMinutes: null });
+  if (targets.length === 0) return remindConfirmView({ reachable: 0, notInMax: data.pending.length, waitMinutes: null, canInvite: ctx.policy.invite });
   const now = new Date();
   await db.maxOrganizationIntegration.upsert({ where: { organizationId: ctx.organizationId }, create: { organizationId: ctx.organizationId }, update: {} });
   // Не чаще раза в 30 минут на область руководителя (точка или вся компания):
@@ -500,21 +517,30 @@ async function sendReminders(ctx: Ctx): Promise<MaxView> {
 }
 
 async function inviteScreen(ctx: Ctx, page: number): Promise<MaxView> {
-  await requireManager(ctx);
-  // Руководитель точки подключает только людей своих точек.
-  const scope = await loadManagerPointScope(ctx.organizationId, ctx.user.id);
+  requireMenu(ctx, "invite");
+  // Руководитель точки подключает только людей своих точек, не «Администратор» —
+  // только людей своей «Иерархии».
+  const [scope, people] = await Promise.all([loadManagerPointScope(ctx.organizationId, ctx.user.id), scopedPeople(ctx)]);
   const staff = (await db.user.findMany({
-    where: { organizationId: ctx.organizationId, ...ORG_ROSTER_WHERE },
-    select: { id: true, name: true, role: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true } }, maxIdentity: { select: { id: true } } },
+    where: { organizationId: ctx.organizationId, ...rosterWhere(people) },
+    select: { id: true, name: true, role: true, isRoot: true, canManageSettings: true, positionTitle: true, buildingIds: true, jobPosition: { select: { name: true } }, maxIdentity: { select: { id: true } } },
     orderBy: { name: "asc" },
   })).filter((user) => personInWorkerScope(scope, user.buildingIds));
-  const candidates = staff.filter((user) => !user.maxIdentity && user.id !== ctx.user.id).map((user) => ({ id: user.id, name: user.name, position: getUserDisplayTitle(user) || null }));
+  const open = staff.filter((user) => !user.maxIdentity && user.id !== ctx.user.id);
+  // В списке — только те, кого сервер даст подключить (`maxInviteRefusal`).
+  const owners = new Set(
+    (await db.account.findMany({ where: { ownerUserId: { in: open.map((user) => user.id) } }, select: { ownerUserId: true } })).map((row) => row.ownerUserId)
+  );
+  const candidates = open
+    .filter((user) => maxInviteRefusal(ctx.actor, { id: user.id, role: user.role, isRoot: user.isRoot === true, canManageSettings: user.canManageSettings === true, isAccountOwner: owners.has(user.id) }) === null)
+    .map((user) => ({ id: user.id, name: user.name, position: getUserDisplayTitle(user) || null }));
   return inviteListView({ candidates, connected: staff.filter((user) => user.maxIdentity).length, total: staff.length, page });
 }
 
 async function issueInvite(event: MaxEvent, ctx: Ctx, employeeId: string) {
-  await requireManager(ctx);
-  const invite = await issueMaxInvite({ organizationId: ctx.organizationId, employeeId, createdByUserId: ctx.user.id, scope: await loadManagerPointScope(ctx.organizationId, ctx.user.id) });
+  requireMenu(ctx, "invite");
+  const [scope, people] = await Promise.all([loadManagerPointScope(ctx.organizationId, ctx.user.id), scopedPeople(ctx)]);
+  const invite = await issueMaxInvite({ organizationId: ctx.organizationId, employeeId, actor: ctx.actor, scope, people });
   await db.auditLog.create({ data: { organizationId: ctx.organizationId, userId: ctx.user.id, userName: ctx.user.name, action: "max.invite", entity: "User", entityId: employeeId } }).catch(() => null);
   await respond(event, inviteIssuedView({ name: invite.employeeName, validDays: MAX_INVITE_TTL_DAYS }));
   await maxSend(event.chatId, inviteForwardText({ url: invite.url, code: invite.token, organizationName: ctx.organization.name }));
@@ -614,7 +640,7 @@ async function handleEvent(event: MaxEvent) {
       return respond(event, journalsView({ organizationName: ctx.organization.name, journals: await loadFillableJournals(ctx), page: payload.page }));
     }
     case "help":
-      return respond(event, helpView(isManager(ctx)));
+      return respond(event, helpView(ctx.policy.manager, ctx.policy.invite));
     case "summary":
       return respond(event, await summaryScreen(ctx));
     case "remind":

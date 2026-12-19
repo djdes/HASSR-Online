@@ -2,7 +2,6 @@ import { forbidden } from "next/navigation";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { loadControlGroup } from "@/lib/control-group.server";
 import { hasCapability } from "@/lib/permission-presets";
-import { sessionHasPermission } from "@/lib/permissions-server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { ControlGroupClient } from "@/components/staff/control-group-client";
@@ -20,14 +19,13 @@ export default async function ControlGroupPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
-  // Набор прав меняет администратор (как API); «Иерархию» открывает право из БД.
+  // Набор прав меняет администратор (как API); «Иерархию» — тоже он (AC15).
   const canManage = hasCapability(session.user, "admin.full");
-  const canNarrow = await sessionHasPermission(session, "settings.permissions");
   const { members, candidates } = await loadControlGroup(organizationId, session.user.id);
 
   return (
     <DomainMessagesBoundary namespaces={["staffPages", "staffManagement", "productionControl"]}>
-      <ControlGroupClient members={members} candidates={candidates} canManage={canManage} canNarrow={canNarrow} />
+      <ControlGroupClient members={members} candidates={candidates} canManage={canManage} canNarrow={canManage} />
     </DomainMessagesBoundary>
   );
 }

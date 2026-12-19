@@ -4,7 +4,7 @@ import { createTranslator } from "use-intl/core";
 import { resolveLocale, type Locale } from "@/i18n/locales";
 import { loadMessages, type Messages } from "@/i18n/messages";
 import { replyWithLoadedStartHome } from "@/lib/bot/handlers/start";
-import { db } from "@/lib/db";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 import { escapeHtml } from "@/lib/html-escape";
 import {
   buildMiniAppUrl,
@@ -31,10 +31,7 @@ export type ContactHandlerDeps = {
 };
 
 async function defaultLocaleForChat(chatId: string): Promise<Locale> {
-  const user = await db.user.findFirst({
-    where: { telegramChatId: chatId, isActive: true, archivedAt: null },
-    select: { locale: true, organization: { select: { locale: true } } },
-  });
+  const user = await resolveLinkedTelegramUser(chatId);
   return resolveLocale({
     authenticated: Boolean(user),
     userLocale: user?.locale,

@@ -1,0 +1,17 @@
+u-root [owner/auto]: via=home role=owner preset=auto settings=true manager=true invite=true fill=true | canManageMaxOrganization=true | orgs=3
+u-manager [manager/auto]: via=home role=manager preset=auto settings=true manager=true invite=true fill=true invite(manager)=ok invite(cook)=ok | canManageMaxOrganization=true | orgs=1
+u-owner [manager/auto]: via=home role=manager preset=auto settings=true manager=true invite=true fill=true invite(manager)=ok invite(cook)=ok | canManageMaxOrganization=true | orgs=1
+u-legacy_owner [owner/auto]: via=home role=owner preset=auto settings=true manager=true invite=true fill=true invite(manager)=ok invite(cook)=ok | canManageMaxOrganization=true | orgs=1
+u-head_chef [head_chef/auto]: via=home role=head_chef preset=auto settings=false manager=true invite=true fill=true invite(manager)=manager invite(cook)=ok | canManageMaxOrganization=false | orgs=1
+u-technologist [technologist/auto]: via=home role=technologist preset=auto settings=false manager=true invite=true fill=true invite(manager)=manager invite(cook)=ok | canManageMaxOrganization=false | orgs=1
+u-cook_auto [cook/auto]: via=home role=cook preset=auto settings=false manager=false invite=false fill=true invite(manager)=not_manager invite(cook)=not_manager | canManageMaxOrganization=false | orgs=1
+u-waiter [waiter/auto]: via=home role=waiter preset=auto settings=false manager=false invite=false fill=true invite(manager)=not_manager invite(cook)=not_manager | canManageMaxOrganization=false | orgs=1
+u-cashier [cook/cashier]: via=home role=cook preset=cashier settings=false manager=false invite=false fill=true invite(manager)=not_manager invite(cook)=not_manager | canManageMaxOrganization=false | orgs=1
+u-control_group [cook/control_group]: via=home role=cook preset=control_group settings=false manager=true invite=false fill=false invite(manager)=read_only invite(cook)=read_only | canManageMaxOrganization=false | orgs=1
+u-control_manager [cook/control_group]: via=home role=cook preset=control_group settings=false manager=true invite=false fill=false invite(manager)=read_only invite(cook)=read_only | canManageMaxOrganization=false | orgs=1
+u-observer [cook/observer]: via=home role=cook preset=observer settings=false manager=false invite=false fill=false invite(manager)=read_only invite(cook)=read_only | canManageMaxOrganization=false | orgs=1
+u-observer_manager [cook/observer]: via=home role=cook preset=observer settings=false manager=false invite=false fill=false invite(manager)=read_only invite(cook)=read_only | canManageMaxOrganization=false | orgs=1
+u-settings_cook [manager/admin]: via=home role=manager preset=admin settings=true manager=true invite=true fill=true invite(manager)=ok invite(cook)=ok | canManageMaxOrganization=true | orgs=1
+u-cook_admin_preset [manager/admin]: via=home role=manager preset=admin settings=true manager=true invite=true fill=true invite(manager)=ok invite(cook)=ok | canManageMaxOrganization=true | orgs=1
+u-net_owner [manager/auto]: via=home role=manager preset=auto settings=true manager=true invite=true fill=true | canManageMaxOrganization=true | orgs=1
+u-net_point_manager [manager/auto]: via=home role=manager preset=auto settings=true manager=true invite=true fill=true | canManageMaxOrganization=true | orgs=1

@@ -368,3 +368,121 @@ composition, not a default pick).
 ## R9-2 — Equipment-cleaning autofill kept a controller who no longer works there (REAL, not a regression, low)
 - Fix: the people query also requires `archivedAt: null`; the controller is kept only when the
   person still works and may verify (control group yes, observer no). Test case added.
+
+---
+
+# Phase 2 — readings (fixed before implementation, 2026-12-18)
+
+Design: workflow `phase2-design` (4 planners + completeness critic). Where the spec leaves a
+choice, Phase 2 takes the reading that gives **less** access and is the **same in every channel**.
+
+- **P2-A «HOME «Роль» kept».** In a regular member organization the acting «Роль» is the home
+  effective preset (`memberPresetFor` = `effectivePreset({permissionPreset, role: homeRole})`), on
+  the web session too (auth.ts session callback). A home head chef with an auto «Роль» therefore is
+  head chef (not «Администратор») in network organizations — the same as with an explicit head chef
+  «Роль». Master cabinets (directory) keep the raw preset as before.
+- **P2-B One actor.** `decideEffectiveActor` (`src/lib/effective-actor.ts`) is the only builder of
+  «who acts and what may they do» outside the web session; `loadEffectiveActor`
+  (`effective-actor.server.ts`) reads the DB for it. Its `managesWorkspace` = `isWorkspaceManager`
+  and `admin` = `canAdministerOrganization` (`role-access.ts`) — the two predicates every channel uses.
+- **P2-C Rank by home role.** Outside the web session, rank checks (MAX invites, API `add_employee`
+  `grantedBy`) use the home role, not the member role «owner».
+- **P2-D Master cabinet is not a channel workspace.** Membership in a directory organization stays
+  valid (AC10), but MAX does not offer it and API keys of such an organization answer 403
+  (`channelWorkspaceRefusal`).
+- **P2-E The «Разрешение менять настройки» flag is ignored** by Phase 2 code (Phase 1 folded it into
+  «Администратор» and the seed cleared it: 25 people, see Phase 1 deploy). Bot commands, ППК and
+  alert recipients count management by role and «Роль» only.
+- **P2-F Control group.** MAX: manager menu limited to «Сводка» / «Напомнить», reach limited by
+  «Иерархия» (ManagerScope) for non-admins, no invites, no settings, no filling. Telegram: no manager
+  commands, ППК or shift buttons (read-only); Telegram reminders for the control group are a
+  follow-up. Mini App: kind `supervisor` (verification tiles the server allows), mode `readonly`.
+- **P2-G Observer** has no manager menu anywhere; Mini App mode `readonly`.
+- **P2-H External / task-fill.** An explicit employee that is archived, inactive, ROOT or read-only
+  gets the existing «not found» answer. Task-fill verifier links and a TasksFlow verifier check are
+  follow-ups.
+- **P2-I «Права доступа».** Hierarchy, control group, access overview and nav move to
+  «Администратор»; `GET`/`PUT /api/organizations/permissions` → 410; `/settings/permissions`
+  redirects to `/settings/access`, which gains the master-cabinet access card; `permissions.ts` and
+  `permissions-server.ts` are deleted with a guard test.
+- **P2-J Alerts (AC18).** Recipients: home management by role (not read-only, not archived, active)
+  plus members allowed by `decideOrgMembership`; all go through `filterRecipientsByPlace`
+  (members count as company-wide) and `notificationPrefs`. Channels Telegram, app push, MAX
+  (`MaxIdentity.privateChatId`, only where the organization's MAX integration is on). One rule
+  `decideAlertDelivery`: «Отложить» → skip, quiet hours → defer (push and MAX too, not dropped),
+  urgent kinds → send now. Summaries and digests still never go to push (`organizationAlertPush`).
+  Members are not added to the bell or ППК lists. Member texts carry the organization name.
+  Notification settings open with any channel.
+- **P2-K Mini App reload.** The `/reports` crash is `window.location.reload()` before the document
+  finished loading (React #419); reload waits for `load`.
+
+# Phase 2 — verification round 1 (workflow `verify-phase2-r1`, wf_1fc4a05a-e6a)
+
+Result: AC10, AC11, AC12, AC13, AC14(a, c, d, e), AC15 PASS; AC18 FAIL, AC14 task-fill FAIL. Both
+findings were confirmed by the adversarial checker.
+
+## P2-R1-1 — Urgent «Выключено / нет показания» bell push waited for quiet hours (REAL, medium; AC18)
+A push-only manager (WeSetup app, no Telegram or MAX) with quiet hours got the night-time
+«Выключено / нет показания» alert only in the morning (and never while snoozed): the Telegram/MAX
+path is urgent (`temperature`), but home people get the push from the bell (`appPush: false`), and
+the bell push now follows `decideAlertDelivery` with the bell kind `qr-fill-off`, which is not urgent.
+Fix: `upsertNotification` / `notifyManagement` / `pushNotification` take an optional
+`deliveryKind` (push decides by `deliveryKind ?? kind`); `journal-fill-submit.ts` passes
+`deliveryKind: "temperature.qr-fill-off"`. Test: `org-alerts.test.ts`.
+
+## P2-R1-2 — Rooms-mode cleaning tasks skipped the row employee check (REAL, medium; AC14)
+`room::<room>::cleaner::<user>` row keys were not parsed by `extractEmployeeId`, so the task-fill
+page and the six write routes did not check the cleaner: an archived or read-only cleaner's link kept
+writing entries in their name. Fix: `taskFillRowEmployeeId(rowKey)` in `task-fill-employee.ts`
+(`extractEmployeeId` plus the rooms-mode cleaner; verifier `control::…` keys stay unchecked — the
+control group may verify, P2-H) used by `taskFillRowEmployeeRefusedResponse` and the page.
+Test: `task-fill-employee.test.ts`.
+
+## Round-1 notes kept as follow-ups (not defects of Phase 2)
+- Web guards of the retired codes use `hasCapability(session.user, "admin.full")` (nav/guard parity);
+  a view-level partner can open the hierarchy page but every write is refused — Phase 3 AC16.
+- Links to the admin-only hierarchy page from the journals-by-position hint and TasksFlow bulk
+  assign — Phase 3 AC17. Unused dictionary keys of the retired editor — later cleanup.
+- Telegram reminders for the control group, MAX for personal notices and ППК, TasksFlow `complete`
+  person check, task-fill verifier links, email crons filtering — recorded follow-ups.
+
+# Phase 2 — verification round 2 (workflow `verify-phase2-r2`, wf_5edf8787-17b)
+
+Result: AC18 PASS (P2-R1-1 confirmed, live end-to-end probe of the alert paths), AC14(a–e) PASS
+(P2-R1-2 confirmed). Two low findings, both confirmed by the adversarial checker:
+
+## P2-R2-1 — «Отвязать» left the notification toggles enabled until reload (REAL, low; AC18)
+`handleUnlink` in `notification-settings.tsx` set `isLinked=false` but not `canConfigure`, and
+`router.refresh()` keeps client state, so a person whose only channel was Telegram still saw
+enabled toggles and no «нет канала» hint until a reload (UI only: saving was never channel-gated).
+Fix: after unlinking, re-read `/api/notifications/preferences` and apply `canConfigure`.
+Test: `notification-prefs.test.ts`.
+
+## P2-R2-2 — Admin-edit gate of task-fill read the row employee differently from the page (REAL, low; AC14)
+With «правка выполненных записей только у руководителя» on, a rooms-mode task of a manager
+cleaner (`room::…::cleaner::<manager>`) showed «Изменить данные» on the page (which now uses
+`taskFillRowEmployeeId`), but `POST /api/task-fill/<id>` still read `extractEmployeeId` (null for
+`room::`) and answered 403 `adminEditOnly`. Fix: the gate and the fill-timing user use
+`taskFillRowEmployeeId`. Test: `task-fill-employee.test.ts`.
+
+## Round-2 notes kept as follow-ups (not defects of Phase 2)
+- Browser web push ignores quiet hours, but nothing writes `WebPushSubscription` (dead channel).
+- Health-QR «не допущен», UV lamp left on and compliance stage `urgent` are not urgent kinds, so
+  their bell push waits for the morning in quiet hours — decide with the owner whether they are urgent.
+- TasksFlow's own `POST /api/integrations/tasksflow/complete` does not check the row employee;
+  legacy pairs-mode cleaning row keys carry no employee id.
+
+# Phase 2 — verification round 3 (workflow `verify-phase2-r3`, wf_bfbb466f-44d)
+
+Fresh check of P2-R2-1 and P2-R2-2: both PASS, no regressions. The other five task-fill routes
+use the row key only for attribution; none has an admin-edit gate that could diverge from the page.
+
+# Phase 2 — CI on djdes/HASSR-Online#620
+
+## P2-CI-1 — E2E `manager-check` expected a home cook member to be a network-manager candidate
+The scenario added a person whose home role is cook with an `OrganizationMember` row in an
+account organization and expected him among the network-manager candidates. Phase 2 (AC10, P2-A)
+deliberately refuses such a membership everywhere (`decideOrgMembership`: only a master cabinet or
+home management). The scenario now uses a home manager for the positive case and adds two checks
+for the new rule: a home cook member is not offered and cannot be appointed (404). Local
+`npm run e2e:exchange`: 21/21 scenarios, 1038 checks passed (`raw/phase2-e2e-exchange.log`).

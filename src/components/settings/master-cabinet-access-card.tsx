@@ -23,7 +23,7 @@ export type AccessData = {
   organizations: AccessOrganization[];
 };
 
-/** «Права доступа» — `/api/settings/master-cabinets/access`; в самом кабинете — `/api/master/access`. */
+/** «Права и доступ» — `/api/settings/master-cabinets/access`; в самом кабинете — `/api/master/access`. */
 export const SETTINGS_ACCESS_ENDPOINT = "/api/settings/master-cabinets/access";
 type ApiResponse = {
   error?: string;
@@ -77,7 +77,7 @@ async function callAccessApi(
 }
 
 /**
- * «Права доступа → Мастер-кабинеты» (только владелец аккаунта): у каждого
+ * «Права и доступ → Мастер-кабинеты» (только владелец аккаунта): у каждого
  * кабинета свой список людей. Пригласить по почте — человек станет
  * сотрудником выбранной организации в группе «Мастер-кабинет»; дать доступ
  * сотруднику объекта — кабинет появится у него в меню профиля, его обычные
@@ -145,7 +145,7 @@ export function CabinetAccessBlock({
   onChange: (next: AccessData) => void;
   /**
    * Отказ по местам — общий тост с кнопкой тарифа. Только там, где страница
-   * тарифа открывается («Права доступа»); в самом мастер-кабинете она закрыта.
+   * тарифа открывается («Права и доступ»); в самом мастер-кабинете она закрыта.
    */
   billingToast?: boolean;
 }) {

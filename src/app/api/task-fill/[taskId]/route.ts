@@ -8,10 +8,12 @@ import {
 } from "@/lib/tasksflow-client";
 import { getAdapter } from "@/lib/tasksflow-adapters";
 import { buildCompletionValidator } from "@/lib/tasksflow-adapters/task-form";
-import { extractEmployeeId, rowKeyForTaskSubmission } from "@/lib/tasksflow-adapters/row-key";
+import { rowKeyForTaskSubmission } from "@/lib/tasksflow-adapters/row-key";
+import { taskFillRowEmployeeId } from "@/lib/task-fill-employee";
 import { toDateKey } from "@/lib/hygiene-document";
 import { isManagementRole } from "@/lib/user-roles";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { taskFillRowEmployeeRefusedResponse } from "@/lib/task-fill-employee.server";
 import {
   CCP_CORRECTIVE_ACTION_REQUIRED_ERROR,
   CCP_MONITORING_TEMPLATE_CODE,
@@ -103,6 +105,9 @@ export async function POST(
   // Организация закрыта после своих 14 дней — журналы в ней не ведутся (`org-trial.server.ts`).
   const locked = await orgLockedResponse(link.integration.organizationId);
   if (locked) return locked;
+  // Сотрудник строки отключён, в архиве или только смотрит — не пишем (AC14).
+  const unavailable = await taskFillRowEmployeeRefusedResponse({ organizationId: link.integration.organizationId, rowKey: link.rowKey }, db);
+  if (unavailable) return unavailable;
 
   const adapter = getAdapter(link.journalCode);
   if (!adapter) {
@@ -136,7 +141,7 @@ export async function POST(
       select: { requireAdminForJournalEdit: true },
     });
     if (org?.requireAdminForJournalEdit) {
-      const actorId = extractEmployeeId(link.rowKey);
+      const actorId = taskFillRowEmployeeId(link.rowKey);
       let actorRole: string | null = null;
       if (actorId) {
         const actor = await db.user.findUnique({
@@ -280,7 +285,7 @@ export async function POST(
       Math.min(30 * 60 * 1000, Date.now() - parsed.openedAt)
     );
     if (durationMs > 0) {
-      const actorId = extractEmployeeId(link.rowKey);
+      const actorId = taskFillRowEmployeeId(link.rowKey);
       db.formFillTiming
         .create({
           data: {

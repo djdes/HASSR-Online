@@ -2,6 +2,7 @@ import type { Composer, Context } from "grammy";
 import type { Session } from "next-auth";
 import { audit } from "@/lib/audit-helper";
 import { db } from "@/lib/db";
+import { linkedTelegramUserWhere } from "@/lib/bot/linked-user";
 import { isPlatformAdministrator, PLATFORM_SECTION_KEYS } from "@/lib/platform-access";
 import { getPlatformAdminRecipientChatIds } from "@/lib/platform-admin";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
@@ -191,7 +192,7 @@ function defaultDeps(): GglCallbackDeps {
   return {
     getAdminChatIds: () => getPlatformAdminRecipientChatIds(),
     findUserByChatId: chatId => db.user.findFirst({
-      where: { telegramChatId: chatId, isActive: true, archivedAt: null },
+      where: linkedTelegramUserWhere(chatId),
       select: { id: true, name: true, email: true, isRoot: true, platformSections: true },
       orderBy: [{ isRoot: "desc" }, { createdAt: "asc" }],
     }),

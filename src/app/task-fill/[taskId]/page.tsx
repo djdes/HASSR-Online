@@ -12,7 +12,7 @@ import { db } from "@/lib/db";
 import { prettifyKey, SYSTEM_FIELD_LABELS } from "@/lib/field-labels";
 import { verifyTaskFillToken } from "@/lib/task-fill-token";
 import { getAdapter } from "@/lib/tasksflow-adapters";
-import { extractEmployeeId } from "@/lib/tasksflow-adapters/row-key";
+import { TASK_FILL_EMPLOYEE_SELECT, taskFillEmployeeRefusal, taskFillRowEmployeeId } from "@/lib/task-fill-employee";
 import { isManagementRole } from "@/lib/user-roles";
 import { getOrgCustomNames } from "@/lib/org-custom-names";
 import { customJournalName } from "@/lib/custom-names";
@@ -359,21 +359,20 @@ export default async function TaskFillPage({
   const adapter = getAdapter(link.journalCode);
   if (!adapter) notFound();
 
+  // rowKey -> userId via shared helper (handles `employee-<id>`,
+  // `employee-<id>-time-HH:MM` for climate, и `freetask:<id>:<rand>`).
+  const rowEmployeeId = taskFillRowEmployeeId(link.rowKey);
   const [doc, employee, template] = await Promise.all([
     db.journalDocument.findUnique({
       where: { id: link.journalDocumentId },
       select: { id: true, title: true, dateFrom: true, dateTo: true },
     }),
-    (async () => {
-      // rowKey -> userId via shared helper (handles `employee-<id>`,
-      // `employee-<id>-time-HH:MM` for climate, и `freetask:<id>:<rand>`).
-      const userId = extractEmployeeId(link.rowKey);
-      if (!userId) return null;
-      return db.user.findUnique({
-        where: { id: userId },
-        select: { id: true, name: true, role: true, positionTitle: true },
-      });
-    })(),
+    rowEmployeeId
+      ? db.user.findUnique({
+          where: { id: rowEmployeeId },
+          select: { id: true, name: true, role: true, positionTitle: true, ...TASK_FILL_EMPLOYEE_SELECT },
+        })
+      : Promise.resolve(null),
     db.journalTemplate.findFirst({
       where: { code: link.journalCode },
       select: {
@@ -387,6 +386,18 @@ export default async function TaskFillPage({
     }),
   ]);
   if (!doc) notFound();
+  // Сотрудник строки отключён, в архиве или только смотрит — форму не
+  // показываем (те же правила, что у ручек записи, AC14).
+  if (rowEmployeeId && taskFillEmployeeRefusal(employee, link.integration.organizationId)) {
+    return (
+      <TaskFillErrorShell
+        title={t("page.invalidLink")}
+        message={t("errors.employeeUnavailable")}
+        returnUrl={returnUrl}
+        returnLabel={t("actions.return")}
+      />
+    );
+  }
 
   const sourceForm = adapter.getTaskForm
     ? await adapter.getTaskForm({

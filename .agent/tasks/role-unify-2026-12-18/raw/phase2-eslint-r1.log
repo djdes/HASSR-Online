@@ -1,0 +1,19 @@
+
+/home/user/HASSR-Online/scripts/test-changed.mjs
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+/home/user/HASSR-Online/src/app/api/mini/home/route.ts
+  58:9  warning  'fullAccess' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/lib/bot/start-home.ts
+  1:10  warning  'db' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/lib/external/dispatch.ts
+  203:10  warning  'monthRange' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/lib/public-api/mcp/handle-message.test.ts
+  62:52   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  62:106  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 6 problems (0 errors, 6 warnings)
+

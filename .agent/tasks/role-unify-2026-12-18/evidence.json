@@ -152,5 +152,116 @@
   "deviations": [
     "Session also ends for the actor when the old settings flag is dropped in the same save (AC2).",
     "Auto never promotes to Администратор; flag holders already in management keep their role (AC1/AC7, problems.md «Spec reading»)."
-  ]
+  ],
+  "phase2": {
+    "phase": "2 — «Мессенджеры и ключи»",
+    "branch": "claude/gracious-pascal-cw70jw",
+    "base": "origin/master 05c93d09b (merged with 143294ec9 before the PR)",
+    "verification_rounds": [
+      {
+        "round": 1,
+        "run": "wf_1fc4a05a-e6a",
+        "result": "AC10–AC13, AC14(a,c,d,e), AC15 PASS; AC18 FAIL, AC14 task-fill FAIL (2 confirmed)",
+        "fixes": "problems.md P2-R1-1, P2-R1-2"
+      },
+      {
+        "round": 2,
+        "run": "wf_5edf8787-17b",
+        "result": "AC18 PASS, AC14(a–e) PASS; 2 low confirmed findings",
+        "fixes": "problems.md P2-R2-1, P2-R2-2"
+      },
+      {
+        "round": 3,
+        "run": "wf_bfbb466f-44d",
+        "result": "P2-R2-1 PASS, P2-R2-2 PASS, no regressions",
+        "fixes": "none needed"
+      }
+    ],
+    "criteria": {
+      "AC10": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/org-membership.ts",
+          "src/lib/organization-access.ts",
+          "src/lib/auth.ts",
+          "src/lib/org-membership.test.ts",
+          "src/lib/org-membership-wiring.test.ts",
+          "src/lib/channel-parity.test.ts",
+          "raw/phase2-live-probe.txt"
+        ]
+      },
+      "AC11": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/public-api/key-owner.ts",
+          "src/lib/public-api/auth.ts",
+          "key-owner/registry/run-tool/handle-message tests",
+          "auth.db + tools.db tests with WESETUP_DB_TESTS=1"
+        ]
+      },
+      "AC12": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/max/policy.ts",
+          "src/lib/max/service.ts",
+          "src/lib/max/policy.test.ts",
+          "raw/phase2-max-probe.txt"
+        ]
+      },
+      "AC13": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/bot/linked-user.ts",
+          "src/lib/bot/manager-command-access.ts",
+          "src/lib/mini-role.ts",
+          "src/lib/mini-shell-cookie.ts",
+          "bot suite, mini-role.test.ts"
+        ]
+      },
+      "AC14": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/qr-fill-actor.ts",
+          "src/lib/journal-roster.ts",
+          "src/lib/task-fill-employee.ts",
+          "src/app/api/task-fill/[taskId]/route.ts",
+          "src/lib/external/dispatch.ts",
+          "src/lib/sensor-point.ts",
+          "task-fill-employee.test.ts (8/8)"
+        ]
+      },
+      "AC15": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/permissions-retired.test.ts",
+          "/api/organizations/permissions → 410",
+          "/settings/permissions → /settings/access"
+        ]
+      },
+      "AC18": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/management-recipients.ts",
+          "src/lib/org-alert-delivery.ts",
+          "src/lib/telegram-delivery-policy.ts",
+          "src/lib/notifications.ts",
+          "src/components/settings/notification-settings.tsx",
+          "org-alerts / notification-prefs tests"
+        ]
+      }
+    },
+    "commands": {
+      "typecheck": "exit 0 after round-2 fixes (raw/phase2-typecheck-r2.log) and after merging origin/master 143294ec9 (raw/phase2-typecheck-final.log)",
+      "pre_commit_full_suite": "pass=10110 fail=0 (escalated: 237 related test files)",
+      "test_gate_final": "raw/phase2-test-gate-final.log — npm run test:gate after merging origin/master 143294ec9, escalated (core src/lib/auth.ts), pass=10133 fail=0",
+      "test_gate_r1": "raw/phase2-test-gate-r1.log — pass=10092 fail=0",
+      "eslint_changed": "0 errors on 152 changed files (raw/phase2-eslint-r1.log)",
+      "i18n": "npm run i18n:locales, npm run i18n:types, generate-qr-fill-fallback after merge — no diff; i18n-types --check clean",
+      "live_probes": "raw/phase2-live-probe.txt, raw/phase2-max-probe.txt",
+      "e2e_exchange": "raw/phase2-e2e-exchange.log — npm run e2e:exchange on the local DB: 21/21 scenarios, 1038 checks passed (manager-check updated to the phase-2 membership rule, problems.md P2-CI-1)"
+    },
+    "deviations": [
+      "Phase 2 readings P2-A … P2-K (problems.md): home «Роль» in member organizations, master cabinet is not a channel workspace, canManageSettings ignored, control group / observer channel rules."
+    ]
+  }
 }

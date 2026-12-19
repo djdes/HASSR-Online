@@ -35,8 +35,8 @@ const cleaner: NavActor = { role: "cook", permissionPreset: "cleaner" };
 // Линейная роль, но пресет заведующей: проверяет задачи, видит команду.
 const verifyOnly: NavActor = { role: "cook", permissionPreset: "head_chef" };
 
-const noChecklists: NavFacts = { checklists: false, settingsPermissions: false };
-const withChecklists: NavFacts = { checklists: true, settingsPermissions: false };
+const noChecklists: NavFacts = { checklists: false };
+const withChecklists: NavFacts = { checklists: true };
 
 const DASHBOARD_DIR = join(process.cwd(), "src", "app", "(dashboard)");
 const MISSING_CATCH_ALL = "[...missing]";
@@ -322,7 +322,6 @@ test("правило proxy: линейному сотруднику закрыт
 
 /** Чем страница проверяет факт меню. */
 const FACT_GUARD_TOKENS: Record<Extract<NavAccess, { kind: "fact" }>["fact"], string> = {
-  settingsPermissions: "sessionHasPermission(",
   checklists: "hasJournalAccess(",
   accountNetwork: "loadNetworkSummary(",
 };
@@ -389,29 +388,46 @@ test("правило каждой вкладки и карточки повто�
   }
 });
 
-test("права и иерархия зависят от права settings.permissions, а не от роли", () => {
+test("«Иерархия» видна только Администратору (AC15: «Права доступа» сняты)", () => {
   const staff = NAV_SECTIONS.find((section) => section.key === "staff");
   const items = (staff?.menu ?? []).flatMap((group) => group.items);
-  // «Иерархия» — пункт меню по праву из БД.
   const hierarchy = items.find((item) => item.href === "/settings/staff-hierarchy");
   assert.ok(hierarchy);
-  const without: NavFacts = { checklists: false, settingsPermissions: false };
-  const withRight: NavFacts = { checklists: false, settingsPermissions: true };
-  assert.deepEqual(hierarchy.access, { kind: "fact", fact: "settingsPermissions" });
-  assert.equal(navAllows(manager, hierarchy.href, hierarchy.access, without), false);
-  assert.equal(navAllows(manager, hierarchy.href, hierarchy.access, withRight), true);
-  // «Права доступа» — не пункт и не вкладка, а подробный редактор пункта
-  // «Доступ и права»: блок со ссылкой на него страница показывает по тому
-  // же праву, что пускает саму страницу прав.
+  assert.deepEqual(hierarchy.access, { kind: "anyOf", capabilities: ["admin.full"] });
+  const observer: NavActor = { role: "owner", permissionPreset: "observer", observerSections: ["staff"] };
+  const controlGroupManager: NavActor = { role: "manager", permissionPreset: "control_group" };
+  const autoHeadChef: NavActor = { role: "head_chef", permissionPreset: null };
+  for (const [name, actor, allowed] of [
+    ["администратор", manager, true],
+    ["ROOT", root, true],
+    ["заведующий с «Ролью» «Администратор»", { role: "manager", permissionPreset: "admin" } as NavActor, true],
+    ["заведующая", headChef, false],
+    ["заведующая «по должности»", autoHeadChef, false],
+    ["наблюдатель", observer, false],
+    ["контроль-группа", controlGroupManager, false],
+    ["повар", cook, false],
+  ] as const) {
+    assert.equal(navAllows(actor, hierarchy.href, hierarchy.access, withChecklists), allowed, name);
+  }
+  // Страница «Иерархии» пускает по тому же правилу.
+  const hierarchyPage = readFileSync(pageFileFor("/settings/staff-hierarchy") ?? "", "utf8");
+  assert.match(hierarchyPage, /hasCapability\(session\.user, "admin\.full"\)/);
+  // «Права доступа» — не пункт, не вкладка и не редактор пункта «Права и доступ»:
+  // адрес только уводит на «Права и доступ».
   assert.ok(!items.some((item) => item.href === "/settings/permissions"));
   const officeItems = (NAV_SECTIONS.find((section) => section.key === "office")?.menu ?? []).flatMap((group) => group.items);
   const access = officeItems.find((item) => item.id === "access");
-  assert.ok(access?.match?.includes("/settings/permissions"));
-  const accessPage = readFileSync(pageFileFor("/settings/access") ?? "", "utf8");
-  const permissionsPage = readFileSync(pageFileFor("/settings/permissions") ?? "", "utf8");
-  for (const source of [accessPage, permissionsPage]) {
-    assert.match(source, /sessionHasPermission\(session, "settings\.permissions"\)/);
+  assert.ok(!access?.match?.includes("/settings/permissions"));
+  for (const actor of [root, owner, manager, headChef]) {
+    const hrefs = visibleNav(actor, withChecklists).flatMap((section) => [
+      section.rootHref,
+      ...section.tabs.map((tab) => tab.href),
+      ...(section.menu ?? []).flatMap((group) => group.items.flatMap((item) => [item.href, ...(item.tabs ?? []).map((tab) => tab.href)])),
+    ]);
+    assert.ok(!hrefs.includes("/settings/permissions"));
   }
+  const accessPage = readFileSync(pageFileFor("/settings/access") ?? "", "utf8");
+  assert.doesNotMatch(accessPage, /sessionHasPermission|settings\.permissions/);
   // Ссылка «Настроить наборы» — только с admin.full, как страница наборов.
   assert.match(accessPage, /hasCapability\(session\.user, "admin\.full"\)/);
   assert.match(readFileSync(pageFileFor("/settings/role-presets") ?? "", "utf8"), /"admin\.full"/);
@@ -589,7 +605,6 @@ test("у каждого раздела, кроме «Остального» и �
   assert.equal(access?.href, "/settings/access");
   assert.equal(access?.tabs, undefined);
   assert.deepEqual(access?.match, [
-    "/settings/permissions",
     "/settings/role-presets",
     "/settings/journal-access",
     "/settings/journals-by-position",
@@ -630,7 +645,7 @@ test("match пункта: карточки и подстраницы подсв�
   assert.equal(sectionForPath("/settings/journal-pipelines-tree/x")?.menuItemId, "setup");
   assert.equal(sectionForPath("/settings/journals/x/scope")?.menuItemId, "setup");
   assert.equal(sectionForPath("/settings/users/x/access")?.menuItemId, "users");
-  for (const editor of ["/settings/permissions", "/settings/role-presets", "/settings/journal-access", "/settings/journals-by-position"]) {
+  for (const editor of ["/settings/role-presets", "/settings/journal-access", "/settings/journals-by-position"]) {
     const place = sectionForPath(editor);
     assert.equal(place?.section, "office", editor);
     assert.equal(place?.menuItemId, "access", editor);
@@ -638,6 +653,10 @@ test("match пункта: карточки и подстраницы подсв�
     assert.equal(place?.ownerHref, "/settings/access", editor);
   }
   assert.equal(sectionForPath("/settings/access")?.menuItemId, "access");
+  // Снятые «Права доступа» (AC15) — скрытый путь «Офиса»: страница лишь уводит
+  // на «Права и доступ», пункт не подсвечивает.
+  assert.equal(sectionForPath("/settings/permissions")?.section, "office");
+  assert.equal(sectionForPath("/settings/permissions")?.menuItemId, null);
   assert.equal(sectionForPath("/settings/positions")?.menuItemId, "positions");
   assert.equal(sectionForPath("/settings/brakerage-commission")?.menuItemId, "commission");
   assert.equal(sectionForPath("/settings/haccp-group")?.menuItemId, "haccpGroup");
@@ -741,7 +760,7 @@ test("заведующая: пунктов только для admin.full нет
 });
 
 test("руководитель видит все пункты меню каждого раздела", () => {
-  const full: NavFacts = { checklists: true, settingsPermissions: true, accountNetwork: true };
+  const full: NavFacts = { checklists: true, accountNetwork: true };
   for (const section of NAV_SECTIONS) {
     const all = (section.menu ?? []).flatMap((group) => [
       ...(group.sections ?? []),
@@ -922,13 +941,13 @@ test("«Журналы» в режиме точки: «Журналы точек
 });
 
 test("«Нет доступа» на месте страницы: закрытые пункты меню — по роли, не по режиму точки", () => {
-  // Руководству с правом на права закрытых пунктов нет; без права из БД —
-  // закрыта только иерархия (её страница пускает по тому же праву).
-  // «Сеть» — по факту владельца аккаунта с двумя организациями и больше.
-  const allFacts: NavFacts = { checklists: true, settingsPermissions: true, accountNetwork: true };
+  // Администратору закрытых пунктов нет; «Сеть» — по факту владельца
+  // аккаунта с двумя организациями и больше. «Иерархия» идёт за «Ролью»
+  // «Администратор» (AC15), а не за фактом.
+  const allFacts: NavFacts = { checklists: true, accountNetwork: true };
   assert.deepEqual(deniedNavHrefs(owner, allFacts), []);
   assert.deepEqual(deniedNavHrefs(root, allFacts), []);
-  assert.deepEqual(deniedNavHrefs(owner, withChecklists), ["/settings/network", "/settings/staff-hierarchy"]);
+  assert.deepEqual(deniedNavHrefs(owner, withChecklists), ["/settings/network"]);
   // Повару закрыты разделы руководства, но не его баланс.
   const cookDenied = deniedNavHrefs(cook, noChecklists);
   for (const href of ["/production-control", "/settings/users", "/monitoring", "/inspection", "/verifications"]) {

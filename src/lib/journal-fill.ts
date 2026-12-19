@@ -1,7 +1,7 @@
 import { orderHubJournals } from "@/lib/hub-journals-order";
 import { buildingWhere } from "@/lib/building-scope";
 import { db } from "@/lib/db";
-import { ORG_ROSTER_WHERE, ORG_SIGNER_WHERE } from "@/lib/journal-roster";
+import { ORG_ROSTER_WHERE, ORG_SIGNER_WHERE, QR_ROSTER_WHERE, QR_SIGNER_WHERE } from "@/lib/journal-roster";
 import { filterByQrPoint, type QrPointScope } from "@/lib/qr-point-roster";
 import { qrRosterPosition } from "@/lib/point-assignments";
 import { isPerpetualDateTo, parseJournalPeriodsJson, resolveJournalPeriodKind } from "@/lib/journal-period";
@@ -250,9 +250,13 @@ export async function listFillEmployees(
   } = {}
 ): Promise<JournalFillEmployee[]> {
   // Бракеражи: сторонняя комиссия тоже выбирает себя на QR, чтобы подписать.
-  const base = options.includeCommission ? ORG_SIGNER_WHERE : ORG_ROSTER_WHERE;
+  // «Кто вы?» на QR — общий фильтр QR-списков: «Доступ к QR» включён и не
+  // «только смотрит».
+  const base = options.qrOnly
+    ? options.includeCommission ? QR_SIGNER_WHERE : QR_ROSTER_WHERE
+    : options.includeCommission ? ORG_SIGNER_WHERE : ORG_ROSTER_WHERE;
   const everyone = await db.user.findMany({
-    where: { organizationId: orgId, ...base, ...(options.qrOnly ? { qrAccess: true } : {}) },
+    where: { organizationId: orgId, ...base },
     select: { id: true, name: true, role: true, positionTitle: true, jobPosition: { select: { name: true } }, qrPinHash: true, buildingIds: true },
     orderBy: { name: "asc" },
   });

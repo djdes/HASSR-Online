@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { decideStaffTargetAction, isManagerLevelTarget, type StaffTargetFacts } from "@/lib/staff-target-guard";
 
 // Session roles: manager → "owner", head chef → "technologist", staff → "operator".
@@ -60,4 +62,13 @@ test("observer and control group only look — even PIN reading is refused", () 
 test("ROOT account is never touched by the organization; self is allowed", () => {
   assert.equal(decideStaffTargetAction(manager, target({ isRoot: true }), "edit"), "root");
   assert.equal(decideStaffTargetAction(headChef, target({ id: "h1", role: "head_chef" }), "access"), null);
+});
+
+test("one loader of target facts: the staff card on the site and MAX invites", () => {
+  const src = readFileSync(path.join(process.cwd(), "src/lib/staff-target-guard.server.ts"), "utf8");
+  assert.match(src, /export async function loadStaffTargetFacts\(\s*organizationId: string,\s*targetId: string\s*\): Promise<StaffTargetFacts \| null>/);
+  const refusal = src.slice(src.indexOf("export async function staffTargetRefusal"));
+  assert.match(refusal, /const facts = await loadStaffTargetFacts\(getActiveOrgId\(session\), targetId\);/);
+  assert.match(refusal, /decideStaffTargetAction\(session\.user, facts, kind\)/);
+  assert.match(readFileSync(path.join(process.cwd(), "src/lib/max/invite.ts"), "utf8"), /loadStaffTargetFacts\(/);
 });

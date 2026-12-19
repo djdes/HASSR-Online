@@ -144,3 +144,37 @@ export function miniShellSignInHref(nextPath: string | null | undefined): string
   if (nextPath === "/mini") return "/mini";
   return `/mini?next=${encodeURIComponent(nextPath)}`;
 }
+
+type LoadingDocument = { readonly readyState: string };
+type ReloadingWindow = {
+  location: { reload(): void };
+  addEventListener(type: "load", listener: () => void, options?: { once?: boolean }): void;
+  removeEventListener(type: "load", listener: () => void): void;
+};
+
+/**
+ * Перезагрузить страницу, когда документ догрузится (P2-K, 2026-12-18).
+ *
+ * Сторож оболочки снимает куку и перезагружает страницу, чтобы сервер
+ * нарисовал сайтовый хром. Перезагрузка посреди потоковой отрисовки
+ * (`/reports` грузится долго) обрывала поток, и React падал с ошибкой
+ * #419. Поэтому: документ готов — перезагружаем сразу, иначе — один раз
+ * по событию `load`. Возвращает отмену ожидания.
+ */
+export function reloadWhenLoaded(doc: LoadingDocument, win: ReloadingWindow): () => void {
+  if (doc.readyState === "complete") {
+    win.location.reload();
+    return () => {};
+  }
+  let pending = true;
+  const onLoad = () => {
+    if (!pending) return;
+    pending = false;
+    win.location.reload();
+  };
+  win.addEventListener("load", onLoad, { once: true });
+  return () => {
+    pending = false;
+    win.removeEventListener("load", onLoad);
+  };
+}

@@ -1,7 +1,11 @@
 import { db } from "@/lib/db";
 import { isOrganizationSilenced } from "@/lib/maintenance-mode.server";
 import { publishToUser } from "@/lib/live-events";
-import { sendMobilePushInBackground } from "@/lib/mobile-push";
+import { isMobilePushConfigured, sendMobilePushInBackground } from "@/lib/mobile-push";
+import { escapeHtml } from "@/lib/html-escape";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
+import { isUrgentKind, quietUntilFromPrefs } from "@/lib/quiet-hours";
+import { decideAlertDelivery, DEFERRED_STATUS } from "@/lib/telegram-delivery-policy";
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
 import { Prisma } from "@prisma/client";
 import { resolveLocale } from "@/i18n/locales";
@@ -80,8 +84,15 @@ export function asDismissedItemIds(raw: unknown): Set<string> {
  * десять раз подряд про одно и то же.
  */
 function pushNotification(args: NotificationMessageMetadata & {
+  organizationId: string;
   userId: string;
   kind: string;
+  /**
+   * Вид доставки для push, если он срочнее вида колокольчика (например,
+   * «Выключено / нет показания» — тревога температуры): тихие часы и
+   * «Отложить» его не держат. Не передан — `kind`.
+   */
+  deliveryKind?: string | null;
   title: string;
   dedupeKey: string;
   linkHref?: string | null;
@@ -91,16 +102,49 @@ function pushNotification(args: NotificationMessageMetadata & {
     try {
       const recipient = await db.user.findUnique({
         where: { id: args.userId },
-        select: { locale: true, organization: { select: { locale: true } } },
+        select: {
+          locale: true,
+          notificationPrefs: true,
+          organization: { select: { locale: true, timezone: true } },
+          mobileDevices: { where: { pushEnabled: true }, select: { id: true }, take: 1 },
+        },
       });
       const locale = resolveLocale({ authenticated: true, userLocale: recipient?.locale, organizationLocale: recipient?.organization.locale });
       const presenter = await notificationPresenter(locale);
       const presented = presenter.row(args);
       const title = presented.title;
       const body = presenter.pushBody(presented.items);
+      // Push в приложение — по тому же правилу, что Telegram и MAX (AC18):
+      // срочное сразу, «Отложить» — без push, тихие часы — push утром.
+      const now = new Date();
+      const deliveryKind = args.deliveryKind ?? args.kind;
+      const decision = decideAlertDelivery({
+        kind: deliveryKind,
+        prefs: recipient?.notificationPrefs,
+        now,
+        quietUntil: isUrgentKind(deliveryKind)
+          ? null
+          : quietUntilFromPrefs(recipient?.notificationPrefs, recipient?.organization.timezone, now),
+      });
       // Both transports are best-effort and remain independent.
       try {
-        sendMobilePushInBackground(args.userId, { title, body, url: toMiniUrl(args.linkHref), tag: args.dedupeKey }, "bell");
+        if (decision.action === "send") {
+          sendMobilePushInBackground(args.userId, { title, body, url: toMiniUrl(args.linkHref), tag: args.dedupeKey }, "bell");
+        } else if (decision.action === "defer" && isMobilePushConfigured() && recipient?.mobileDevices.length) {
+          // Отложенный push — строка `deferred` с пустым chatId (`flushDeferredDeliveries`).
+          await db.telegramLog.create({
+            data: {
+              chatId: "",
+              body: `${escapeHtml(title)}\n${escapeHtml(body)}`,
+              userId: args.userId,
+              organizationId: args.organizationId,
+              kind: args.kind,
+              status: DEFERRED_STATUS,
+              deliverAfter: decision.until,
+              attempts: 0,
+            },
+          });
+        }
       } catch (error) {
         console.error("[notifications] mobile push failed", error);
       }
@@ -137,6 +181,12 @@ export async function upsertNotification(args: NotificationMessageMetadata & {
   organizationId: string;
   userId: string;
   kind: string;
+  /**
+   * Вид доставки для push, если он срочнее вида колокольчика (например,
+   * «Выключено / нет показания» — тревога температуры): тихие часы и
+   * «Отложить» его не держат. Не передан — `kind`.
+   */
+  deliveryKind?: string | null;
   dedupeKey: string;
   title: string;
   linkHref?: string | null;
@@ -259,6 +309,12 @@ export function mergeNotificationItems(
 export async function notifyManagement(args: NotificationMessageMetadata & {
   organizationId: string;
   kind: string;
+  /**
+   * Вид доставки для push, если он срочнее вида колокольчика (например,
+   * «Выключено / нет показания» — тревога температуры): тихие часы и
+   * «Отложить» его не держат. Не передан — `kind`.
+   */
+  deliveryKind?: string | null;
   dedupeKey: string;
   title: string;
   linkHref?: string | null;
@@ -281,6 +337,8 @@ export async function notifyManagement(args: NotificationMessageMetadata & {
       archivedAt: null,
       // «Разрешение менять настройки» — тоже руководство (2026-09-22).
       OR: [{ role: { in: getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) } }, { canManageSettings: true }],
+      // Наблюдатель и контроль-группа только смотрят — тревог руководству не получают (AC18).
+      AND: [NOT_READ_ONLY_USER_WHERE],
     },
     select: { id: true, buildingIds: true },
   });
@@ -291,6 +349,7 @@ export async function notifyManagement(args: NotificationMessageMetadata & {
         organizationId: args.organizationId,
         userId: m.id,
         kind: args.kind,
+        deliveryKind: args.deliveryKind ?? null,
         dedupeKey: args.dedupeKey,
         title: args.title,
         messageKey: args.messageKey,

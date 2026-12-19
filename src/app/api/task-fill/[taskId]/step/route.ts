@@ -5,6 +5,7 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { verifyTaskFillToken } from "@/lib/task-fill-token";
 import { extractEmployeeId } from "@/lib/tasksflow-adapters/row-key";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { taskFillRowEmployeeRefusedResponse } from "@/lib/task-fill-employee.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,6 +91,9 @@ export async function POST(
   // Организация закрыта после своих 14 дней — журналы в ней не ведутся (`org-trial.server.ts`).
   const locked = await orgLockedResponse(link.integration.organizationId);
   if (locked) return locked;
+  // Сотрудник строки отключён, в архиве или только смотрит — не пишем (AC14).
+  const unavailable = await taskFillRowEmployeeRefusedResponse({ organizationId: link.integration.organizationId, rowKey: link.rowKey }, db);
+  if (unavailable) return unavailable;
 
   // Вытащим имя сотрудника для AuditLog'а — он покажет «Иванов И.И.»
   // вместо userId. Best-effort.

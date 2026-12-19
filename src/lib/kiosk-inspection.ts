@@ -1,13 +1,20 @@
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 
 /**
  * «Пришла проверка» на общем планшете (2026-12-14): кто может открыть
  * журналы проверяющему. Руководитель (полный доступ) и сотрудник с галкой
  * «Может менять настройки» — обычно заведующая. Повар не может: доступ
- * проверяющего — решение руководства.
+ * проверяющего — решение руководства. «Роль» «только смотрит» (наблюдатель,
+ * контроль-группа) — никогда, даже с руководящей ролью в базе (AC14).
  */
-export function canOpenInspectionFromKiosk(user: { role?: string | null; isRoot?: boolean | null; canManageSettings?: boolean | null }): boolean {
-  return hasFullWorkspaceAccess(user) || user.canManageSettings === true;
+export function canOpenInspectionFromKiosk(user: {
+  role?: string | null;
+  isRoot?: boolean | null;
+  canManageSettings?: boolean | null;
+  permissionPreset?: string | null;
+}): boolean {
+  return (hasFullWorkspaceAccess(user) || user.canManageSettings === true) && !isReadOnlyMember(user);
 }
 
 /** Ссылка проверяющему с планшета живёт сутки: на одну проверку. */

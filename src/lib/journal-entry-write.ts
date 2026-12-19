@@ -29,6 +29,11 @@ export type EntryWriteActor = {
   role: string;
   isRoot: boolean;
   name: string | null;
+  /**
+   * Роль дома — ранг при выдаче прав руководителя вне сайта (ключ API в
+   * рабочей организации сети, где роль — `owner`). Не передана — `role`.
+   */
+  homeRole?: string | null;
 };
 
 export type EntryWriteDoc = {

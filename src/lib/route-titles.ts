@@ -354,6 +354,13 @@ export function getRouteTitle(pathname: string, t?: RouteTitleTranslator): strin
   return t ? t(ROUTE_TITLE_KEYS[clean as keyof typeof ROUTE_TITLE_KEYS]) : ROUTE_TITLES[clean];
 }
 
+/**
+ * Снятые страницы: адрес лишь уводит на новую (`/settings/permissions` →
+ * «Права и доступ», AC15). Название остаётся — его видно, пока идёт переход, —
+ * но в соседи у крошек они не попадают.
+ */
+const RETIRED_ROUTES: ReadonlySet<string> = new Set(["/settings/permissions"]);
+
 /** Родительский путь: `/settings/buildings` → `/settings`, `/batches` → ``. */
 function parentOf(pathname: string): string {
   return pathname.slice(0, pathname.lastIndexOf("/"));
@@ -377,7 +384,7 @@ export function getSiblingRoutes(
   const clean = pathname.replace(/\/+$/, "") || "/";
   const parent = parentOf(clean);
   return Object.entries(ROUTE_TITLES)
-    .filter(([path]) => path !== clean && parentOf(path) === parent)
+    .filter(([path]) => path !== clean && parentOf(path) === parent && !RETIRED_ROUTES.has(path))
     .map(([path]) => ({ path, title: getRouteTitle(path, t)! }))
     .sort((a, b) => a.title.localeCompare(b.title, locale));
 }

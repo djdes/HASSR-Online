@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { assistantAddStaffSchema, executeProposedAction, prepareAction } from "@/lib/ai-assistant/actions";
 import { BILLING_LIMIT_CODE } from "@/lib/billing-period";
+import { STAFF_TARGET_ERRORS } from "@/lib/staff-target-guard";
 import { capList } from "../dates";
 import { loadManagerPointScope, personWorkerScopeWhere } from "@/lib/worker-point-scope";
 import { toolError, toolOk, type ApiTool } from "./types";
@@ -92,6 +93,9 @@ export const addEmployeeTool: ApiTool = {
   input: addEmployeeInput,
   rest: { method: "POST", path: "/employees" },
   async handler(input: z.infer<typeof addEmployeeInput>, ctx) {
+    // Наблюдатель и контроль-группа только смотрят — и по ключу тоже: отказ
+    // до любых запросов к базе, даже если `runTool` пропустил.
+    if (ctx.actor.readOnly) return toolError(403, STAFF_TARGET_ERRORS.read_only);
     const { allowDuplicate, ...staff } = input;
     if (!allowDuplicate) {
       const sameName = normalizeName(staff.fullName);

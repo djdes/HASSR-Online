@@ -30,7 +30,17 @@ test("инструменты публичного API на живой базе",
       orgId: org.id,
       orgName: org.name,
       timezone: "Europe/Moscow",
-      actor: { id: manager.id, role: "manager", isRoot: false, name: manager.name },
+      actor: {
+        id: manager.id,
+        role: "manager",
+        isRoot: false,
+        name: manager.name,
+        permissionPreset: null,
+        homeRole: "manager",
+        readOnly: false,
+        managesWorkspace: true,
+        admin: true,
+      },
       canManage: true,
       locale: "ru",
       baseUrl: "https://wesetup.ru",
@@ -172,7 +182,17 @@ test("инструменты публичного API на живой базе",
     const staffCtx: ApiCallContext = {
       ...ctx,
       keyName: "Ключ Анны",
-      actor: { id: anna.id, role: "cook", isRoot: false, name: anna.name },
+      actor: {
+        id: anna.id,
+        role: "cook",
+        isRoot: false,
+        name: anna.name,
+        permissionPreset: null,
+        homeRole: "cook",
+        readOnly: false,
+        managesWorkspace: false,
+        admin: false,
+      },
       canManage: false,
     };
     const staffCall = (name: string, args: unknown) => runTool(findTool(name)!, args, staffCtx);
@@ -231,6 +251,37 @@ test("инструменты публичного API на живой базе",
       assert.deepEqual(codes.includes("hygiene"), false);
       const read = await staffCall("get_journal_document", { documentId: hygieneDoc.id });
       assert.equal(read.ok ? 200 : read.status, 403);
+    });
+
+    await t.test("ключ контроль-группы (даже со старой ролью руководителя): читает, но не нанимает и не пишет", async () => {
+      const { authenticateApiKey } = await import("../auth");
+      const { bearer } = await import("../db-test-fixtures");
+      const checker = await fx.makeUser(org.id, { role: "manager", name: "Проверяющая Ольга" });
+      await fx.db.user.update({ where: { id: checker.id }, data: { permissionPreset: "control_group" } });
+      const key = await fx.makeKey(checker.id, org.id);
+      const auth = await authenticateApiKey(bearer(key.secret), { via: "mcp" });
+      assert.equal(auth.ok, true);
+      if (!auth.ok) return;
+      assert.equal(auth.ctx.canManage, false);
+      assert.equal(auth.ctx.actor.readOnly, true);
+      const checkerCtx = auth.ctx;
+      const checkerCall = (name: string, args: unknown) => runTool(findTool(name)!, args, checkerCtx);
+
+      const list = await checkerCall("list_journals", {});
+      assert.equal(list.ok, true, list.ok ? "" : list.error);
+      const before = await fx.db.user.count({ where: { organizationId: org.id } });
+      const hire = await checkerCall("add_employee", { fullName: "Посторонний Человек", jobPositionId: position.id });
+      assert.equal(hire.ok ? 200 : hire.status, 403);
+      assert.equal(await fx.db.user.count({ where: { organizationId: org.id } }), before);
+      const doc = await makeDoc(org.id, "hygiene");
+      const fill = await checkerCall("fill_journal_cells", {
+        documentId: doc.id,
+        employeeIds: [checker.id],
+        dates: [today],
+        values: { kind: "status", status: "day_off" },
+      });
+      assert.equal(fill.ok ? 200 : fill.status, 422);
+      assert.equal(await fx.db.journalDocumentEntry.count({ where: { documentId: doc.id } }), 0);
     });
   } finally {
     await fx.cleanup();

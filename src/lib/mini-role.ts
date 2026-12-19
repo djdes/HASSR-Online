@@ -1,18 +1,26 @@
 /**
  * Pure client/server-safe role resolver for the Telegram Mini App shell.
  *
- * Keeps role grouping, home route, and quick actions aligned with
- * `miniHomeHref`, `permission-presets`, `role-access`, and `permissions`.
+ * Режим и плитки — только по «Роли» сессии (решение 5 владельца,
+ * 2026-12-18): `isWorkspaceManager`, `isReadOnlyMember` и права пресета.
+ * «Права доступа» и голая роль из базы режим больше не решают. Плитки
+ * ведут только туда, куда пустят proxy и сама страница, — иначе человека
+ * перекидывает обратно (`?denied=`), и это выглядит как перезагрузка.
  */
 
 import { miniHomeHref, type MiniNavActor } from "@/app/mini/_lib/nav-items";
-import { hasCapability } from "@/lib/permission-presets";
-import { isManagerLikePermissions } from "@/lib/permissions";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { hasCapability, isReadOnlyMember } from "@/lib/permission-presets";
+import { isWorkspaceManager } from "@/lib/role-access";
 
 export type MiniRoleKind = "manager" | "supervisor" | "staff" | "readonly";
 
 export type MiniRoleGroup = "manager" | "staff";
+
+/**
+ * Режим данных приложения: `manager` — сводка и сверка всей организации,
+ * `staff` — свои задачи, `readonly` — только смотреть.
+ */
+export type MiniRoleMode = "manager" | "staff" | "readonly";
 
 export type MiniQuickActionIcon =
   | "ClipboardList"
@@ -43,6 +51,7 @@ export type MiniQuickAction = {
 export type ResolvedMiniRole = {
   kind: MiniRoleKind;
   group: MiniRoleGroup;
+  mode: MiniRoleMode;
   homeHref: string;
   quickActions: MiniQuickAction[];
 };
@@ -110,102 +119,66 @@ const ACTION_PROFILE: MiniQuickAction = {
   icon: "UserRound",
 };
 
-export function resolveMiniRole(
-  actor: MiniNavActor | null,
-  permissions?: ReadonlySet<string> | readonly string[] | null
-): ResolvedMiniRole {
+/**
+ * Единственный источник режима мини-приложения: /api/mini/session,
+ * /api/mini/home, вход по телефону, оболочка и профиль.
+ *
+ * Вид (`kind`) и режим (`mode`) решаются отдельно:
+ *   • руководство, которое ведёт кабинет и видит журналы, — `manager`;
+ *   • проверяющий (заведующая, контроль-группа) — `supervisor`: доска
+ *     контроля и проверки, которые сервер им разрешает;
+ *   • линейный сотрудник — `staff`; кто только смотрит и не проверяет —
+ *     `readonly`.
+ * Режим: `manager` — тем, кто ведёт кабинет (заведующая тоже), `readonly`
+ * — «Наблюдателю» и «Контроль-группе», остальным — `staff`.
+ */
+export function resolveMiniRole(actor: MiniNavActor | null): ResolvedMiniRole {
   if (!actor) {
     return {
       kind: "readonly",
       group: "staff",
+      mode: "readonly",
       homeHref: "/mini/today",
       quickActions: [ACTION_MY_TASKS, ACTION_PROFILE],
     };
   }
 
-  const permSet = permissions ? new Set<string>(permissions) : null;
   const homeHref = miniHomeHref(actor);
-  const isRoot = actor.isRoot === true;
+  const readOnly = isReadOnlyMember(actor);
+  const managesWorkspace = isWorkspaceManager(actor);
+  const canViewJournals = hasCapability(actor, "journals.view");
+  // Страницы /verifications и /control-board пускают по `tasks.verify`.
+  const canVerify = hasCapability(actor, "tasks.verify");
+  const mode: MiniRoleMode = managesWorkspace ? "manager" : readOnly ? "readonly" : "staff";
 
-  const presetCanViewJournals = hasCapability(actor, "journals.view");
-  const canViewJournals = permSet
-    ? isRoot || (presetCanViewJournals && permSet.has("journals.view"))
-    : presetCanViewJournals;
-
-  const isManagerLike =
-    isRoot ||
-    hasCapability(actor, "admin.full") ||
-    (permSet
-      ? isManagerLikePermissions(permSet, actor.role)
-      : hasFullWorkspaceAccess(actor) ||
-        hasCapability(actor, "staff.manage") ||
-        hasCapability(actor, "reports.view"));
-
-  if (canViewJournals && isManagerLike) {
+  if (managesWorkspace && canViewJournals) {
     const quickActions: MiniQuickAction[] = [ACTION_TODAY_JOURNALS];
-    if (!permSet || isRoot || hasCapability(actor, "tasks.verify")) {
-      quickActions.push(ACTION_VERIFICATIONS);
-    }
-    if (
-      !permSet ||
-      isRoot ||
-      permSet.has("staff.view") ||
-      permSet.has("staff.manage")
-    ) {
-      quickActions.push(ACTION_MANAGER_STAFF);
-    }
-    if (!permSet || isRoot || permSet.has("reports.view")) {
-      quickActions.push(ACTION_REPORTS);
-    }
-    return {
-      kind: "manager",
-      group: "manager",
-      homeHref,
-      quickActions,
-    };
+    if (canVerify) quickActions.push(ACTION_VERIFICATIONS);
+    // /settings/users и /reports: proxy и страница — только руководству.
+    quickActions.push(ACTION_MANAGER_STAFF, ACTION_REPORTS);
+    return { kind: "manager", group: "manager", mode, homeHref, quickActions };
   }
 
-  if (hasCapability(actor, "tasks.verify")) {
-    const quickActions: MiniQuickAction[] = [
-      ACTION_CONTROL_BOARD,
-      ACTION_VERIFICATIONS,
-    ];
-    if (!permSet || permSet.has("staff.view") || permSet.has("staff.manage")) {
-      quickActions.push(ACTION_SUPERVISOR_STAFF);
-    }
-    return {
-      kind: "supervisor",
-      group: "manager",
-      homeHref,
-      quickActions,
-    };
+  if (canVerify) {
+    const quickActions: MiniQuickAction[] = [ACTION_CONTROL_BOARD, ACTION_VERIFICATIONS];
+    // «Команда» целиком — руководству, которое ведёт кабинет (заведующая);
+    // контроль-группа проверяет, но людьми не управляет.
+    if (managesWorkspace) quickActions.push(ACTION_SUPERVISOR_STAFF);
+    return { kind: "supervisor", group: "manager", mode, homeHref, quickActions };
   }
 
-  const canFill = permSet
-    ? isRoot || permSet.has("journals.fill")
-    : hasCapability(actor, "mini.tasks") || canViewJournals;
-
-  if (canFill) {
+  if (!readOnly) {
     const quickActions: MiniQuickAction[] = [ACTION_MY_TASKS];
-    if (canViewJournals) {
-      quickActions.push(ACTION_JOURNALS);
-    }
+    if (canViewJournals) quickActions.push(ACTION_JOURNALS);
     quickActions.push(ACTION_PROFILE);
-    return {
-      kind: "staff",
-      group: "staff",
-      homeHref,
-      quickActions,
-    };
+    return { kind: "staff", group: "staff", mode, homeHref, quickActions };
   }
 
   return {
     kind: "readonly",
     group: "staff",
+    mode,
     homeHref,
-    quickActions: [
-      canViewJournals ? ACTION_JOURNALS : ACTION_MY_TASKS,
-      ACTION_PROFILE,
-    ],
+    quickActions: [canViewJournals ? ACTION_JOURNALS : ACTION_MY_TASKS, ACTION_PROFILE],
   };
 }

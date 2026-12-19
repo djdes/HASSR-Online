@@ -63,6 +63,18 @@ function fixture() {
   const compiledModule = { exports: {} as Record<string, unknown> };
   const mocks: Record<string, unknown> = {
     "@/lib/db": { db: mockedDb },
+    // Единственный поиск по чату (linked-user.ts) — с тем же where/select, но
+    // через подменённую базу.
+    "@/lib/bot/linked-user": (() => {
+      const linked = require("@/lib/bot/linked-user");
+      return {
+        ...linked,
+        resolveLinkedTelegramUser: async (chatId: number | string | null | undefined) =>
+          chatId === undefined || chatId === null
+            ? null
+            : mockedDb.user.findFirst({ where: linked.linkedTelegramUserWhere(String(chatId)), select: linked.LINKED_TELEGRAM_USER_SELECT }),
+      };
+    })(),
     "@/lib/role-access": require("@/lib/role-access"),
     "@/lib/journal-obligations": { getManagerObligationSummary: async () => ({ done: 0, total: 0, pending: 0, employeesWithPending: 0 }) },
     "@/lib/bot/scoped-obligation-summary": { scopedManagerObligationSummary: async () => ({ done: 0, total: 0, pending: 0, employeesWithPending: 0 }) },

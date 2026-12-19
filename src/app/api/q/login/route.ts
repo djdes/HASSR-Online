@@ -32,7 +32,9 @@ export async function POST(request: Request) {
   if (!user.qrPinHash) {
     return NextResponse.json({ error: "У вас ещё нет PIN — попросите руководителя выдать его в карточке сотрудника." }, { status: 403 });
   }
-  const actor = await resolveQrFillActor({ mode: "pin", organizationId: user.organizationId, employeeId: user.id, pin, includeCommission: true });
+  // Вход в кабинет — не запись журнала: «только смотрит» тоже входит (дальше
+  // кабинет сам решает по «Роли»).
+  const actor = await resolveQrFillActor({ mode: "pin", organizationId: user.organizationId, employeeId: user.id, pin, includeCommission: true, allowReadOnly: true });
   if (!actor.ok) return NextResponse.json({ error: actor.error }, { status: actor.status });
 
   await db.personalLoginToken.update({ where: { id: resolved.tokenId }, data: { lastUsedAt: new Date() } }).catch(() => null);

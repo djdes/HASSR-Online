@@ -15,7 +15,6 @@ const COMPANY_READS: Array<[string, RegExp]> = [
   ["src/app/api/settings/organization/export/route.ts", /isPointScoped\(auth\.session\.user\)/],
   ["src/app/api/settings/rpn-appendix/route.ts", /isPointScoped\(auth\.session\.user\)/],
   ["src/app/api/settings/external-token/route.ts", /isPointScoped\(session\.user\)/],
-  ["src/app/api/organizations/permissions/route.ts", /isPointScoped\(session\.user\)/],
   ["src/app/api/staff/control-group/route.ts", /isPointScoped\(session\.user\)/],
   ["src/app/api/settings/subscription/transition/route.ts", /isPointScoped\(session\.user\)/],
   ["src/app/api/settings/master-cabinet/route.ts", /isPointScoped\(session\.user\)/],

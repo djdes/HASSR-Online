@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { decideEffectiveActor } from "@/lib/effective-actor";
 import { maxMenuPolicy } from "@/lib/max/policy";
 
 // Ревью 2026-12-16: «Наблюдатель» читает в сессии как руководство (role
@@ -37,13 +38,29 @@ test("кабинет не показывает наблюдателю окна, 
 });
 
 test("бот MAX: наблюдатель не руководитель и не меняет настройки", () => {
-  assert.match(
-    source("src/lib/max/bot.ts"),
-    /function isManager\(ctx: Ctx\): boolean \{\s*if \(isObserverMember\(ctx\.user\)\) return false;/,
+  // Меню и отказы сервера — по одной политике (`maxMenuPolicy`), не по роли из базы.
+  const bot = source("src/lib/max/bot.ts");
+  assert.match(bot, /requireMenu\(ctx, "manager"\)/);
+  assert.match(bot, /requireMenu\(ctx, "invite"\)/);
+  assert.doesNotMatch(bot, /function isManager\b/);
+  // Членство в сети больше не делает «Администратором» насильно.
+  assert.doesNotMatch(
+    source("src/lib/max/service.ts"),
+    /permissionPreset:\s*isObserverMember\(user\)\s*\?\s*user\.permissionPreset\s*:\s*"admin"/,
   );
-  const observer = { isRoot: false, canManageSettings: true, permissionPreset: "observer", role: "owner" };
-  assert.equal(maxMenuPolicy(observer).settings, false);
-  assert.equal(maxMenuPolicy({ ...observer, permissionPreset: null }).settings, true);
+  assert.doesNotMatch(source("src/lib/max/service.ts"), /userHasPermission/);
+  const actor = (permissionPreset: string | null) =>
+    decideEffectiveActor({
+      user: { id: "u1", organizationId: "org", role: "owner", isRoot: false, permissionPreset },
+      organizationId: "org",
+      membership: { ok: true, via: "home", role: "owner", directory: false },
+    });
+  const observer = maxMenuPolicy(actor("observer"));
+  assert.equal(observer.settings, false);
+  assert.equal(observer.manager, false);
+  assert.equal(observer.invite, false);
+  assert.equal(observer.fill, false);
+  assert.equal(maxMenuPolicy(actor(null)).settings, true);
 });
 
 test("окно доступа: уход с роли «Наблюдатель» включает QR и в окне, сохранение сверяет с этим", () => {

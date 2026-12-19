@@ -32,7 +32,6 @@ const FORMER_HUB_HREFS = [
   "/settings/phone",
   "/settings/kiosk",
   "/settings/auto-journals",
-  "/settings/permissions",
   "/settings/schedule",
   "/settings/journal-access",
   "/settings/journal-responsibles",
@@ -97,8 +96,9 @@ function menuEditorHrefs(): string[] {
 }
 
 // «Сложность журналов» и «Нагрузка сотрудников» убраны (владелец, 2026-11-23): было 51.
-test("все 49 карточек бывшего хаба на месте — вкладкой, пунктом меню, редактором пункта или карточкой", () => {
-  assert.equal(FORMER_HUB_HREFS.length, 49);
+// «Права доступа» сняты (AC15, 2026-12-18): права задаёт «Роль» — было 49.
+test("все 48 карточек бывшего хаба на месте — вкладкой, пунктом меню, редактором пункта или карточкой", () => {
+  assert.equal(FORMER_HUB_HREFS.length, 48);
   const tabHrefs = navMenuHrefs();
   const editorHrefs = menuEditorHrefs();
   const cardHrefs = SETTINGS_CARDS.map((card) => card.href);
@@ -157,15 +157,15 @@ test("карточки сотрудников и точек стали пунк�
   ]) {
     assert.ok(menuOf("staff").includes(href), href);
   }
-  // «Доступ и права» (2026-10-18) — одна страница: прежние четыре страницы прав —
+  // «Доступ и права» (2026-10-18) — одна страница: прежние страницы прав —
   // её подробные редакторы (`match` пункта), ссылки на них стоят в её блоках.
   // С 2026-10-28 пункт — в «Офисе» (эскиз: «Офис → Права, доступ»).
+  // «Права доступа» сняты (AC15): ни редактора, ни ссылки.
   const access = (NAV_SECTIONS.find((section) => section.key === "office")?.menu ?? [])
     .flatMap((group) => group.items)
     .find((item) => item.id === "access");
   const accessPage = readFileSync(join(process.cwd(), "src", "components", "staff", "access-page-client.tsx"), "utf8");
   for (const href of [
-    "/settings/permissions",
     "/settings/role-presets",
     "/settings/journal-access",
     "/settings/journals-by-position",
@@ -173,6 +173,8 @@ test("карточки сотрудников и точек стали пунк�
     assert.ok(access?.match?.includes(href), href);
     assert.ok(accessPage.includes(`href="${href}"`), `ссылка на ${href} со страницы «Доступ и права»`);
   }
+  assert.ok(!access?.match?.includes("/settings/permissions"));
+  assert.ok(!accessPage.includes("/settings/permissions"));
   for (const href of ["/settings/print-agent", "/settings/kiosk", "/settings/products"]) {
     assert.ok(menuOf("points").includes(href), href);
   }

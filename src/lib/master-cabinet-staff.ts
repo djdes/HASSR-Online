@@ -15,7 +15,10 @@ import { MasterCabinetError } from "@/lib/master-cabinet-error";
 
 export const MASTER_CABINET_POSITION_NAME = "Мастер-кабинет";
 const MASTER_CABINET_POSITION_CATEGORY = "staff";
-/** Права группы по умолчанию: только главная — всё остальное владелец включит сам. */
+/**
+ * Права группы по умолчанию: только главная. Колонка `permissionsJson` не
+ * читается после AC15 (права задаёт «Роль»); запись оставлена до чистки схемы.
+ */
 const MASTER_CABINET_POSITION_PERMISSIONS = ["dashboard.view"];
 
 /** Группа «Мастер-кабинет» в организации — создаётся при первом приглашении. */

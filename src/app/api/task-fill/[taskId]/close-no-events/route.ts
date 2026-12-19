@@ -6,6 +6,7 @@ import { extractEmployeeId } from "@/lib/tasksflow-adapters/row-key";
 import { closeJournalForDay, documentBuildingId } from "@/lib/journal-close-events";
 import { TasksFlowError, tasksflowClientFor } from "@/lib/tasksflow-client";
 import { orgLockedResponse } from "@/lib/org-trial.server";
+import { taskFillRowEmployeeRefusedResponse } from "@/lib/task-fill-employee.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,6 +79,9 @@ export async function POST(
   // Организация закрыта после своих 14 дней — журналы в ней не ведутся (`org-trial.server.ts`).
   const locked = await orgLockedResponse(link.integration.organizationId);
   if (locked) return locked;
+  // Сотрудник строки отключён, в архиве или только смотрит — не пишем (AC14).
+  const unavailable = await taskFillRowEmployeeRefusedResponse({ organizationId: link.integration.organizationId, rowKey: link.rowKey }, db);
+  if (unavailable) return unavailable;
 
   // Resolve template + permission to close-no-events
   const template = await db.journalTemplate.findFirst({

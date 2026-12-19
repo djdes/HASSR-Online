@@ -18,7 +18,8 @@
  * 5. Undo by id stays inside the account the session works in: a person who manages X's network and
  *    owns Y, working in a Y organization, cannot undo X's transfer or exchange change (404 as «not
  *    found»); from an X organization the same undo works (review fix, finding 2).
- * 6. Removal and archiving revoke at once; a member of an account organization is a candidate too.
+ * 6. Removal and archiving revoke at once; a member of an account organization is a candidate too when
+ *    he is management at home (a home cook with a member row is not — role-unify 2026-12-18, phase 2).
  *
  *   npx tsx scripts/e2e/manager-check.ts
  */
@@ -464,11 +465,17 @@ async function main() {
   check("lost management role: exchange → 403", !(await exchangeAccessForSession(managerSession)).ok);
   await db.user.update({ where: { id: manager.id }, data: { role: "manager" } });
 
-  // Участник организации аккаунта (домашняя — другая компания) — тоже кандидат.
-  const invited = await makeUser(z.id, "invited", "Приглашённый Иван", "cook");
+  // Участник организации аккаунта (домашняя — другая компания) — тоже кандидат, если дома он
+  // руководитель: членство в чужой организации даёт только руководящая роль дома (decideOrgMembership,
+  // role-unify 2026-12-18, этап 2). Повар из другой компании с такой же строкой членства — не кандидат.
+  const memberCook = await makeUser(z.id, "member-cook", "Повар Пётр", "cook");
+  await db.organizationMember.create({ data: { userId: memberCook.id, organizationId: a.id, role: "manager" } });
+  const invited = await makeUser(z.id, "invited", "Приглашённый Иван", "manager");
   await db.organizationMember.create({ data: { userId: invited.id, organizationId: a.id, role: "manager" } });
   const view2 = await loadNetworkManagers(account.id);
   check("candidates: a member of A from another company is offered (A)", view2.candidates.some((c) => c.userId === invited.id && c.organizations.includes(a.name)), view2.candidates);
+  check("candidates: a home cook with a member row in A is not offered", !view2.candidates.some((c) => c.userId === memberCook.id), view2.candidates);
+  await refused("appoint a home cook member of A → 404", [404], () => appointNetworkManager(ownerActor, memberCook.id));
   await appointNetworkManager(ownerActor, invited.id);
   check("member appointed: role network_manager", (await accountRoleOf(invited.id, account.id)) === "network_manager");
   await db.organizationMember.deleteMany({ where: { userId: invited.id, organizationId: a.id } });

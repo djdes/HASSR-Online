@@ -2,7 +2,8 @@ import type { Composer, Context } from "grammy";
 import type { InlineKeyboardButton } from "grammy/types";
 import { getMiniAppBaseUrlFromEnv, buildMiniAppUrl } from "@/lib/journal-obligation-links";
 import { buildTelegramWebAppKeyboard } from "@/lib/telegram-web-app";
-import { db } from "@/lib/db";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
+import { botRightsFor } from "@/lib/bot/manager-command-access";
 import { resolveLocale } from "@/i18n/locales";
 import { loadMessages } from "@/i18n/messages";
 import { createTranslator } from "use-intl/core";
@@ -37,12 +38,10 @@ async function reply(
 
 async function shortcutCopy(ctx: Context) {
   const chatId = ctx.from?.id;
-  const linked = chatId === undefined ? null : await db.user.findFirst({
-    where: { telegramChatId: String(chatId), isActive: true, archivedAt: null },
-    select: { locale: true, organization: { select: { locale: true } } },
-  });
+  // Единый поиск бота: действующий и не в архиве.
+  const linked = chatId === undefined ? null : await resolveLinkedTelegramUser(chatId);
   const locale = resolveLocale({ authenticated: Boolean(linked), userLocale: linked?.locale, organizationLocale: linked?.organization.locale });
-  return { locale, messages: await loadMessages(locale) };
+  return { linked, locale, messages: await loadMessages(locale) };
 }
 
 export function registerShortcutHandlers(composer: Composer<Context>): void {
@@ -82,7 +81,18 @@ export function registerShortcutHandlers(composer: Composer<Context>): void {
   });
 
   composer.command("reports", async (ctx) => {
-    const { locale, messages } = await shortcutCopy(ctx);
+    const { linked, locale, messages } = await shortcutCopy(ctx);
+    // Отчёты (/reports) открываются только руководству, которое ведёт кабинет
+    // (proxy + страница). Остальным — тот же отказ, что у команд руководства,
+    // а не кнопка, после которой их перекинет обратно (2026-12-18).
+    if (!linked || botRightsFor(linked).home !== "manager") {
+      const denied = createTranslator({ locale, messages, namespace: "telegramManagerSummary.common" });
+      await ctx.reply(denied("notAuthorized"), {
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      });
+      return;
+    }
     const t = createTranslator({ locale, messages, namespace: "telegramShortcuts.reports" });
     await reply(
       ctx,

@@ -19,8 +19,7 @@ import {
   aclActorFromSession,
   getAllowedJournalCodes,
 } from "@/lib/journal-acl";
-import { getUserPermissions } from "@/lib/permissions-server";
-import { isManagerLikePermissions } from "@/lib/permissions";
+import { resolveMiniRole } from "@/lib/mini-role";
 import { getServerSession } from "@/lib/server-session";
 import { getManagerScope, getAssignableJournalCodes } from "@/lib/manager-scope";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
@@ -47,10 +46,9 @@ export async function GET() {
   // первая точка.
   const buildingContext = await loadBuildingContext(session);
   const pointId = viewedPointId(buildingContext);
-  const [allowedCodes, disabledCodes, perms, areas, scope] = await Promise.all([
+  const [allowedCodes, disabledCodes, areas, scope] = await Promise.all([
     getAllowedJournalCodes(actor),
     getDisabledJournalCodes(getActiveOrgId(session), pointId),
-    getUserPermissions(session.user.id),
     db.area.findMany({
       where: { organizationId: getActiveOrgId(session), lat: { not: null }, lng: { not: null }, ...areaPointWhere(pointId) },
       select: { id: true, name: true, lat: true, lng: true },
@@ -64,15 +62,13 @@ export async function GET() {
 
   const assignableCodes = getAssignableJournalCodes(scope, allowedCodes);
 
-  // Признак руководителя — общий с ботом и /api/mini/session
-  // (`isManagerLikePermissions`). Здесь раньше стояла своя копия через
-  // `dashboard.view`, и она отдавала экран руководителя линейному
-  // персоналу: это право есть у всех по умолчанию.
-  const isManagerLike =
-    session.user.isRoot === true ||
-    isManagerLikePermissions(perms, session.user.role);
-  const canFillJournals =
-    session.user.isRoot === true || perms.has("journals.fill");
+  // Режим — общий с /api/mini/session и оболочкой: `resolveMiniRole` по
+  // «Роли» сессии (2026-12-18). «Наблюдатель» и «Контроль-группа» только
+  // смотрят — без сводки и сверки всей организации; «Права доступа» режим
+  // больше не решают.
+  const { mode } = resolveMiniRole(session.user);
+  const isManagerLike = mode === "manager";
+  const canFillJournals = mode !== "readonly";
 
   const rawTemplates = await db.journalTemplate.findMany({
     where:
@@ -101,9 +97,6 @@ export async function GET() {
     organizationId: getActiveOrgId(session),
   };
 
-  // Expose resolved permissions so the client can gate UI without
-  // re-implementing the resolve chain.
-  const permissionList = Array.from(perms);
   // Точки: чип на главной и переключатель в профиле Mini App (П-3 —
   // зеркало пилюли в шапке сайта).
   const location = {
@@ -143,7 +136,6 @@ export async function GET() {
     return NextResponse.json({
       user,
       mode: "manager",
-      permissions: permissionList,
       location,
       summary,
       areas,
@@ -161,7 +153,6 @@ export async function GET() {
     return NextResponse.json({
       user,
       mode: "readonly",
-      permissions: permissionList,
       location,
       areas,
       all: templates.map((template) => ({
@@ -241,7 +232,6 @@ export async function GET() {
   return NextResponse.json({
     user,
     mode: "staff",
-    permissions: permissionList,
     location,
     areas,
     now: now.map((row) => {

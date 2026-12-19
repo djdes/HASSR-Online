@@ -9,7 +9,8 @@ import {
 import { authenticateExternalRequest } from "@/lib/external/auth";
 import { maybeCreateRealtimeCapa } from "@/lib/iot-violation-capa";
 import { buildingWhere } from "@/lib/building-scope";
-import { pickPointSigner, pickSensorDocuments, sensorRowKeys } from "@/lib/sensor-point";
+import { pickSensorDocuments, pickSensorSigner, sensorRowKeys } from "@/lib/sensor-point";
+import { ORG_SIGNER_WHERE } from "@/lib/journal-roster";
 import { orgLocalHour, pickColdSensorSlotKeys } from "@/lib/cold-sensor-autofill";
 import { orgTodayKey } from "@/lib/timezone";
 import { isUvLampEquipment } from "@/lib/uv-lamp";
@@ -154,15 +155,14 @@ export async function POST(request: Request) {
   const documentIds: string[] = [];
   if (targets.length > 0) {
     // Подписант (employeeId записи, FK) — ответственный документа или руководитель точки.
+    // Только живые сотрудники: активные, не в архиве, не ROOT (AC14).
     const orgUsers = await db.user.findMany({
-      where: { organizationId: orgId, isActive: true },
+      where: { organizationId: orgId, ...ORG_SIGNER_WHERE },
       select: { id: true, role: true, name: true, email: true, buildingIds: true, isRoot: true, permissionPreset: true },
     });
     for (const { doc } of targets) {
-      const responsible = doc.responsibleUserId
-        ? orgUsers.find((u) => u.id === doc.responsibleUserId)
-        : undefined;
-      const signer = responsible ?? pickPointSigner(orgUsers, doc.buildingId);
+      // Ответственный в архиве или «только смотрит» — подписывает человек точки.
+      const signer = pickSensorSigner(orgUsers, { responsibleUserId: doc.responsibleUserId, buildingId: doc.buildingId });
       if (!signer) continue;
       const existing = await db.journalDocumentEntry.findUnique({
         where: {

@@ -4,7 +4,9 @@ import path from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { db } from "@/lib/db";
-import { startShiftForUser } from "@/lib/bot/handlers/shift-gate";
+import { shiftGateReadOnlyError, startShiftForUser } from "@/lib/bot/handlers/shift-gate";
+import { OBSERVER_READ_ONLY_ERROR } from "@/lib/observer-access";
+import { CONTROL_GROUP_READ_ONLY_ERROR } from "@/lib/control-group-guard";
 
 /**
  * Старая кнопка «Начать смену» (2026-11-26). Раньше нажатие переводило
@@ -37,5 +39,13 @@ describe("сторож смен", () => {
     const route = readFileSync(path.join(process.cwd(), "src/app/api/cron/shift-watcher/route.ts"), "utf8");
     assert.match(route, /db\.workShift\.updateMany\(\{\s*where: \{ id: shift\.id, status: "scheduled" \},\s*data: \{ status: "absent" \},/);
     assert.doesNotMatch(route, /db\.workShift\.update\(\{\s*where: \{ id: shift\.id \},\s*data: \{ status: "absent" \}/);
+  });
+});
+
+describe("shiftGateReadOnlyError", () => {
+  it("отказывает тем, кто только смотрит, текстом сайта (2026-12-18)", () => {
+    assert.equal(shiftGateReadOnlyError({ readOnly: true, observer: true }), OBSERVER_READ_ONLY_ERROR);
+    assert.equal(shiftGateReadOnlyError({ readOnly: true, observer: false }), CONTROL_GROUP_READ_ONLY_ERROR);
+    assert.equal(shiftGateReadOnlyError({ readOnly: false, observer: false }), null);
   });
 });

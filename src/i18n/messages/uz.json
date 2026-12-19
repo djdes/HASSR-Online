@@ -16309,7 +16309,8 @@
       "invalidDecision": "Tasdiqlash yoki tuzatishga qaytarishni tanlang",
       "rejectionReason": "Qaytarish sababini yozing (kamida 3 belgi)",
       "notVerifierTask": "Bu tekshirish vazifasi emas",
-      "itemNotFound": "Nazorat ro‘yxati bandi topilmadi"
+      "itemNotFound": "Nazorat ro‘yxati bandi topilmadi",
+      "employeeUnavailable": "Bu vazifadagi xodim o‘chirilgan, arxivda yoki faqat ko‘rish rejimida — vazifani to‘ldirib bo‘lmaydi."
     }
   },
   "printAgent": {
@@ -17964,7 +17965,7 @@
         "notConfigured": "Tayyor, {name}. Mini-ilova hali sozlanmagan. Rahbaringizdan SETAP’ni ulashni so‘rang.",
         "managerPending": "👋 Salom, <b>{name}</b>!\n\n{hasPending, select, yes {📬 <b>{pending, plural, other {# ta vazifa ochiq}}</b> · <b>{employeesWithPending, plural, other {# nafar xodimning vazifasi bor}}</b>} other {✨ Bugungi barcha vazifalar bajarildi. Smenangiz yaxshi o‘tsin!}}\n\nKabinetda jurnallar, hisobotlar, xodimlar va smena jadvallari bor. Uni shu yerda, Telegram’da ochish uchun tugmani bosing.",
         "managerButton": "🏠 Kabinetni ochish",
-        "readonlyBody": "👋 Salom, <b>{name}</b>!\n\nSizda faqat ko‘rish huquqi bor: jurnallarni ochishingiz, hisobotlar va smena jadvalini ko‘rishingiz mumkin.\n\nJurnallarni to‘ldirish huquqini olish uchun rahbaringizga murojaat qiling.",
+        "readonlyBody": "👋 Salom, <b>{name}</b>!\n\nSizda faqat ko‘rish huquqi bor: jurnallarni ochishingiz mumkin.\n\nJurnallarni to‘ldirish huquqini olish uchun rahbaringizga murojaat qiling.",
         "readonlyButton": "📖 SETAP’ni ochish",
         "staffNextAction": "👋 <b>{name}</b>, kabinetingiz tayyor.\n\n🎯 Keyingi vazifa: <b>{action}</b>\n\nJurnallarni brauzer va qog‘ozsiz, shu Telegram’da bir bosishda to‘ldiring.",
         "staffNoAction": "👋 <b>{name}</b>, kabinetingiz tayyor.\n\n✅ Bugungi barcha majburiy jurnallar to‘ldirilgan.\n\nJurnallarni brauzer va qog‘ozsiz, shu Telegram’da bir bosishda to‘ldiring.",
@@ -18312,7 +18313,8 @@
       "lampJustOff": "Chiroq hozirgina o‘chirildi. Sahifani yangilang.",
       "otherPoint": "Bu xodim boshqa nuqtada ishlaydi — bu yerga ushbu nuqta xodimlari yozadi.",
       "qrAccessOff": "Xodim uchun QR orqali kirish o‘chirilgan. Uni rahbar xodim kartasida yoqishi mumkin.",
-      "sensorLocked": "Jurnal datchikdan avtomatik to‘ldirishga o‘tkazilgan — ko‘rsatkichlarni qo‘lda o‘zgartirish mumkin emas."
+      "sensorLocked": "Jurnal datchikdan avtomatik to‘ldirishga o‘tkazilgan — ko‘rsatkichlarni qo‘lda o‘zgartirish mumkin emas.",
+      "readOnlyRole": "Rolingiz faqat ko‘rish uchun — jurnallarni to‘ldirib bo‘lmaydi."
     }
   },
   "notificationSettings": {
@@ -18342,7 +18344,6 @@
     "stepDoneTitle": "Tayyor",
     "stepDoneBody": "Bot <strong>salomlashuv xabari va kabinetni ochish tugmasini</strong> yuboradi. Ulash kodi 15 daqiqa amal qiladi; muddati tugasa, sahifani yangilang.",
     "typesTitle": "Bildirishnoma turlari",
-    "typesUnlinked": "Telegram ulangandan so‘ng faollashadi.",
     "preferences": {
       "temperature": {
         "label": "Harorat og‘ishlari",
@@ -18405,7 +18406,8 @@
       "locationHeading": "Joylashuv",
       "locationSwitchFailed": "Joylashuvni almashtirib bo‘lmadi. Yana bir bor urinib ko‘ring."
     },
-    "quietEnabled": "Sokin soatlar yoqildi. Harorat og‘ishlari va hodisalar darhol, qolganlari oynadan keyin keladi."
+    "quietEnabled": "Sokin soatlar yoqildi. Harorat og‘ishlari va hodisalar darhol, qolganlari oynadan keyin keladi.",
+    "typesNoChannel": "Telegram, MAX yoki WeSetup ilovasi ulangandan so‘ng faollashadi."
   },
   "complaintRegister": {
     "title": "Shikoyatlarni ro‘yxatga olish jurnali",
@@ -18517,7 +18519,8 @@
       "greetingMorning": "Xayrli tong",
       "greetingDay": "Xayrli kun",
       "greetingEvening": "Xayrli kech",
-      "fallbackName": "xodim"
+      "fallbackName": "xodim",
+      "controlGroupReadOnly": "Nazorat guruhi faqat ko‘radi va tekshiradi — o‘zgartirish mumkin emas"
     },
     "shift": {
       "greeting": "🕓 <b>{greeting}, {name}!</b>",
@@ -24492,7 +24495,7 @@
       "withoutSelection": "Obyektlarni keyin ularning sozlamalaridagi ma’lumotnoma kodi orqali ulashingiz mumkin.",
       "directoryNote": "Kabinet profil menyusidagi “Kabinet” bo‘limida ko‘rinadi. “Ma’lumotnoma kabinetini yaratish” tugmasi qoladi, shuning uchun bir nechta kabinet yaratishingiz mumkin.",
       "moving": "“{cabinetName}” kabinetidan {count, plural, one {# ta obyekt} other {# ta obyekt}} ko‘chadi; u yerdan menyu va xomashyo endi kelmaydi.",
-      "emptyCabinet": "Yangi kabinetda menyu va xomashyo hozircha yo‘q. Ularni o‘zingiz qo‘shing yoki Sozlamalar → Kirish huquqlari → Ma’lumotnoma kabinetlari bo‘limida email orqali taklif yuborib yoki obyekt xodimini tanlab kimgadir ruxsat bering.",
+      "emptyCabinet": "Yangi kabinetda menyu va xomashyo hozircha yo‘q. Ularni o‘zingiz qo‘shing yoki Mening kompaniyam → Ofis → Huquqlar va kirish → Ma’lumotnoma kabinetlari bo‘limida email orqali taklif yuborib yoki obyekt xodimini tanlab kimgadir ruxsat bering.",
       "tooMany": "Bitta kabinetga ko‘pi bilan {max, number} ta obyekt ulash mumkin.",
       "cancel": "Bekor qilish",
       "create": "Ma’lumotnoma kabinetini yaratish",
@@ -24500,7 +24503,7 @@
     },
     "success": {
       "title": "“{cabinetName}” ma’lumotnoma kabineti yaratildi",
-      "description": "U profil menyusidagi “Kabinet” bo‘limida. Boshqalarga ruxsatni Sozlamalar → Kirish huquqlarida boshqaring.",
+      "description": "U profil menyusidagi “Kabinet” bo‘limida. Boshqalarga ruxsatni Mening kompaniyam → Ofis → Huquqlar va kirish bo‘limida boshqaring.",
       "open": "Ochish"
     },
     "errors": {

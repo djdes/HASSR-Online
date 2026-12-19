@@ -608,7 +608,8 @@ function defaultDeps(): Deps {
       findColdEquipmentResponsible({ organizationId, documentId, equipmentId }),
 
     notifyResponsible: async (userId, text) => {
-      await notifyEmployee(userId, text);
+      // Срочное (AC18): ни «Отложить», ни тихие часы не держат.
+      await notifyEmployee(userId, text, undefined, { delivery: { kind: "temperature.deviation" } });
     },
 
     notifyManagement: async (organizationId, text, place) => {

@@ -153,8 +153,8 @@ const CANDIDATES_MAX = 500;
 /**
  * Все, у кого сейчас полный доступ в рабочих организациях аккаунта, кроме
  * владельца: руководители всей компании дома (не руководители точки) и
- * участники организаций. Те же правила, что `hasFullAccessInAccount`, одним
- * проходом.
+ * участники организаций, которые дома — руководство. Те же правила, что
+ * `hasFullAccessInAccount`, одним проходом.
  */
 async function eligiblePeople(accountId: string, ownerUserId: string): Promise<Map<string, NetworkManagerPerson>> {
   const orgs = await db.organization.findMany({
@@ -173,7 +173,7 @@ async function eligiblePeople(accountId: string, ownerUserId: string): Promise<M
     }),
     db.organizationMember.findMany({
       where: { organizationId: { in: orgIds }, user: activeUser },
-      select: { organizationId: true, user: { select: { id: true, name: true, email: true } } },
+      select: { organizationId: true, user: { select: { id: true, name: true, email: true, role: true } } },
     }),
   ]);
 
@@ -200,7 +200,12 @@ async function eligiblePeople(accountId: string, ownerUserId: string): Promise<M
     if (scoped) continue;
     add(user, user.organizationId);
   }
-  for (const member of members) add(member.user, member.organizationId);
+  for (const member of members) {
+    // Участие в рабочей организации в силе, только пока человек дома —
+    // руководство (`decideOrgMembership`): понизили — не кандидат.
+    if (!isManagementRole(member.user.role)) continue;
+    add(member.user, member.organizationId);
+  }
   return people;
 }
 

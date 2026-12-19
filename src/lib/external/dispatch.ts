@@ -9,7 +9,7 @@ import { isOfficeBuilding, withBuildingSuffix, workBuildingsForUser } from "@/li
 import { officeJournalTarget } from "@/lib/office-journals";
 import { staffAtBuildingWhere, worksAtBuilding } from "@/lib/building-settings";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
-import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
+import { NOT_READ_ONLY_USER_WHERE, isReadOnlyMember } from "@/lib/permission-presets";
 import { mergeConfigPatch } from "@/lib/external/config-patch";
 import { resolveExternalEntryPoint } from "@/lib/external/entry-point";
 import {
@@ -233,6 +233,21 @@ function toStrictRoleUsers(users: EmployeeRecord[]): StrictRoleUser[] {
 
 function uniqueByLowerName<T extends { name: string }>(items: T[]) {
   return new Map(items.map((item) => [item.name.trim().toLowerCase(), item] as const));
+}
+
+/**
+ * От чьего имени внешний токен может писать строку (AC14, 2026-12-18):
+ * активный, не в архиве, не ROOT и не «только смотрит» — те же правила, что
+ * у сотрудника по умолчанию (`pickDefaultEmployeeId`). Явно присланный id
+ * другого человека получает тот же ответ, что неизвестный (без утечки).
+ */
+export function externalEmployeeAllowed(user: {
+  isActive?: boolean | null;
+  archivedAt?: Date | null;
+  isRoot?: boolean | null;
+  permissionPreset?: string | null;
+}): boolean {
+  return user.isActive !== false && !user.archivedAt && user.isRoot !== true && !isReadOnlyMember(user);
 }
 
 async function pickDefaultEmployeeId(organizationId: string, buildingId: string | null = null): Promise<string | null> {
@@ -845,6 +860,7 @@ export async function dispatchExternalEntries(params: {
       // Ответственный по умолчанию пропускает «смотрящих» (2026-12-18).
       permissionPreset: true,
       isRoot: true,
+      archivedAt: true,
       jobPosition: { select: { name: true } },
       buildingIds: true,
     },
@@ -852,7 +868,9 @@ export async function dispatchExternalEntries(params: {
   });
   const employeesById = new Map(allUsers.map((u) => [u.id, u]));
   for (const entry of normalized) {
-    if (!employeesById.has(entry.employeeId)) {
+    // Архивный, ROOT или «только смотрит» — как неизвестный (AC14).
+    const employee = employeesById.get(entry.employeeId);
+    if (!employee || !externalEmployeeAllowed(employee)) {
       return { ok: false, httpStatus: 404, error: `employee not found in org: ${entry.employeeId}` };
     }
   }

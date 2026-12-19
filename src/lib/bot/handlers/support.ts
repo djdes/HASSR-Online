@@ -1,5 +1,6 @@
 import type { Composer, Context } from "grammy";
 import { db } from "@/lib/db";
+import { linkedTelegramUserWhere } from "@/lib/bot/linked-user";
 import { sendFeedbackAdminEmail } from "@/lib/email";
 import {
   applyFeedbackReply,
@@ -196,7 +197,7 @@ function defaultDeps(): SupportDeps {
     },
     async findUserByChatId(chatId) {
       const user = await db.user.findFirst({
-        where: { telegramChatId: chatId, isActive: true, archivedAt: null },
+        where: linkedTelegramUserWhere(chatId),
         select: {
           id: true,
           name: true,

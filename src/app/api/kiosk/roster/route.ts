@@ -3,6 +3,7 @@ import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 import { resolveKioskContext } from "@/lib/kiosk-context";
 import { canOpenInspectionFromKiosk } from "@/lib/kiosk-inspection";
 import { kioskOfflineVoucher } from "@/lib/offline/voucher.server";
@@ -40,9 +41,12 @@ export async function GET() {
   // выбирают, с каким объектом он работает, — нужен список объектов.
   const orgPoints = deviceBuildingIds.length ? [] : await kioskOrgPoints(ctx.device.organizationId);
 
+  // «Роль» только смотрит (наблюдатель, контроль-группа) — планшет от их
+  // имени не открывается, в списке их нет (AC14). Всё через AND: у ростера
+  // свой AND, у фильтра объектов и «только смотрит» — свои OR.
   const users = await db.user.findMany({
-    where: { organizationId: ctx.device.organizationId, ...ORG_ROSTER_WHERE, ...buildingFilter },
-    select: { id: true, name: true, positionTitle: true, role: true, isRoot: true, canManageSettings: true, qrPinHash: true, kioskPhotoConsentAt: true },
+    where: { AND: [{ organizationId: ctx.device.organizationId }, ORG_ROSTER_WHERE, buildingFilter, NOT_READ_ONLY_USER_WHERE] },
+    select: { id: true, name: true, positionTitle: true, role: true, isRoot: true, canManageSettings: true, permissionPreset: true, qrPinHash: true, kioskPhotoConsentAt: true },
     orderBy: { name: "asc" },
   });
 

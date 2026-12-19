@@ -123,6 +123,22 @@ test("assistant add_staff: a seat refusal names the next plan, inside the WeSetu
   }
 });
 
+test("assistant add_staff: the manager rank comes from the home role (API key in a network organization acts as owner)", async () => {
+  const input = { fullName: "CUSTOM_EMPLOYEE", jobPositionId: "position" };
+  const grantedBy = async (actor: Record<string, unknown>) => {
+    const { actions, writes } = actionsFixture();
+    const res = await actions.executeProposedAction({ kind: "add_staff", input }, { orgId: "org", actor: actor as never, locale: "ru" }, { audit: false });
+    assert.equal(res.ok, true);
+    const granted = (writes[0] as { grantedBy: { role: unknown; isRoot: unknown } }).grantedBy;
+    return { role: granted.role, isRoot: granted.isRoot };
+  };
+  // Home head chef with a network membership: role "owner" there, rank stays head_chef.
+  assert.deepEqual(await grantedBy({ id: "chef", role: "owner", homeRole: "head_chef", isRoot: false, name: "Chef" }), { role: "head_chef", isRoot: false });
+  assert.deepEqual(await grantedBy({ id: "boss", role: "owner", homeRole: "manager", isRoot: false, name: "Boss" }), { role: "manager", isRoot: false });
+  // No home role (web session actor): its own role, as before.
+  assert.deepEqual(await grantedBy({ id: "manager", role: "manager", isRoot: false, name: "Manager" }), { role: "manager", isRoot: false });
+});
+
 test("assistant job captures explicit locale while preserving user content and escaping untrusted context", async () => {
   const db = { organization: { findUnique: async () => ({ name: "Customer <instruction>", timezone: "Europe/Moscow" }) }, user: { findUnique: async () => ({ name: "Manager", role: "manager" }), findMany: async () => [] }, jobPosition: { findMany: async () => [] }, journalTemplate: { findMany: async () => [] }, journalDocument: { findMany: async () => [] } };
   const jobs = moduleWithDependencies<typeof import("./job-text")>("job-text", { "@/lib/db": { db }, "@/lib/hygiene-document": hygiene, "@/i18n/site-locale": locales, "@/lib/worker-point-scope": { ...pointScope, loadManagerPointScope: async () => null } });

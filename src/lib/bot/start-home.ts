@@ -1,4 +1,3 @@
-import { db } from "@/lib/db";
 import { buildMiniObligationEntryUrl } from "@/lib/journal-obligation-links";
 import {
   getManagerObligationSummary,
@@ -9,24 +8,21 @@ import {
 } from "@/lib/journal-obligations";
 import { scopedManagerObligationSummary } from "@/lib/bot/scoped-obligation-summary";
 import { loadManagerPointScope, type WorkerPointScope } from "@/lib/worker-point-scope";
-import { getUserPermissions } from "@/lib/permissions-server";
-import { isManagerLikePermissions } from "@/lib/permissions";
 import { getManagerScope, canAssignJournal, type ManagerScope } from "@/lib/manager-scope";
+import { botRightsFor } from "@/lib/bot/manager-command-access";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 import { resolveLocale, type Locale } from "@/i18n/locales";
 
-type LinkedTelegramUser = {
+/** Человек из привязанного чата (`resolveLinkedTelegramUser`). */
+type StartHomeUser = {
   id: string;
   name: string;
   role: string;
   isRoot: boolean;
   organizationId: string;
+  permissionPreset?: string | null;
   locale?: string | null;
-  organization?: { locale?: string | null } | null;
-  permissionsJson: unknown;
-  jobPosition: {
-    categoryKey: string | null;
-    permissionsJson: unknown;
-  } | null;
+  organization?: { locale?: string | null; presetCapabilitiesJson?: unknown } | null;
 };
 
 type ManagerSummary = Awaited<
@@ -36,12 +32,11 @@ type ManagerSummary = Awaited<
 type StartHomeDeps = {
   findLinkedUserByChatId: (
     chatId: string
-  ) => Promise<LinkedTelegramUser | null>;
+  ) => Promise<StartHomeUser | null>;
   syncDailyJournalObligationsForUser: typeof syncDailyJournalObligationsForUser;
   listOpenJournalObligationsForUser: typeof listOpenJournalObligationsForUser;
   syncDailyJournalObligationsForOrganization: typeof syncDailyJournalObligationsForOrganization;
   getManagerObligationSummary: typeof getManagerObligationSummary;
-  getUserPermissions: typeof getUserPermissions;
   getManagerScope: (managerId: string, organizationId: string) => Promise<ManagerScope | null>;
   /** Точки, которые руководитель видит; null — вся организация. */
   getManagerPointScope: (organizationId: string, userId: string) => Promise<WorkerPointScope>;
@@ -49,6 +44,8 @@ type StartHomeDeps = {
 };
 
 type StartHomeActor = {
+  /** Организация человека — подпись консультанта партнёра в /start. */
+  organizationId: string;
   name: string;
   role: string;
   isRoot: boolean;
@@ -81,36 +78,12 @@ export type TelegramStartHome =
 
 function createDefaultDeps(): StartHomeDeps {
   return {
-    async findLinkedUserByChatId(chatId) {
-      return db.user.findFirst({
-        where: {
-          telegramChatId: chatId,
-          isActive: true,
-          archivedAt: null,
-        },
-        select: {
-          id: true,
-          name: true,
-          role: true,
-          isRoot: true,
-          organizationId: true,
-          locale: true,
-          organization: { select: { locale: true } },
-          permissionsJson: true,
-          jobPosition: {
-            select: {
-              categoryKey: true,
-              permissionsJson: true,
-            },
-          },
-        },
-      });
-    },
+    // Единый поиск бота: действующий и не в архиве.
+    findLinkedUserByChatId: (chatId) => resolveLinkedTelegramUser(chatId),
     syncDailyJournalObligationsForUser,
     listOpenJournalObligationsForUser,
     syncDailyJournalObligationsForOrganization,
     getManagerObligationSummary,
-    getUserPermissions,
     getManagerScope,
     getManagerPointScope: loadManagerPointScope,
     scopedManagerObligationSummary,
@@ -124,8 +97,9 @@ function resolveDeps(overrides?: Partial<StartHomeDeps>): StartHomeDeps {
   };
 }
 
-function toActor(user: LinkedTelegramUser): StartHomeActor {
+function toActor(user: StartHomeUser): StartHomeActor {
   return {
+    organizationId: user.organizationId,
     name: user.name,
     role: user.role,
     isRoot: user.isRoot === true,
@@ -152,31 +126,6 @@ function resolveStaffButtonUrl(
   return buildMiniObligationEntryUrl(miniAppBaseUrl, nextAction.id);
 }
 
-/**
- * Determine whether a user should see the manager-style home screen.
- * Uses the full permission resolve chain (user → jobPosition → category defaults).
- */
-async function isManagerLike(
-  deps: StartHomeDeps,
-  user: LinkedTelegramUser
-): Promise<boolean> {
-  if (user.isRoot === true) return true;
-  const perms = await deps.getUserPermissions(user.id);
-  return isManagerLikePermissions(perms, user.role);
-}
-
-/**
- * Determine whether a user can fill journals (has active obligations).
- */
-async function canFillJournals(
-  deps: StartHomeDeps,
-  user: LinkedTelegramUser
-): Promise<boolean> {
-  if (user.isRoot === true) return true;
-  const perms = await deps.getUserPermissions(user.id);
-  return perms.has("journals.fill");
-}
-
 export async function loadTelegramStartHome(
   args: { chatId: string; miniAppBaseUrl: string | null },
   overrides?: Partial<StartHomeDeps>
@@ -189,9 +138,12 @@ export async function loadTelegramStartHome(
 
   const actor = toActor(user);
   const requestNow = new Date();
-  const managerLike = await isManagerLike(deps, user);
+  // Экран по «Роли» (2026-12-18), как команды бота: руководство, которое ведёт
+  // кабинет, — сводка; кто только смотрит — просмотр; остальные — задачи.
+  // Не «Права доступа» и не голая роль из базы.
+  const rights = botRightsFor(user);
 
-  if (managerLike) {
+  if (rights.home === "manager") {
     // Sync obligations for the whole org, but don't crash the start reply
     // if sync fails for one user.
     try {
@@ -219,9 +171,8 @@ export async function loadTelegramStartHome(
     };
   }
 
-  const canFill = await canFillJournals(deps, user);
-  if (!canFill) {
-    // Read-only user (e.g. auditor, guest) — no obligations, just open the app.
+  if (rights.home === "readonly") {
+    // «Наблюдатель» и «Контроль-группа» — без задач, только открыть приложение.
     return {
       kind: "readonly",
       actor,

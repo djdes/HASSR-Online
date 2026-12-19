@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 
   const user = await db.user.findFirst({
     where: { id: body.userId, organizationId: ctx.device.organizationId },
-    select: { id: true, name: true, role: true, isRoot: true, canManageSettings: true },
+    select: { id: true, name: true, role: true, isRoot: true, canManageSettings: true, permissionPreset: true },
   });
   if (!user) {
     return NextResponse.json({ error: "Сотрудник не найден" }, { status: 404 });

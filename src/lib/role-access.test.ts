@@ -46,3 +46,32 @@ test("bot CTA copy and mini app root follow the same home rule", () => {
   assert.equal(getBotMiniAppLabel(manager), "Открыть кабинет");
   assert.equal(getWebHomeHref(manager), "/home");
 });
+
+test("isWorkspaceManager и canAdministerOrganization — одна матрица для всех каналов (2026-12-18)", async () => {
+  const { isWorkspaceManager, canAdministerOrganization } = await import("./role-access");
+  // Партнёр «на просмотр» и `canManageWorkspace` — этап 3 (AC17); здесь только «Администратор».
+  const cases: Array<[string, Record<string, unknown>, boolean | null, boolean]> = [
+    ["ROOT", { role: "cook", isRoot: true }, true, true],
+    ["ROOT с наблюдателем", { role: "manager", isRoot: true, permissionPreset: "observer" }, true, true],
+    ["управляющий", { role: "manager" }, true, true],
+    ["владелец (старое имя)", { role: "owner" }, true, true],
+    ["заведующий", { role: "head_chef" }, true, false],
+    ["технолог (старое имя)", { role: "technologist" }, true, false],
+    ["повар", { role: "cook" }, false, false],
+    ["управляющий + наблюдатель", { role: "manager", permissionPreset: "observer" }, false, false],
+    ["управляющий + контроль-группа", { role: "manager", permissionPreset: "control_group" }, false, false],
+    ["повар + «Администратор» (старые данные)", { role: "cook", permissionPreset: "admin" }, false, true],
+    ["партнёр на просмотр", { role: "owner", permissionPreset: "admin", partnerAccess: { level: "view" } }, null, false],
+    ["партнёр с правкой", { role: "owner", permissionPreset: "admin", partnerAccess: { level: "edit" } }, null, true],
+    [
+      "переопределение организации не даёт admin.full",
+      { role: "head_chef", orgPresetOverrides: { head_chef: ["admin.full"] } },
+      true,
+      false,
+    ],
+  ];
+  for (const [label, actor, manages, admin] of cases) {
+    if (manages !== null) assert.equal(isWorkspaceManager(actor as never), manages, `${label}: ведёт кабинет`);
+    assert.equal(canAdministerOrganization(actor as never), admin, `${label}: Администратор`);
+  }
+});

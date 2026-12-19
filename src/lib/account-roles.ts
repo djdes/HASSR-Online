@@ -25,19 +25,24 @@ export type AccountAccessFacts = {
   homeManagement: boolean;
   /** Руководитель точки в домашней организации — не вся компания. */
   homePointScoped: boolean;
-  /** Членств в рабочих организациях аккаунта (в чужой организации членство — руководство). */
+  /**
+   * Членств в рабочих организациях аккаунта. В силе они, только пока человек
+   * дома — руководство (`decideOrgMembership`; мастер-кабинеты сюда не входят).
+   */
   accountMemberships: number;
 };
 
 /**
  * Полный доступ хотя бы в одной рабочей организации аккаунта: человек
  * активен, не в архиве, не администратор платформы, и он руководитель всей
- * компании дома или участник (`OrganizationMember`) одной из организаций.
+ * компании дома или руководитель дома с участием (`OrganizationMember`) в
+ * одной из организаций. Понизили дома до сотрудника — участие не в силе,
+ * как на сайте, в ключах API и в MAX (одно правило членства, 2026-12-18).
  */
 export function hasAccountFullAccess(facts: AccountAccessFacts): boolean {
   if (!facts.isActive || facts.archivedAt || facts.isRoot) return false;
   if (facts.homeInAccount && facts.homeManagement && !facts.homePointScoped) return true;
-  return facts.accountMemberships > 0;
+  return facts.homeManagement && facts.accountMemberships > 0;
 }
 
 /**

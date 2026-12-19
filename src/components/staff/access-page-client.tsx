@@ -69,7 +69,6 @@ export type AccessPersonRow = {
 
 type Props = {
   canChangePresets: boolean;
-  showPermissions: boolean;
   sections: Array<{ key: NavSectionKey; icon: string }>;
   presets: AccessPreset[];
   people: AccessPersonRow[];
@@ -194,15 +193,6 @@ export function AccessPageClient(props: Props) {
           {t("visibility.open")}
         </Link>
       </StaffCard>
-
-      {props.showPermissions ? (
-        <StaffCard id="permissions" number={next()} title={t("permissions.title")} description={t("permissions.description")}>
-          <Link href="/settings/permissions" className={STAFF_BUTTON_OUTLINE} data-testid="access-link-permissions">
-            <ShieldCheck className="size-4 text-[#5566f6]" />
-            {t("permissions.open")}
-          </Link>
-        </StaffCard>
-      ) : null}
 
       {editing ? (
         <PresetDialog

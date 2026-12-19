@@ -5,10 +5,12 @@ import {
   stripBotInvitePrefix,
 } from "@/lib/bot-invite-tokens";
 import { loadTelegramStartHome } from "@/lib/bot/start-home";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 import {
   buildTelegramLinkedStartReply,
   buildTelegramUnlinkedStartReply,
   setLocalizedTelegramChatCommands,
+  telegramCommandNamesFor,
   telegramStartError,
   type TelegramStaticStartErrorKey,
   type TelegramLinkedStartState,
@@ -37,10 +39,7 @@ async function localeForUserId(userId: string): Promise<Locale> {
 }
 
 async function localeForChat(chatId: string): Promise<Locale> {
-  const user = await db.user.findFirst({
-    where: { telegramChatId: chatId, isActive: true, archivedAt: null },
-    select: { locale: true, organization: { select: { locale: true } } },
-  });
+  const user = await resolveLinkedTelegramUser(chatId);
   return resolveLocale({
     authenticated: Boolean(user),
     userLocale: user?.locale,
@@ -53,11 +52,17 @@ async function replyStartError(ctx: Context, key: TelegramStaticStartErrorKey, l
   await ctx.reply(telegramStartError(key, locale, messages));
 }
 
-async function setChatCommands(ctx: Context, chatId: string, messages: Messages): Promise<void> {
+async function setChatCommands(
+  ctx: Context,
+  chatId: string,
+  messages: Messages,
+  kind: Parameters<typeof telegramCommandNamesFor>[0]
+): Promise<void> {
   // Keep the /start reply available even if Telegram rejects a scoped menu update.
+  // Меню — по главному экрану (= «Роль»): команды руководства только руководству.
   await setLocalizedTelegramChatCommands(ctx.api, chatId, messages, (error) => {
     console.warn("[bot:start] Failed to localize chat command menu:", error);
-  });
+  }, telegramCommandNamesFor(kind));
 }
 
 function getMiniAppBaseUrl(): string | null {
@@ -99,7 +104,7 @@ export async function replyWithLoadedStartHome(
 
   const locale = home.kind === "unlinked" ? "ru" : home.actor.locale;
   const messages = await loadMessages(locale);
-  await setChatCommands(ctx, fromId, messages);
+  await setChatCommands(ctx, fromId, messages, home.kind);
 
   if (home.kind === "unlinked") {
     const tStart = createTranslator({
@@ -123,12 +128,9 @@ export async function replyWithLoadedStartHome(
   // задач выдавалась одна кнопка «Начать смену». Отметки начала смены
   // в приложении больше нет — смены ставит руководитель в графике
   // кабинета, — поэтому бот сразу отдаёт задачи всем одинаково.
-  const dbUser = await db.user.findFirst({
-    where: { telegramChatId: fromId, isActive: true },
-    select: { organizationId: true },
-  });
   // White-label: клиенты партнёра видят в приветствии «Ваш консультант».
-  const consultantFooter = await telegramConsultantFooter(dbUser?.organizationId);
+  // Организация — из того же поиска, что и экран (действующий, не в архиве).
+  const consultantFooter = await telegramConsultantFooter(home.actor.organizationId);
 
   if (home.kind === "manager") {
     await replyWithLinkedStart(

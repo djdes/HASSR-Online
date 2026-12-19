@@ -1,8 +1,10 @@
 import type { Composer, Context } from "grammy";
 import { db } from "@/lib/db";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
-import { isObserverMember } from "@/lib/permission-presets";
 import { OBSERVER_READ_ONLY_ERROR } from "@/lib/observer-access";
+import { CONTROL_GROUP_READ_ONLY_ERROR } from "@/lib/control-group-guard";
+import { botRightsFor, type BotRights } from "@/lib/bot/manager-command-access";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 
 /**
  * Старая кнопка «Начать смену» в чате бота.
@@ -45,6 +47,15 @@ export async function startShiftForUser(
   });
 }
 
+/**
+ * Отказ старой кнопки тому, кто только смотрит (2026-12-18): те же тексты,
+ * что у сайта для «Наблюдателя» и «Контроль-группы». `null` — можно.
+ */
+export function shiftGateReadOnlyError(rights: Pick<BotRights, "readOnly" | "observer">): string | null {
+  if (!rights.readOnly) return null;
+  return rights.observer ? OBSERVER_READ_ONLY_ERROR : CONTROL_GROUP_READ_ONLY_ERROR;
+}
+
 export function registerShiftGateHandler(composer: Composer<Context>): void {
   // Callback "shift:start" — юзер нажал «Начать смену».
   composer.callbackQuery("shift:start", async (ctx) => {
@@ -59,10 +70,8 @@ export function registerShiftGateHandler(composer: Composer<Context>): void {
       });
       return;
     }
-    const user = await db.user.findFirst({
-      where: { telegramChatId: String(fromId), isActive: true },
-      select: { id: true, organizationId: true, name: true, isRoot: true, permissionPreset: true },
-    });
+    // Единый поиск бота: уволенный или в архиве с привязанным чатом — «не найден».
+    const user = await resolveLinkedTelegramUser(fromId);
     if (!user) {
       await ctx.answerCallbackQuery({
         text: "Аккаунт не найден",
@@ -70,9 +79,10 @@ export function registerShiftGateHandler(composer: Composer<Context>): void {
       });
       return;
     }
-    // «Наблюдатель» смены не отмечает (2026-12-16).
-    if (isObserverMember(user)) {
-      await ctx.answerCallbackQuery({ text: OBSERVER_READ_ONLY_ERROR, show_alert: true });
+    // «Наблюдатель» и «Контроль-группа» смены не отмечают (2026-12-18).
+    const readOnlyError = shiftGateReadOnlyError(botRightsFor(user));
+    if (readOnlyError) {
+      await ctx.answerCallbackQuery({ text: readOnlyError, show_alert: true });
       return;
     }
     try {

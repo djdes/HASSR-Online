@@ -5,14 +5,16 @@ import { clientIp } from "@/lib/client-ip";
 import { db } from "@/lib/db";
 import { issueSession } from "@/lib/issue-session";
 import { recordLogin } from "@/lib/login-trace";
+import { parsePresetOverrides } from "@/lib/effective-actor";
 import { resolveMiniRole } from "@/lib/mini-role";
-import { getUserPermissions } from "@/lib/permissions-server";
 import { createRateLimiter } from "@/lib/rate-limit";
 import {
   verifyTelegramContactResponse,
   verifyTelegramInitData,
 } from "@/lib/telegram-init-data";
 import { linkTelegramByVerifiedPhone } from "@/lib/telegram-phone-link";
+import { getPermissionRole } from "@/lib/user-roles";
+import type { VerifiedUser } from "@/lib/credentials";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +23,20 @@ const linkTelegramPhoneRateLimiter = createRateLimiter({
   tokensPerInterval: 10,
   intervalMs: 5 * 60 * 1000,
 });
+
+/**
+ * Режим приложения для только что вошедшего — как его увидит сессия сайта
+ * (роль сессии `getPermissionRole`, «Роль» и переопределения организации),
+ * без «Прав доступа» (2026-12-18).
+ */
+function miniRoleForUser(user: VerifiedUser) {
+  return resolveMiniRole({
+    role: getPermissionRole(user.role),
+    isRoot: user.isRoot,
+    permissionPreset: user.permissionPreset,
+    orgPresetOverrides: parsePresetOverrides(user.organization.presetCapabilitiesJson),
+  });
+}
 
 const requestBodySchema = z.object({
   initData: z.string().min(1),
@@ -106,15 +122,7 @@ export async function POST(request: Request) {
         method: "telegram",
       });
 
-      const perms = await getUserPermissions(result.user.id);
-      const resolved = resolveMiniRole(
-        {
-          role: result.user.role,
-          isRoot: result.user.isRoot,
-          permissionPreset: result.user.permissionPreset,
-        },
-        perms
-      );
+      const resolved = miniRoleForUser(result.user);
 
       linkTelegramPhoneRateLimiter.refund(rlKey);
       return issueSession(
@@ -153,15 +161,7 @@ export async function POST(request: Request) {
       method: "telegram",
     });
 
-    const perms = await getUserPermissions(user.id);
-    const resolved = resolveMiniRole(
-      {
-        role: user.role,
-        isRoot: user.isRoot,
-        permissionPreset: user.permissionPreset,
-      },
-      perms
-    );
+    const resolved = miniRoleForUser(user);
 
     linkTelegramPhoneRateLimiter.refund(rlKey);
     return issueSession(

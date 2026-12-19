@@ -12,9 +12,12 @@ import test from "node:test";
 
 import {
   SHIFT_STATUS_LABEL,
+  buildShiftKeyboard,
   formatShiftStatusLabel,
+  readOnlyNoticeKey,
   shiftStatusActions,
 } from "@/lib/bot/handlers/staff-tools";
+import { loadMessages } from "@/i18n/messages";
 
 test("formatShiftStatusLabel: все 8 documented статусов", () => {
   assert.equal(
@@ -78,4 +81,25 @@ test("shiftStatusActions: unknown status → fallback «start»", () => {
   // сотруднику возможность начать смену чем заблокировать UI.
   assert.deepEqual(shiftStatusActions("custom_status"), ["start"]);
   assert.deepEqual(shiftStatusActions(""), ["start"]);
+});
+
+test("buildShiftKeyboard: тот, кто только смотрит, не получает кнопок начала и конца смены (2026-12-18)", async () => {
+  const messages = await loadMessages("ru");
+  for (const shiftStatus of ["none", "scheduled", "working"]) {
+    const writable = buildShiftKeyboard({ shiftStatus, miniAppBaseUrl: "https://example.test/mini", messages, locale: "ru", readOnly: false });
+    const callbacks = (writable?.inline_keyboard ?? []).flat().map((b) => ("callback_data" in b ? b.callback_data : null));
+    assert.ok(callbacks.some((data) => data === "shift-tg:start" || data === "shift-tg:end"), shiftStatus);
+
+    const readOnly = buildShiftKeyboard({ shiftStatus, miniAppBaseUrl: "https://example.test/mini", messages, locale: "ru", readOnly: true });
+    const buttons = (readOnly?.inline_keyboard ?? []).flat();
+    assert.equal(buttons.some((b) => "callback_data" in b && String(b.callback_data).startsWith("shift-tg:")), false, shiftStatus);
+    // Вход в кабинет остаётся.
+    assert.equal(buttons.some((b) => "web_app" in b), true, shiftStatus);
+  }
+});
+
+test("readOnlyNoticeKey: наблюдатель и контроль-группа — свои надписи, остальные — без надписи", () => {
+  assert.equal(readOnlyNoticeKey({ readOnly: true, observer: true }), "observerReadOnly");
+  assert.equal(readOnlyNoticeKey({ readOnly: true, observer: false }), "controlGroupReadOnly");
+  assert.equal(readOnlyNoticeKey({ readOnly: false, observer: false }), null);
 });

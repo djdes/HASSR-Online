@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -32,6 +33,22 @@ test("полный доступ в аккаунте: руководитель в
   // Сотрудник без руководства и без членств, чужая домашняя организация.
   assert.equal(hasAccountFullAccess(facts({ homeManagement: false })), false);
   assert.equal(hasAccountFullAccess(facts({ homeInAccount: false })), false);
+});
+
+test("участие в силе, только пока человек дома — руководство (одно правило членства)", () => {
+  // Понизили дома до сотрудника — членства в организациях аккаунта не в счёт.
+  assert.equal(hasAccountFullAccess(facts({ homeManagement: false, accountMemberships: 2 })), false);
+  assert.equal(hasAccountFullAccess(facts({ homeInAccount: false, homeManagement: false, accountMemberships: 1 })), false);
+  assert.equal(hasAccountFullAccess(facts({ homeManagement: false, homePointScoped: true, accountMemberships: 1 })), false);
+  // Руководитель дома с участием — как раньше.
+  assert.equal(hasAccountFullAccess(facts({ homeInAccount: false, homeManagement: true, accountMemberships: 1 })), true);
+});
+
+test("кандидаты в управляющие: участник, которого дома понизили, — не кандидат", () => {
+  const source = readFileSync("src/lib/account-roles.server.ts", "utf8");
+  const members = source.slice(source.indexOf("for (const member of members)"));
+  assert.match(source, /organizationMember\.findMany\(\{[\s\S]*?user: \{ select: \{ id: true, name: true, email: true, role: true \} \}/);
+  assert.match(members.slice(0, 400), /if \(!isManagementRole\(member\.user\.role\)\) continue;[\s\S]*?add\(member\.user, member\.organizationId\)/);
 });
 
 test("уволенный, в архиве и администратор платформы прав не имеют", () => {

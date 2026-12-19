@@ -1,5 +1,5 @@
 import { Bot, InputFile } from "grammy";
-import { isUrgentKind, parseQuietHours, quietUntil } from "@/lib/quiet-hours";
+import { isUrgentKind, quietUntilFromPrefs } from "@/lib/quiet-hours";
 
 import { createTelegramFetch } from "@/lib/telegram-fetch";
 import { Agent, ProxyAgent, setGlobalDispatcher } from "undici";
@@ -11,11 +11,22 @@ import {
   PUSH_ONLY_STATUS,
   routeEmployeeDelivery,
   shouldSkipTelegramDelivery,
+  type DeferredDeliveryRow,
   type TelegramDeliveryMetadata,
   type TelegramDeliveryPolicyOptions,
 } from "@/lib/telegram-delivery-policy";
 import { buildTelegramWebAppKeyboard } from "@/lib/telegram-web-app";
 import { getDbRoleValuesWithLegacy, MANAGEMENT_ROLES } from "@/lib/user-roles";
+import {
+  organizationRecipientsWhere,
+  pickManagementRecipients,
+  type OrganizationRecipient,
+  type RecipientCandidate,
+} from "@/lib/management-recipients";
+import { deliverOrganizationAlert } from "@/lib/org-alert-delivery";
+
+export { organizationRecipientsWhere };
+export type { OrganizationRecipient };
 
 // Initialize bot (only if token is set).
 //
@@ -612,15 +623,18 @@ export async function notifyEmployee(
     return;
   }
 
+  const delivery = normalizeTelegramDeliveryMetadata(opts?.delivery);
+
   // Проверяем активный snooze. notificationPrefs — JSON, может содержать
   // snoozedUntil как ISO-строку или null/undefined. Если timestamp в
   // будущем — скипаем send (тихо, без логов: это ожидаемое поведение,
-  // не ошибка).
+  // не ошибка). Срочное (температура, отклонения — `isUrgentKind`)
+  // «Отложить» не держит, как и тихие часы (AC18).
   const prefs = (user.notificationPrefs ?? null) as
     | { snoozedUntil?: string | number | null }
     | null;
   const snoozedUntilRaw = prefs?.snoozedUntil ?? null;
-  if (snoozedUntilRaw) {
+  if (snoozedUntilRaw && !isUrgentKind(delivery.kind)) {
     const snoozedUntil = new Date(snoozedUntilRaw);
     if (Number.isFinite(snoozedUntil.getTime()) && snoozedUntil > new Date()) {
       return;
@@ -645,7 +659,6 @@ export async function notifyEmployee(
     return;
   }
 
-  const delivery = normalizeTelegramDeliveryMetadata(opts?.delivery);
   const quietUntilAt = isUrgentKind(delivery.kind) ? null : await quietUntilForUser(user.id);
 
   // Тот же текст — push в приложение WeSetup (в фоне, без ожидания).
@@ -814,17 +827,69 @@ export async function sendTelegramInviteLinkMessage(args: {
   );
 }
 
-export type OrganizationRecipient = {
+/**
+ * MAX для тревог организации: бот настроен и интеграция организации не
+ * выключена (как вход в организацию из бота MAX — нет строки = включено).
+ * Конфиг MAX — динамическим импортом, без цикла через рассылки.
+ */
+async function organizationMaxEnabled(organizationId: string): Promise<boolean> {
+  try {
+    const { maxConfig } = await import("./max/config");
+    if (!maxConfig().token) return false;
+  } catch {
+    return false;
+  }
+  const { db } = await import("./db");
+  const integration = await db.maxOrganizationIntegration.findUnique({
+    where: { organizationId },
+    select: { enabled: true },
+  });
+  return integration?.enabled !== false;
+}
+
+const RECIPIENT_USER_SELECT = {
+  id: true,
+  name: true,
+  organizationId: true,
+  role: true,
+  permissionPreset: true,
+  isRoot: true,
+  isActive: true,
+  archivedAt: true,
+  telegramChatId: true,
+  notificationPrefs: true,
+  buildingIds: true,
+  managedBuildingIds: true,
+  maxIdentity: { select: { privateChatId: true } },
+  mobileDevices: { where: { pushEnabled: true }, select: { id: true }, take: 1 },
+} as const;
+
+function recipientCandidate(user: {
   id: string;
   name: string | null;
+  organizationId: string;
+  role: string;
+  permissionPreset: string | null;
+  isRoot: boolean;
+  isActive: boolean;
+  archivedAt: Date | null;
   telegramChatId: string | null;
   notificationPrefs: unknown;
-};
+  buildingIds: string[];
+  managedBuildingIds: string[];
+  maxIdentity: { privateChatId: string } | null;
+  mobileDevices: { id: string }[];
+}): RecipientCandidate {
+  const { maxIdentity, mobileDevices, ...rest } = user;
+  return { ...rest, maxChatId: maxIdentity?.privateChatId || null, hasPushDevice: mobileDevices.length > 0 };
+}
 
 /**
- * Получатели рассылки руководству: активные пользователи нужных ролей с Telegram
- * (или, когда включён push в приложение, с включённым push на устройстве),
- * у которых тип уведомления не отключён в `notificationPrefs`.
+ * Получатели рассылки руководству (AC18): активное, не архивное и не только
+ * смотрящее руководство организации с Telegram, push в приложение (если
+ * настроен) или MAX (если включён), плюс руководители сети по правилу
+ * членства (`decideOrgMembership`). Все — через фильтр «по месту» и
+ * `notificationPrefs`; правила — `pickManagementRecipients`.
  */
 export async function listOrganizationRecipients(
   organizationId: string,
@@ -841,83 +906,106 @@ export async function listOrganizationRecipients(
   const { db } = await import("./db");
   const mobilePush = await import("./mobile-push");
 
-  const dbRoles =
-    roles[0] === "owner" || roles[0] === "manager"
-      ? getDbRoleValuesWithLegacy(MANAGEMENT_ROLES)
-      : roles;
+  // Список с owner/manager — всё руководство (и руководители сети); иное — ровно эти роли.
+  const allManagement = roles[0] === "owner" || roles[0] === "manager";
+  const dbRoles = allManagement ? getDbRoleValuesWithLegacy(MANAGEMENT_ROLES) : roles;
 
-  const withAppPush = mobilePush.isMobilePushConfigured();
+  const channels = { push: mobilePush.isMobilePushConfigured(), max: await organizationMaxEnabled(organizationId) };
 
-  const users = await db.user.findMany({
-    where: {
-      organizationId,
-      role: { in: dbRoles },
-      ...(withAppPush
-        ? {
-            OR: [
-              { telegramChatId: { not: null } },
-              { mobileDevices: { some: { pushEnabled: true } } },
-            ],
-          }
-        : { telegramChatId: { not: null } }),
-      isActive: true,
-    },
-    select: {
-      id: true,
-      name: true,
-      telegramChatId: true,
-      notificationPrefs: true,
-      buildingIds: true,
-      managedBuildingIds: true,
-    },
-  });
+  const [home, members] = await Promise.all([
+    db.user.findMany({
+      where: organizationRecipientsWhere(organizationId, dbRoles, channels),
+      select: RECIPIENT_USER_SELECT,
+    }),
+    allManagement
+      ? db.organizationMember.findMany({
+          where: { organizationId, user: { isActive: true, archivedAt: null } },
+          select: { user: { select: RECIPIENT_USER_SELECT }, organization: { select: { kind: true } } },
+        })
+      : Promise.resolve([]),
+  ]);
   const { filterRecipientsByPlace } = await import("./place-recipients");
-  const byPlace = (await filterRecipientsByPlace(organizationId, users, buildingId, onlyPlace)).map(
-    ({ buildingIds: _place, managedBuildingIds: _managed, ...user }) => user,
+  return pickManagementRecipients(
+    {
+      organizationId,
+      home: home.map(recipientCandidate),
+      members: members.map((member) => ({
+        user: recipientCandidate(member.user),
+        organizationKind: member.organization.kind,
+      })),
+      homeRoles: dbRoles,
+      type,
+      channels,
+      buildingId,
+      onlyPlace,
+    },
+    { filterByPlace: filterRecipientsByPlace }
   );
-
-  // Filter by notification preference if type is specified
-  return type
-    ? byPlace.filter((u) => {
-        if (!u.notificationPrefs) return true; // null = all enabled
-        const prefs = u.notificationPrefs as Record<string, boolean>;
-        return prefs[type] !== false;
-      })
-    : byPlace;
 }
 
 /**
- * Push в приложение получателям рассылки. «Отложить» глушит и push; в тихие часы
- * push молчит, кроме срочного (температура, отклонения — см. `isUrgentKind`).
- * Сводки и отчёты push'ем не шлём — правило в `organizationAlertPush`.
+ * Разослать тревогу получателям по всем их каналам — Telegram, push в
+ * приложение и MAX — с одним правилом «Отложить» / тихие часы / срочное
+ * (`deliverOrganizationAlert` → `decideAlertDelivery`). Сводки и отчёты
+ * push'ем не шлём — правило в `organizationAlertPush`.
  */
-export async function pushToOrganizationRecipients(
+export async function deliverAlertToRecipients(
+  organizationId: string,
   recipients: OrganizationRecipient[],
   message: string,
-  type?: NotificationType,
-  url?: string | null
+  opts: {
+    type?: NotificationType;
+    /** Вид доставки: срочность и `TelegramLog.kind`; по умолчанию — тип. */
+    kind?: string | null;
+    replyMarkup?: unknown;
+    url?: string | null;
+    /** false — домашним без push (его шлёт колокольчик). */
+    appPush?: boolean;
+    footer?: string;
+    /** false — без MAX (ППК: напоминание живёт кнопками Telegram). */
+    max?: boolean;
+  }
 ): Promise<void> {
+  if (recipients.length === 0) return;
+  const { db } = await import("./db");
   const mobilePush = await import("./mobile-push");
-  if (!mobilePush.isMobilePushConfigured()) return;
-  if (!mobilePush.organizationAlertPush(message, type)) return;
-  const now = new Date();
-  const urgent = isUrgentKind(type ?? null);
-  await Promise.allSettled(
-    recipients.map(async (u) => {
-      if (mobilePush.isNotificationSnoozed(u.notificationPrefs, now)) return;
-      if (!urgent && (await quietUntilForUser(u.id))) return;
-      const personal = mobilePush.organizationAlertPush(
-        personalizeMessage(message, { name: u.name }),
-        type
-      );
-      if (!personal) return;
-      mobilePush.sendMobilePushInBackground(
-        u.id,
-        { ...personal, url: url ?? null },
-        "bot"
-      );
-    })
-  );
+  const organizationName = recipients.some((r) => r.via === "member")
+    ? ((await db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }))?.name ?? null)
+    : null;
+  const alert = {
+    organizationId,
+    organizationName,
+    message,
+    type: opts.type ?? null,
+    kind: opts.kind ?? opts.type ?? null,
+    footer: opts.footer ?? "",
+    replyMarkup: opts.replyMarkup,
+    url: opts.url ?? null,
+    appPush: opts.appPush !== false,
+    push: mobilePush.isMobilePushConfigured(),
+    // Чат MAX у получателя есть, только если MAX включён (`listOrganizationRecipients`).
+    max: opts.max !== false,
+    now: new Date(),
+  };
+  const deps = {
+    quietUntil: quietUntilForUser,
+    personalize: (text: string, name: string | null) => personalizeMessage(text, { name }),
+    sendTelegram: (
+      chatId: string,
+      text: string,
+      o: { userId: string; replyMarkup?: unknown; delivery: { organizationId: string; kind: string | null } }
+    ) => sendTelegramMessage(chatId, text, { userId: o.userId, reply_markup: o.replyMarkup, delivery: o.delivery }),
+    sendPush: (userId: string, msg: { title: string; body: string; url: string | null }) =>
+      mobilePush.sendMobilePushInBackground(userId, msg, "bot"),
+    async sendMax(chatId: string, text: string) {
+      const { maxSend } = await import("./max/client");
+      await maxSend(chatId, text);
+    },
+    async defer(row: DeferredDeliveryRow) {
+      await db.telegramLog.create({ data: { ...row, attempts: 0 } });
+    },
+  };
+  await Promise.allSettled(recipients.map((r) => deliverOrganizationAlert(r, alert, deps)));
 }
 
 // Send notification to all owners/technologists of an organization
@@ -938,6 +1026,11 @@ export async function notifyOrganization(
     buildingId?: string | null;
     /** Только люди самой точки: офис получает сводку по всем точкам отдельно. */
     onlyPlace?: boolean;
+    /**
+     * Вид доставки, если тип уведомления не задан (IoT — `temperature.iot-violation`):
+     * срочное не ждёт ни «Отложить», ни тихих часов.
+     */
+    kind?: string;
   }
 ): Promise<void> {
   // «Режим работ»: аккаунт настраивают — руководителям ничего не шлём.
@@ -961,31 +1054,17 @@ export async function notifyOrganization(
       })
     : undefined;
 
-  // Push в приложение: руководитель, который пользуется только приложением,
-  // без Telegram, тоже должен узнать о тревоге. Где то же событие шлёт push
-  // колокольчика, вызывающий передаёт `appPush: false`.
-  if (opts?.appPush !== false) {
-    await pushToOrganizationRecipients(filtered, message, type, action?.miniAppUrl);
-  }
-
-  await Promise.allSettled(
-    filtered
-      .filter((u) => u.telegramChatId)
-      .map((u) =>
-        // Persoналиize per-user: каждый менеджер видит своё имя и
-        // приветствие. Без placeholder'ов в `message` — `personalizeMessage`
-        // отдаёт текст без изменений, так что callers без шаблонов
-        // не страдают.
-        sendTelegramMessage(
-          u.telegramChatId!,
-          personalizeMessage(message, { name: u.name }) + consultantFooter,
-          {
-            userId: u.id ?? null,
-            reply_markup: replyMarkup,
-          }
-        )
-      )
-  );
+  // Каждому — Telegram, push в приложение (руководитель только с приложением
+  // тоже узнает о тревоге; где push шлёт колокольчик — `appPush: false`) и MAX.
+  // Текст персонализируется ({name} и др.); срочный вид — сразу.
+  await deliverAlertToRecipients(organizationId, filtered, message, {
+    type,
+    kind: opts?.kind ?? type ?? null,
+    replyMarkup,
+    url: action?.miniAppUrl ?? null,
+    appPush: opts?.appPush !== false,
+    footer: consultantFooter,
+  });
 }
 
 // --- Telegram account link tokens ---
@@ -1130,17 +1209,15 @@ async function quietUntilForUser(userId: string): Promise<Date | null> {
     select: { notificationPrefs: true, organization: { select: { timezone: true } } },
   });
   if (!user) return null;
-  const prefs = (user.notificationPrefs ?? null) as { quietHours?: unknown } | null;
-  const quiet = parseQuietHours(prefs?.quietHours);
-  if (!quiet) return null;
-  return quietUntil(new Date(), user.organization?.timezone ?? "Europe/Moscow", quiet);
+  return quietUntilFromPrefs(user.notificationPrefs, user.organization?.timezone, new Date());
 }
 
 /**
  * Крон: отправить отложенные тихими часами сообщения, чьё время пришло.
- * Строка с `chatId` уходит в Telegram; с пустым `chatId` — это push в
- * приложение WeSetup (сотрудник без Telegram или push к отложенному
- * сообщению бота), правила — в `flushDeferredDeliveries`.
+ * Строка с `chatId` уходит в Telegram; с `max:<чат>` — в MAX (тревоги
+ * руководству); с пустым `chatId` — это push в приложение WeSetup
+ * (сотрудник без Telegram или push к отложенному сообщению бота),
+ * правила — в `flushDeferredDeliveries`.
  */
 export async function sendDeferredTelegramLogs(now: Date = new Date()): Promise<{ sent: number; failed: number }> {
   const { db } = await import("./db");
@@ -1161,6 +1238,19 @@ export async function sendDeferredTelegramLogs(now: Date = new Date()): Promise<
       return executeTelegramSend(log.id, () => bot.api.sendMessage(log.chatId, log.body, { parse_mode: "HTML" }), "deferred");
     },
     startPush: (userId, msg) => sendMobilePushInBackground(userId, msg, "bot"),
+    // Отложенная тревога в MAX (`max:<чат>`): утром — обычным текстом.
+    async sendMax(log, maxChatId) {
+      try {
+        const { maxSend } = await import("./max/client");
+        await maxSend(maxChatId, log.body);
+        await db.telegramLog.update({ where: { id: log.id }, data: { status: "sent", attempts: 1, sentAt: new Date() } });
+        return true;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        await db.telegramLog.update({ where: { id: log.id }, data: { status: "failed", attempts: 1, error: message.slice(0, 500) } });
+        return false;
+      }
+    },
     async markPushed(id, at) {
       await db.telegramLog.update({ where: { id }, data: { status: PUSH_ONLY_STATUS, sentAt: at } });
     },

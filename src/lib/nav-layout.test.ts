@@ -9,7 +9,7 @@ import { buildNewNav, sectionEntryHref } from "./nav-layout";
 const owner: NavActor = { role: "owner", permissionPreset: "admin" };
 // Заведующая: «Моя компания» ей закрыта, «Объекты» стоят в главном меню.
 const headChef: NavActor = { role: "head_chef", permissionPreset: "head_chef" };
-const facts: NavFacts = { checklists: true, settingsPermissions: true };
+const facts: NavFacts = { checklists: true };
 
 /** Модель меню человека с подписями-ключами (перевод здесь не нужен). */
 function model(actor: NavActor): NavModelSection[] {

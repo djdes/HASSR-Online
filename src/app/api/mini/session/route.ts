@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { resolveMiniRole } from "@/lib/mini-role";
-import { getUserPermissions } from "@/lib/permissions-server";
-import { isManagerLikePermissions } from "@/lib/permissions";
 import { getServerSession } from "@/lib/server-session";
 
 export const dynamic = "force-dynamic";
@@ -14,17 +12,12 @@ export async function GET() {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
 
-  const [perms, profile] = await Promise.all([
-    getUserPermissions(session.user.id),
-    db.user.findUnique({
-      where: { id: session.user.id },
-      select: { phone: true, telegramChatId: true },
-    }),
-  ]);
-  const isManagerLike =
-    session.user.isRoot === true ||
-    isManagerLikePermissions(perms, session.user.role);
-  const resolved = resolveMiniRole(session.user, perms);
+  const profile = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: { phone: true, telegramChatId: true },
+  });
+  // Режим — только по «Роли» сессии (2026-12-18), не по «Правам доступа».
+  const resolved = resolveMiniRole(session.user);
 
   return NextResponse.json({
     user: {
@@ -32,8 +25,7 @@ export async function GET() {
       name: session.user.name,
       isRoot: session.user.isRoot,
     },
-    mode: isManagerLike ? "manager" : perms.has("journals.fill") ? "staff" : "readonly",
-    permissions: Array.from(perms),
+    mode: resolved.mode,
     roleKind: resolved.kind,
     roleGroup: resolved.group,
     homeHref: resolved.homeHref,
