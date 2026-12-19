@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ANDROID_APK_FILE, ANDROID_APK_RELEASE_TAG, ANDROID_APK_URL } from "@/lib/app-links";
-import { isAndroidRelease, type AndroidRelease } from "@/lib/android-update";
+import { isAndroidApk, type AndroidApk } from "@/lib/android-update";
 
 const RELEASE_API = `https://api.github.com/repos/djdes/HASSR-Online/releases/tags/${ANDROID_APK_RELEASE_TAG}`;
 const published = z.object({
@@ -18,7 +18,7 @@ const published = z.object({
   })),
 });
 
-export function parseAndroidRelease(input: unknown): AndroidRelease | null {
+export function parseAndroidRelease(input: unknown): AndroidApk | null {
   const parsed = published.safeParse(input);
   if (!parsed.success) return null;
   // mobile-site-apk.yml uses a different title for the debug-key fallback.
@@ -27,13 +27,13 @@ export function parseAndroidRelease(input: unknown): AndroidRelease | null {
   const asset = parsed.data.assets.find(a => a.name === ANDROID_APK_FILE);
   if (!asset || asset.browser_download_url !== ANDROID_APK_URL || asset.state !== "uploaded"
       || asset.size <= 0 || !/^sha256:[a-f0-9]{64}$/.test(asset.digest ?? "")) return null;
-  const release = { version: title[1], build: Number(title[2]) };
-  return isAndroidRelease(release) ? release : null;
+  const release = { version: title[1], build: Number(title[2]), size: asset.size, sha256: asset.digest?.slice(7) };
+  return isAndroidApk(release) ? release : null;
 }
 
 // Only the public release is authoritative. A version in the repository may
 // still be building, unpublished or withdrawn. Never contact GitHub during SSR.
-async function readRelease(): Promise<AndroidRelease | null> {
+async function readRelease(): Promise<AndroidApk | null> {
   const response = await fetch(RELEASE_API, {
     headers: { Accept: "application/vnd.github+json", "User-Agent": "WeSetup-Android-Updates" },
     cache: "no-store",
@@ -43,7 +43,7 @@ async function readRelease(): Promise<AndroidRelease | null> {
 }
 
 export function createReleaseLookup(load = readRelease, now = Date.now) {
-  let cached: Promise<AndroidRelease | null> | undefined;
+  let cached: Promise<AndroidApk | null> | undefined;
   let expires = 0;
   return () => {
     if (!cached || now() >= expires) {

@@ -119,10 +119,11 @@ jobs:
         run: |
           chmod +x gradlew
           # Перед сборкой Gradle сам запускает release-preflight (app/build.gradle).
-          ./gradlew assembleRelease -PversionCode="$BUILD_NUMBER" --no-daemon
+          ./gradlew assembleRelease -PsiteApk=true -PversionCode="$BUILD_NUMBER" --no-daemon
           apk=app/build/outputs/apk/release/app-release.apk
           tools=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")
           "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt2" dump permissions "$apk" | grep -F 'android.permission.REQUEST_INSTALL_PACKAGES'
           # В файле тот пакет, номер и версия, которые заявлены.
           badging=$("$tools/aapt2" dump badging "$apk" | head -1)
           echo "$badging"

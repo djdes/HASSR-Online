@@ -24198,6 +24198,10 @@
     "android": {
       "title": "Version {version} is available · build {build}",
       "hint": "Open the downloaded APK and confirm the update.",
+      "direct": "The update will download here. Then confirm installation in Android.",
+      "downloading": "Downloading update · {percent}%",
+      "failed": "Couldn’t update the app. Try again.",
+      "permission": "Tap Update and allow installs from WeSetup in Android settings.",
       "update": "Update",
       "later": "Later"
     },

@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ru.wesetup.app.SiteApkTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-18T19:06:19.959Z" time="27.839">
+<properties/>
+<testcase name="intentUsesPrivateFileAndReadOnlyGrant" classname="ru.wesetup.app.SiteApkTest" time="23.748"/>
+<testcase name="checksInstalledPackageBuildAndSigner" classname="ru.wesetup.app.SiteApkTest" time="0.253"/>
+<testcase name="verifiesStreamBeforeInstallation" classname="ru.wesetup.app.SiteApkTest" time="0.173"/>
+<testcase name="redirectsAreRestricted" classname="ru.wesetup.app.SiteApkTest" time="0.136"/>
+<testcase name="checksInstalledPackageBuildAndSigner[24]" classname="ru.wesetup.app.SiteApkTest" time="3.502"/>
+<system-out><![CDATA[]]></system-out>
+BUILD SUCCESSFUL in 23s
+292 actionable tasks: 44 executed, 248 up-to-date
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

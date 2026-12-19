@@ -7266,6 +7266,10 @@
     "android": {
       "title": "Version {version} disponible · build {build}",
       "hint": "Ouvrez le fichier APK téléchargé et confirmez la mise à jour.",
+      "direct": "La mise à jour sera téléchargée ici. Confirmez ensuite l’installation dans Android.",
+      "downloading": "Téléchargement de la mise à jour · {percent} %",
+      "failed": "Échec de la mise à jour. Réessayez.",
+      "permission": "Appuyez sur « Mettre à jour » et autorisez les installations depuis WeSetup dans les paramètres Android.",
       "update": "Mettre à jour",
       "later": "Plus tard"
     }

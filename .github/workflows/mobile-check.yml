@@ -116,11 +116,19 @@ jobs:
           apk=app/build/outputs/apk/release/app-release.apk
           tools=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")
           "$tools/apksigner" verify "$apk"
+          if "$tools/aapt2" dump permissions "$apk" | grep -F 'android.permission.REQUEST_INSTALL_PACKAGES'; then
+            echo "::error::Store build must not request APK installation"
+            exit 1
+          fi
           jarsigner -J-Duser.language=en -verify "$aab" | grep -q "jar verified"
           version=$(node -p "require('../package.json').version")
           "$tools/aapt2" dump badging "$apk" | head -1 | grep "name='ru.wesetup.app' versionCode='$BUILD_NUMBER' versionName='$version'"
           node ../scripts/release-manifest.mjs android
           rm -f app/upload.jks app/google-services.json
+
+      - name: Проверка обновления APK с сайта
+        working-directory: mobile/android
+        run: ./gradlew :app:testDebugUnitTest --tests 'ru.wesetup.app.SiteApkTest' -PsiteApk=true --no-daemon
 
   ios:
     name: iOS — сборка для симулятора
