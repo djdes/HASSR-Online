@@ -12,6 +12,8 @@ import { recordImport,personnelState,personnelDigest } from "@/lib/imports/histo
 import { orgTodayKey } from "@/lib/timezone";
 
 import { createZupClient, ZupError, type FetchLike } from "./odata";
+import { reviewEmployees } from "../imports/matching";
+import { decisions } from "../imports/matching.server";
 import { normalizeName,planHrSync, summarizePlan, type HrAction, type HrEmployee, type HrPlan, type HrPlanSummary } from "./plan";
 import {
   collectDepartments,
@@ -173,6 +175,7 @@ export async function runHrSync(input: {
   source?: HrSource;
   updatesOnly?: boolean;
   pendingReview?:number;
+  roster?: HrEmployee[];
   only?: "link"|"hire";
   verifyPlan?: (actions:HrAction[],updates:HrPointUpdate[])=>void;
 }): Promise<HrRunResult> {
@@ -180,29 +183,30 @@ export async function runHrSync(input: {
   const source = input.source ?? "1c";
   const meta = SOURCE[source];
   const state = await loadState(organizationId, source);
+  const manual=source==="iiko"?await decisions(organizationId,"staff"):{};
+  const review=source==="iiko"?reviewEmployees((input.roster??input.employees).filter(e=>manual[e.externalId]!=="-")):new Set<string>();
+  const linked=new Map(state.links.map(l=>[l.externalId,l.userId]));
+  const reserved=new Set(state.links.map(l=>l.userId));
+  const held:HrEmployee[]=[];
+  const employees=source!=="iiko"?input.employees:input.employees.filter(e=>{
+    if(Object.hasOwn(manual,e.externalId))return false;
+    const existing=linked.get(e.externalId);
+    if(e.archived&&!existing)return false;
+    if(review.has(e.externalId)||(!existing&&state.users.some(u=>reserved.has(u.id)&&normalizeName(u.name)===normalizeName(e.fullName)))){
+      held.push(e);return false;
+    }
+    return true;
+  });
   const plan = planHrSync({
-    employees: input.employees,
+    employees,
     links: state.links,
     users: state.users,
     positions: state.positions,
     defaultPositionId: input.defaultPositionId,
     today: state.today,
   });
-
-  if(source==="iiko"){
-    const seen=new Set<string>(),duplicates=new Set<string>();
-    for(const employee of input.employees){
-      const key=normalizeName(employee.fullName);
-      if(seen.has(key))duplicates.add(key);
-      seen.add(key);
-    }
-    const blocked=new Set(input.employees.filter(e=>(e.archived||duplicates.has(normalizeName(e.fullName)))&&!state.links.some(l=>l.externalId===e.externalId)).map(e=>e.externalId));
-    for(const action of plan.actions){
-      if(blocked.has(action.employee.externalId)&&(action.kind==="link"||action.kind==="hire"))
-        plan.problems.push({employee:action.employee,reason:"ambiguous_name"});
-    }
-    plan.actions=plan.actions.filter(a=>!blocked.has(a.employee.externalId));
-  }
+  for(const employee of held)plan.problems.push({employee,reason:"ambiguous_name"});
+  if(source==="iiko")plan.actions=plan.actions.filter(a=>a.kind!=="update"||linked.has(a.employee.externalId));
   if(input.only) plan.actions=plan.actions.filter(a=>a.kind===input.only);
 
   // Подразделения для экрана сопоставления — при каждом прогоне.
@@ -329,7 +333,7 @@ export async function runHrSync(input: {
   }
 
   // Остальные встреченные сотрудники — отметить, что 1С их прислала.
-  const seen = input.employees.map((employee) => employee.externalId);
+  const seen = employees.map((employee) => employee.externalId);
   if (seen.length > 0) {
     await db.hrEmployeeLink.updateMany({ where: { organizationId, externalId: { in: seen } }, data: { lastSeenAt: new Date() } });
   }

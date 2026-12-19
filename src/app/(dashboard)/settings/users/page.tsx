@@ -4,6 +4,7 @@ import { listOrganizationBuildings, loadBuildingContext } from "@/lib/active-bui
 import { resolvePlaceFilter } from "@/lib/place-filter";
 import { positionSuggestionOptionsFor } from "@/lib/sphere-positions";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { StaffPageClient } from "@/components/staff/staff-page-client";
@@ -57,6 +58,7 @@ export default async function StaffPage({
   // Руководитель точки (фаза 2 «Офис и точки») видит людей своих точек.
   const inScope = staffScopeWhere(session.user);
   const pointScoped = isPointScoped(session.user);
+  const allowIikoMatching = !pointScoped && canManageWorkspace(session.user) && !!(await db.supplyConnection.findUnique({where:{organizationId_provider:{organizationId:orgId,provider:"iiko"}},select:{id:true}}));
   // Срок замены вышел — вернуть людей на их точки до того, как их показать.
   await expireOrgPointAssignments(orgId);
   const telegramBotUrl = process.env.TELEGRAM_BOT_USERNAME
@@ -335,6 +337,7 @@ export default async function StaffPage({
       activeBuildingId={defaultPlaceId}
       todayKey={todayKey}
       hasTasksflowIntegration={Boolean(tasksflowIntegration)}
+      allowIikoMatching={allowIikoMatching}
       canEditPositions={!pointScoped}
       commissionCodes={commissionCodes}
       journalCatalog={journalCatalog}

@@ -6,6 +6,7 @@ import { iikoEmployeesToHr } from "@/lib/supply/iiko-staff";
 import { iikoAttendanceToTimesheet } from "@/lib/supply/iiko-attendance";
 import type { IikoSession } from "@/lib/supply/iiko";
 import { readIikoStorePoints } from "@/lib/supply/supply-points";
+import { decisions } from "./matching.server";
 import { replaceSelected, shiftKey } from "./history.server";
 
 export async function automaticPeople(
@@ -22,17 +23,18 @@ export async function automaticPeople(
     where: { organizationId, externalId: { startsWith: "iiko:" } },
     select: { userId: true, externalId: true },
   });
+  const manual=await decisions(organizationId,"staff");
   const linked = new Map(links.map((l) => [l.externalId, l.userId]));
   if (feed === "staff") {
     const positions = await db.jobPosition.findMany({ where: { organizationId }, select: { id: true, name: true } });
     const input = iikoEmployeesToHr(employees, roles, positions);
     const safe = input.employees.filter((e) => linked.has(e.externalId) && !e.archived && !e.dismissedAt);
-    const review = input.employees.filter((e) =>
+    const review = input.employees.filter(e=>manual[e.externalId]!=="-").filter((e) =>
       e.archived ? linked.has(e.externalId) : !linked.has(e.externalId),
     ).length;
     return runHrSync({
       organizationId,
-      employees: safe,
+      employees: safe,roster:input.employees,
       mode: "apply",
       defaultPositionId: null,
       source: "iiko",
@@ -62,6 +64,7 @@ export async function automaticPeople(
   const shifts = new Map<string, Parameters<typeof replaceSelected>[2][number]>();
   let review = 0;
   for (const [id, group] of groups) {
+    if(manual["iiko:"+id]==="-")continue;
     const employee = people.get(id);
     const user = userById.get(linked.get("iiko:" + id) ?? "");
     const relevant = group.filter((a) => a.dateFrom.slice(0, 10) >= from && a.dateFrom.slice(0, 10) <= to);

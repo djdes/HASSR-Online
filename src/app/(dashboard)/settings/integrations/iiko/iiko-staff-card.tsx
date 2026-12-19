@@ -1,7 +1,8 @@
 "use client";
+import { ManualMatches } from "./manual-matches";
 import { ImportSteps,field } from "@/components/shared/import-controls";
 
-import { useState } from "react";
+import { useState,useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Loader2, Users } from "lucide-react";
@@ -39,6 +40,7 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
   const t = useTranslations("supplyEdo.iiko.staff");
   const router = useRouter();
   const c=useTranslations("importCenter");
+  const match=useRef<((name:string)=>void)|null>(null);
   const [filter,setFilter]=useState({name:"",position:"",status:"linkOnly"});
   const [confirmDismiss,confirm]=useState(false);
   const [defaultPositionId, setDefaultPositionId] = useState("");
@@ -81,6 +83,7 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-[#0b1024]">{t("title")}</h2>
+          <ManualMatches domain="staff" ref={match}/>
           <p className="mt-1 text-[14px] leading-relaxed text-[#6f7282]">{filter.status==="linkOnly"?c("linkHelp"):t("hint")}</p>
 
           <ImportSteps step={result?.mode==="apply"?3:result?2:1}/>
@@ -144,8 +147,8 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
                     </div>
                     <ul className="mt-1.5 flex flex-wrap gap-1.5">
                       {items.map((item, index) => (
-                        <li key={`${item.fullName}-${index}`} className={`rounded-full px-3 py-1 text-[13px] ${KIND_TONE[kind]}`}>
-                          {item.fullName}
+                        <li key={`$<button type="button" className="underline" title={c("manual")} onClick={()=>match.current?.(item.fullName)}>{item.fullName}</button>-${index}`} className={`rounded-full px-3 py-1 text-[13px] ${KIND_TONE[kind]}`}>
+                          <button type="button" className="underline" title={c("manual")} onClick={()=>match.current?.(item.fullName)}>{item.fullName}</button>
                           {item.detail ? <span className="opacity-75"> · {item.detail}</span> : null}
                         </li>
                       ))}
@@ -166,7 +169,7 @@ export function IikoStaffCard({ positions }: { positions: Array<{ id: string; na
                   <ul className="mt-1.5 space-y-1 text-[13px] text-[#3c4053]">
                     {result.problems.map((problem, index) => (
                       <li key={`${problem.fullName}-${index}`}>
-                        <b className="font-medium">{problem.fullName}</b> —{" "}
+                        <button type="button" className="font-medium underline" title={c("manual")} onClick={()=>match.current?.(problem.fullName)}>{problem.fullName}</button> —{" "}
                         {PROBLEMS.has(problem.reason) ? t(`problem.${problem.reason as "no_position"}`) : problem.reason}
                       </li>
                     ))}

@@ -1,6 +1,9 @@
 import { withDirectory } from "@/lib/imports/directory";
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
+import { duplicates } from "@/lib/imports/matching";
+import { normalizeName } from "@/lib/hr1c/plan";
+import { decisions } from "@/lib/imports/matching.server";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
@@ -48,6 +51,7 @@ export async function POST(request: Request) {
   const orgId = getActiveOrgId(session);
 
   let buffer: Uint8Array | null = null;
+  let uncertain=new Set<string>();
   let fromIiko: ParsedTimesheet | null = null;
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
@@ -57,6 +61,7 @@ export async function POST(request: Request) {
       const loaded = await loadIikoAttendance(orgId, body.iiko.from, body.iiko.to);
       if (!loaded.ok) return fail(loaded.code, loaded.error);
       fromIiko = loaded.parsed;
+      uncertain=loaded.uncertain;
     }
     const url = typeof body?.url === "string" ? body.url : "";
     const download = fromIiko ? null : await downloadGoogleSheet(url);
@@ -113,6 +118,7 @@ export async function POST(request: Request) {
 
   const index = buildStaffIndex(staff);
   const links=fromIiko?await db.hrEmployeeLink.findMany({where:{organizationId:orgId,externalId:{startsWith:"iiko:"}},select:{userId:true,externalId:true}}):[];
+  const manual=fromIiko?await decisions(orgId,"staff"):{};
   const byRef=new Map(links.map(l=>[l.externalId,l.userId]));
   const available=new Set(staff.map(u=>u.id));
   const names=new Map<string,Set<string>>();
@@ -124,7 +130,7 @@ export async function POST(request: Request) {
   const subdivisions = new Map<string, TimesheetPreview["subdivisions"][number]>();
   const months: TimesheetPreview["months"] = parsed.months.map((month) => ({
     ...month,
-    rows: month.rows.map((row) => {
+    rows: month.rows.filter(row=>!row.employeeRef||manual[row.employeeRef]!=="-").map((row) => {
       const key = subdivisionKey(row.subdivision);
       const known = subdivisions.get(key);
       if (known) known.rows += 1;
@@ -137,8 +143,10 @@ export async function POST(request: Request) {
         });
       const linked=row.employeeRef?byRef.get(row.employeeRef):undefined;
       if(linked&&available.has(linked))return {...row,match:{status:"exact" as const,userId:linked,candidateIds:[linked]}};
-      if(linked||(names.get(row.name)?.size??0)>1)return {...row,match:{status:"none" as const,userId:null,candidateIds:[]}};
-      return { ...row, match: matchStaffName(row.name, index) };
+      if(linked||uncertain.has(row.employeeRef??"")||(names.get(row.name)?.size??0)>1)return {...row,match:{status:"none" as const,userId:null,candidateIds:[]}};
+      const match=matchStaffName(row.name,index);
+      if(fromIiko&&match.userId&&links.some(l=>l.userId===match.userId))return {...row,match:{status:"none" as const,userId:null,candidateIds:[]}};
+      return { ...row, match };
     }),
   }));
 
@@ -166,7 +174,7 @@ async function loadIikoAttendance(
   organizationId: string,
   rawFrom: unknown,
   rawTo: unknown,
-): Promise<{ ok: true; parsed: ParsedTimesheet } | { ok: false; code: string; error: string }> {
+): Promise<{ ok: true; uncertain:Set<string>; parsed: ParsedTimesheet } | { ok: false; code: string; error: string }> {
   const from = typeof rawFrom === "string" && DAY.test(rawFrom) ? rawFrom : null;
   const to = typeof rawTo === "string" && DAY.test(rawTo) ? rawTo : null;
   if (!from || !to || from > to) return { ok: false, code: "iikoPeriod", error: "Укажите период: с какого по какое число" };
@@ -190,7 +198,9 @@ async function loadIikoAttendance(
       roles: await iiko.roles(),
       departments: await iiko.departments(),
     };});
-    return { ok: true, parsed: iikoAttendanceToTimesheet({ ...data, from, to }) };
+    const repeated=duplicates(data.employees);
+    const uncertain=new Set(data.employees.filter(e=>e.deleted||repeated.has(normalizeName(e.name))).map(e=>"iiko:"+e.id));
+    return { ok: true, uncertain, parsed: iikoAttendanceToTimesheet({ ...data, from, to }) };
   } catch (error) {
     if (error instanceof IikoError || error instanceof UnsafeUrlError) {
       return { ok: false, code: "iikoFailed", error: error.message };

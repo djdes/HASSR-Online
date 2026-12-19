@@ -1,4 +1,5 @@
 "use client";
+import { ManualMatches } from "./manual-matches";
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -106,6 +107,7 @@ export function ImportCenter({
         {opened && (
           <div id="import-selection" className="mt-5 space-y-3">
             <h3 className="font-semibold">{t(feed)}</h3>
+            {!poster&&feed==="products"&&<ManualMatches domain="products"/>}
             <ImportSteps step={same && (stage==="saved"||stage==="saving")?3:same && stage === "ready"?2:1} />
             {!poster&&feed!=="products"&&!stores.length&&<p className="text-sm">{t("storeHint")}</p>}
             {feed === "products" ? (

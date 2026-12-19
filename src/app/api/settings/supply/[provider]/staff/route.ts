@@ -76,7 +76,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
         (!parsed.data.position.trim() || e.position?.toLowerCase().includes(parsed.data.position.trim().toLowerCase()))).sort((a,b)=>a.externalId.localeCompare(b.externalId));
     const result = await runHrSync({
       organizationId,
-      employees:selected,
+      employees:selected,roster:input.employees,
       only:parsed.data.status==="new"?"hire":parsed.data.status==="linkOnly"?"link":undefined,
       verifyPlan(actions){
         version=createHash("sha256").update(JSON.stringify([organizationId,session.user.id,actions])).digest("hex");

@@ -63,6 +63,7 @@ import { confirmAsync } from "@/components/ui/confirm-async";
 import { StaffPairDialog } from "@/components/staff/staff-pair-dialog";
 import { StaffQrInviteDialog } from "@/components/staff/staff-qr-invite-dialog";
 import { StaffImportExport } from "@/components/staff/staff-import-export";
+import { ManualMatches } from "@/app/(dashboard)/settings/integrations/iiko/manual-matches";
 import { StaffTimesheetImport } from "@/components/staff/staff-timesheet-import";
 import { StaffBulkAddDialog } from "@/components/staff/staff-bulk-add-dialog";
 import {
@@ -223,7 +224,7 @@ type StaffDialogState =
     }
   | null;
 
-export function StaffPageClient(props: StaffPageProps) {
+export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:boolean}) {
   const { toastCaughtError } = useBillingError();
   const t = useTranslations("staffManagement.page");
   const tApi = useTranslations("staffManagement.dialogs.api");
@@ -896,6 +897,7 @@ export function StaffPageClient(props: StaffPageProps) {
           </>
         }
       />
+      {props.allowIikoMatching && <ManualMatches domain="staff" standalone/>}
       {props.placeFilter ?? null}
 
       {props.seatsBanner ? (
