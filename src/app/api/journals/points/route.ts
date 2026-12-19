@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { listPersonBuildings, loadBuildingContext } from "@/lib/active-building";
 import { parseDisabledCodes, setPointJournalEnabled } from "@/lib/disabled-journals";
 import { BUILDING_OUT_OF_SCOPE_ERROR, COMPANY_ONLY_API_ERROR, buildingInScope, isPointScoped } from "@/lib/point-scope";
@@ -20,14 +20,14 @@ export const dynamic = "force-dynamic";
  * С делением журналов по точкам `buildingId` обязателен и меняется набор
  * только этой точки (`planPointJournalToggle`); без деления — `null` и набор
  * всей организации (как «Настройка журналов»). Права — как у страницы
- * (`admin.full`); руководитель точки — только свои точки. Бесплатный тариф —
+ * (`canManageWorkspace`); руководитель точки — только свои точки. Бесплатный тариф —
  * тот же лимит журналов, что в «Настройке журналов».
  */
 export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const body = (await request.json().catch(() => null)) as

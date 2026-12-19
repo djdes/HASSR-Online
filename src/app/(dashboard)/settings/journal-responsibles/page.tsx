@@ -1,7 +1,8 @@
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability, NOT_OBSERVER_USER_WHERE } from "@/lib/permission-presets";
+import { NOT_OBSERVER_USER_WHERE } from "@/lib/permission-presets";
+import { canAdministerOrganization, canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -23,7 +24,9 @@ export const dynamic = "force-dynamic";
 export default async function JournalResponsiblesPage() {
   const t = await getTranslations("settingsUi.journalResponsiblesPage");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  // Ответственные — рабочая настройка (этап 3, AC16): и заведующему, но не тем,
+  // кто только смотрит; как пункт меню и API.
+  if (!canManageWorkspace(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   // Ответственные по точкам (2026-10-31): выбран объект — её
   // ответственные и её люди; «Вся организация» — общие. Руководитель точки
@@ -191,6 +194,7 @@ export default async function JournalResponsiblesPage() {
           permissionPreset: u.permissionPreset,
         }))}
         journals={journals}
+        canAdminister={canAdministerOrganization(session.user)}
       />
     </div>
   );

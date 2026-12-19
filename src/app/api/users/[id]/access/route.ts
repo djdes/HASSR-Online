@@ -5,6 +5,9 @@ import { db } from "@/lib/db";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
+import { loadStaffTargetFacts, staffTargetRefusal } from "@/lib/staff-target-guard.server";
+import { staffAccessPermissions, staffSignInFields } from "@/lib/staff-access-view";
 import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
 import { escapeTelegramHtml, notifyEmployee } from "@/lib/telegram";
 import { orgLoginPrefix } from "@/lib/login-prefix";
@@ -12,7 +15,6 @@ import { autoPresetFor, savedPresetChoice } from "@/lib/staff-preset-change";
 import {
   ALL_PRESETS,
   effectivePreset,
-  hasCapability,
   isValidPreset,
   presetCapabilitiesFor,
 } from "@/lib/permission-presets";
@@ -129,6 +131,14 @@ export async function GET(_request: Request, { params }: RouteParams) {
   const explicitPreset =
     user.permissionPreset && isValidPreset(user.permissionPreset) ? user.permissionPreset : null;
   const orgOverrides = session.user.orgPresetOverrides ?? null;
+  // Что смотрящему можно с человеком — то же правило, что у маршрутов
+  // (этап 3, AC17): окно прячет то, что сервер отклонит.
+  const { allowed, canChangePreset } = staffAccessPermissions(
+    session.user,
+    await loadStaffTargetFacts(user.organizationId, user.id),
+  );
+  // Логин, почта входа и Telegram — только с правом «вход» (P3-R21).
+  const signIn = staffSignInFields(allowed, user);
 
   return NextResponse.json({
     loginPrefix: orgLoginPrefix(organization?.orgNo ?? 0),
@@ -152,8 +162,13 @@ export async function GET(_request: Request, { params }: RouteParams) {
       value,
       capabilities: presetCapabilitiesFor(value, orgOverrides),
     })),
-    /** Менять роль может только администратор (`admin.full`). */
-    canChangePreset: hasCapability(session.user, "admin.full") && !user.isRoot,
+    /**
+     * Менять роль может только «Администратор» (`canAdministerOrganization`) и
+     * только тому, кого ему можно уволить (не ROOT, не чужой владелец аккаунта).
+     */
+    canChangePreset,
+    /** Кнопки окна: вход и Telegram — `access`, «Доступ к QR» — `edit`. */
+    allowed,
     /**
      * «Наблюдатель» (2026-12-16): свои разделы человека (null — как у роли),
      * разделы роли и все варианты выбора.
@@ -182,7 +197,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
     user: {
       id: user.id,
       name: user.name,
-      email: user.email,
+      email: signIn.email,
       role: user.role,
       positionTitle: user.positionTitle,
       phone: user.phone,
@@ -190,11 +205,11 @@ export async function GET(_request: Request, { params }: RouteParams) {
       journalAccessMigrated: user.journalAccessMigrated,
       qrAccess: user.qrAccess,
       // Каналы доступа: что уже выдано. Пароль наружу не отдаём — только
-      // факт, что вход в браузер вообще возможен.
-      hasBrowserAccess: Boolean(user.passwordHash),
-      hasTelegramAccess: Boolean(user.telegramChatId),
+      // факт, что вход в браузер вообще возможен. Без права «вход» — null.
+      hasBrowserAccess: signIn.hasBrowserAccess,
+      hasTelegramAccess: signIn.hasTelegramAccess,
       /** Текущий логин — показываем, когда доступ уже выдан. */
-      login: user.passwordHash ? user.email : null,
+      login: signIn.login,
     },
     catalog,
     access: rows,
@@ -211,7 +226,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
   if (!session) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  // Менять журналы человека может руководство, которое ведёт кабинет, а не
+  // только смотрит (этап 3, AC17).
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 
@@ -229,6 +246,10 @@ export async function PUT(request: Request, { params }: RouteParams) {
   }
   const outOfScope = await staffOutOfScopeResponse(session, id);
   if (outOfScope) return outOfScope;
+  // Журналы руководителя — только тому, кто выдаёт руководителя; владельца
+  // аккаунта — только он сам (P3-R22: правило сервера = правило кнопок).
+  const rankRefusal = await staffTargetRefusal(session, id, "access");
+  if (rankRefusal) return rankRefusal;
 
   const body = await request.json().catch(() => null);
   const rawAccess = Array.isArray(body?.access) ? body.access : [];

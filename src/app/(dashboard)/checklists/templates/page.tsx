@@ -10,6 +10,7 @@ import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-bounda
 import { TemplatesPageClient } from "@/components/checklists/templates-page-client";
 import { CHECKLIST_KIND } from "@/lib/own-journals";
 import { ownJournalPointChoices, ownJournalsUnlocked } from "@/lib/own-journals.server";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,7 @@ export default async function ChecklistTemplatesPage({ searchParams }: { searchP
         assigned={assigned}
         highlightAssignmentId={highlight}
         canManage={canManage}
-        canAssign={hasCapability(session.user, "admin.full")}
+        canAssign={canAdministerOrganization(session.user)}
         canRun={canRun}
         ownJournals={{ unlocked: ownUnlocked, points: ownPoints }}
       />

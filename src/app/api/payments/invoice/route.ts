@@ -4,7 +4,7 @@ import { getActiveOrgId, isImpersonating, requireAuth } from "@/lib/auth-helpers
 import { createInvoiceOrder, deliverInvoice } from "@/lib/invoices/service";
 import { fillOrganizationInn } from "@/lib/invoices/org-buyer.server";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { parseCheckoutTarget } from "@/lib/plan-checkout.server";
 import { refuseMobileAppPayment } from "@/lib/mobile-app-payments";
 
@@ -22,7 +22,8 @@ export async function POST(request: Request) {
   const appRefusal = refuseMobileAppPayment(request);
   if (appRefusal) return appRefusal;
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user) || isImpersonating(session)) {
+  // Счёт — деньги организации: «Администратор» без партнёра (этап 3).
+  if (!canAdministerOrganizationDirectly(session.user) || isImpersonating(session)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;

@@ -199,3 +199,18 @@ test("deferred server and network errors use the current locale while submitted 
     assert.deepEqual(view.errors, [reject ? copy.network : copy.forbidden]);
   }
 });
+
+test("without the right to change the company type the select and the change badge are hidden and updateOrgType stays false", async () => {
+  for (const locale of ["ru", "en", "uz"] as const) {
+    let payload: unknown;
+    const view = fixture(async (_url, init) => { payload = JSON.parse(String(init?.body)); return Response.json({ type: "meat", positionsCreated: 1, journalAccessRowsCreated: 2 }); });
+    const props = { orgType: "meat", canChangeType: false };
+    const html = await view.render(locale, props);
+    const copy = (await loadMessages(locale)).settingsManagement.onboardingApply;
+    assert.equal(view.nodes.some(node => node.type === "select"), false);
+    assert.equal(html.includes(copy.companyType), false);
+    assert.equal(html.includes(copy.typeChanged), false);
+    await view.apply();
+    assert.deepEqual(payload, { type: "meat", updateOrgType: false, seedDemoStaff: false, applyJournalAccess: true, applyDisabledJournals: false, applyAutoJournals: true });
+  }
+});

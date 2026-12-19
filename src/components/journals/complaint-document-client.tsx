@@ -53,6 +53,7 @@ import { confirmAsync } from "@/components/ui/confirm-async";
 import { localDayKey } from "@/lib/entry-defaults";
 import { resolveJournalPeriodForDate } from "@/lib/journal-period";
 import { confirmDateInPeriod } from "@/components/journals/confirm-date-in-period";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type EmployeeItem = {
   id: string;
   name: string;
@@ -417,6 +418,11 @@ export function ComplaintDocumentClient({
   initialConfig,
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const { t, locale, latest } = useComplaintCopy();
   // Период документа для предупреждения «дата вне периода». Конец —
   // из документа, а если его не передали — по правилу журнала (годовой).
@@ -465,7 +471,7 @@ export function ComplaintDocumentClient({
               : current.filter((id) => id !== row.id)
           )
         }
-        disabled={status !== "active"}
+        disabled={!editable}
         className="size-5"
       />
     ),
@@ -475,13 +481,13 @@ export function ComplaintDocumentClient({
       { label: t("fields.complaintContent"), value: row.values.complaintContent, hideIfEmpty: true },
       { label: t("cards.decision"), value: complaintDecision(row, locale, t), hideIfEmpty: true },
     ],
-    onClick: status === "active"
+    onClick: editable
       ? () => {
           setEditingRow(row);
           setRowDialogOpen(true);
         }
       : undefined,
-    actions: status === "active" ? (
+    actions: editable ? (
       <button
         type="button"
         onClick={() => {
@@ -517,7 +523,7 @@ export function ComplaintDocumentClient({
   const seq = useSequentialEdit({
     open: (id) => {
       const row = config.rows.find((item) => item.id === id);
-      if (!row || status !== "active") return false;
+      if (!row || !editable) return false;
       setEditingRow(row);
       setRowDialogOpen(true);
       return true;
@@ -597,7 +603,7 @@ export function ComplaintDocumentClient({
     <>
       <div className="space-y-6 text-black">
         <FocusTodayScroller selector="[data-focus-today]" emptyTitle={t("empty.title")} emptyBody={t("empty.body")} />
-        {selectedRowIds.length > 0 && status === "active" && (
+        {selectedRowIds.length > 0 && editable && (
           <JournalSelectionBar
             count={selectedRowIds.length}
             onClear={() => setSelectedRowIds([])}
@@ -622,7 +628,7 @@ export function ComplaintDocumentClient({
           closed={status !== "active"}
           closedHint={t("finish.closedHint")}
           menuItems={
-            status === "active"
+            editable
               ? [
                   {
                     key: "close-journal",
@@ -649,7 +655,7 @@ export function ComplaintDocumentClient({
           sheetTitle={t("title")}
           sheetMinWidth={1520}
           toolbar={
-            status === "active" ? (
+            editable ? (
               <Button
                 type="button"
                 onClick={() => {
@@ -673,7 +679,7 @@ export function ComplaintDocumentClient({
                     onCheckedChange={(checked) =>
                       setSelectedRowIds(checked === true ? config.rows.map((row) => row.id) : [])
                     }
-                    disabled={status !== "active" || config.rows.length === 0}
+                    disabled={!editable || config.rows.length === 0}
                   />
                 </th>
                 <th className={`w-[90px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center font-semibold leading-tight`}>{t("columns.number")}</th>
@@ -692,9 +698,9 @@ export function ComplaintDocumentClient({
               {config.rows.map((row, index) => (
                 <tr
                   key={row.id}
-                  className={status === "active" ? "cursor-pointer hover:bg-[#f5f6ff]" : undefined}
+                  className={editable ? "cursor-pointer hover:bg-[#f5f6ff]" : undefined}
                   onClick={() => {
-                    if (status !== "active") return;
+                    if (!editable) return;
                     setEditingRow(row);
                     setRowDialogOpen(true);
                   }}
@@ -713,17 +719,17 @@ export function ComplaintDocumentClient({
                             : current.filter((id) => id !== row.id)
                         )
                       }
-                      disabled={status !== "active"}
+                      disabled={!editable}
                     />
                   </td>
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center align-top leading-tight`}>{index + 1}</td>
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 align-top leading-tight`}>
                     <button
                       type="button"
-                      disabled={status !== "active"}
+                      disabled={!editable}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (status !== "active") return;
+                        if (!editable) return;
                         setEditingRow(row);
                         setRowDialogOpen(true);
                       }}
@@ -747,7 +753,7 @@ export function ComplaintDocumentClient({
                     {t("empty.title")}</td>
                 </tr>
               )}
-              {status === "active" ? (
+              {editable ? (
                 <JournalAddRow
                   // Галочка + «Рег. № п/п» — leading, подпись растянута на
                   // «Дата поступления» + «ФИО заявителя», остальные

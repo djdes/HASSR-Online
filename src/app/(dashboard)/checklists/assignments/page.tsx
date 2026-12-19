@@ -1,7 +1,7 @@
 import { forbidden } from "next/navigation";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { localClock } from "@/lib/checklist-assignments";
 import { listAssignmentRows } from "@/lib/checklist-assignments.server";
 import { loadAssignmentScope } from "@/lib/checklist-assignments.api";
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function ChecklistAssignmentsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const params = await searchParams;
   const now = new Date();

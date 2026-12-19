@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { loadControlGroup } from "@/lib/control-group.server";
-import { hasCapability } from "@/lib/permission-presets";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 export const runtime = "nodejs";
@@ -47,6 +46,7 @@ export async function GET() {
   return NextResponse.json({
     members,
     candidates,
-    canManage: hasCapability(session.user, "admin.full"),
+    // Как `POST /api/staff/[id]/preset`: наблюдателю и партнёру «на просмотр» — нет.
+    canManage: canAdministerOrganization(session.user),
   });
 }

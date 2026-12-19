@@ -4,9 +4,11 @@ import { db } from "@/lib/db";
 import { isPositionJournalsAuto } from "@/lib/position-journals";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
-import { ALL_PRESETS, hasCapability, presetCapabilitiesFor } from "@/lib/permission-presets";
+import { ALL_PRESETS, presetCapabilitiesFor } from "@/lib/permission-presets";
 import { resolveObserverSections } from "@/lib/observer-access";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
+import { decideStaffTargetAction } from "@/lib/staff-target-guard";
+import { loadStaffTargetFactsMany } from "@/lib/staff-target-guard.server";
 import { positionCategoryOf } from "@/lib/staffing";
 import {
   ACCESS_SECTIONS,
@@ -37,8 +39,9 @@ export default async function AccessPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
-  // Набор человеку и «Настроить наборы» — администратору (как API и /settings/role-presets).
-  const canChangePresets = hasCapability(session.user, "admin.full");
+  // Роль человеку и «Настроить роли» — «Администратору» (как API и
+  // /settings/role-presets); партнёр на просмотр — не он (этап 3, AC17).
+  const canChangePresets = canAdministerOrganization(session.user);
   // «Мастер-кабинеты» — доступом управляет владелец аккаунта, и только
   // «Администратор» (блок переехал со снятой страницы «Права доступа», AC15).
   const ownedAccount = canChangePresets
@@ -77,6 +80,7 @@ export default async function AccessPage() {
         id: true,
         name: true,
         role: true,
+        canManageSettings: true,
         permissionPreset: true,
         observerSections: true,
         positionTitle: true,
@@ -115,6 +119,15 @@ export default async function AccessPage() {
     }))
   );
   const checklistByUser = new Map(checklistRows.map((row) => [row.userId, row]));
+  // «Изменить» у человека — только там, где сервер примет смену роли:
+  // то же правило, что у POST /api/staff/[id]/preset (`staffTargetRefusal`,
+  // вид «deactivate»): руководителя — только тот, кто выдаёт руководство,
+  // владельца аккаунта — только он сам (этап 3, AC17).
+  const targetFacts = canChangePresets ? await loadStaffTargetFactsMany(users) : null;
+  const presetChangeAllowed = (userId: string) => {
+    const facts = targetFacts?.get(userId);
+    return facts ? decideStaffTargetAction(session.user, facts, "deactivate") === null : false;
+  };
 
   const people = users.map((user) => {
     const preset = personPreset({ ...user, positionCategoryKey: user.jobPosition?.categoryKey ?? null });
@@ -130,6 +143,7 @@ export default async function AccessPage() {
       manual: preset.manual,
       explicit: preset.explicit,
       isSelf: user.id === session.user.id,
+      canChange: presetChangeAllowed(user.id),
       sections: personSections(
         {
           id: user.id,

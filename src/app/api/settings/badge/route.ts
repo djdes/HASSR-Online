@@ -7,7 +7,7 @@ import { generateBadgeCode } from "@/lib/badge/render";
 import { getBadgeStatusForOrganization } from "@/lib/badge/status";
 import { getBadgePoints, invalidateBadgeToday } from "@/lib/badge/today-data";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 
 export const runtime = "nodejs";
@@ -23,7 +23,9 @@ const ORG_SELECT = {
 
 async function guard() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Бейдж — карточка «Моей компании», уровень «Администратора» (этап 3,
+  // 2026-12-19): шеф и наблюдатель его не включают и ссылок не получают.
+  if (!canAdministerOrganization(session.user)) {
     return { session, orgId: "", denied: NextResponse.json({ error: "Доступно руководителям" }, { status: 403 }) };
   }
   // Бейдж — один на компанию, карточка на закрытой «Моей компании» (аудит

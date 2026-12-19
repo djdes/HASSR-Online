@@ -6,6 +6,8 @@ import { loadBillingView } from "@/lib/billing-view.server";
 import { isMobileAppRequest } from "@/lib/mobile-app-payments";
 import { effectivePlatformSections } from "@/lib/platform-access";
 import { resolveMiniRole } from "@/lib/mini-role";
+import { isPointScoped } from "@/lib/point-scope";
+import { canAdministerOrganization, canAdministerOrganizationDirectly } from "@/lib/role-access";
 
 import { MiniMeClient } from "./me-client";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -56,6 +58,12 @@ export default async function MiniMePage() {
   // Сотруднику без прав на тариф — тонкая плашка, пока руководитель решает.
   const billingStaffNotice = billing?.staffNotice === true;
   const role = session?.user ? resolveMiniRole(session.user) : null;
+  // Настройки организации и тариф — «Администратор» (этап 3, AC16): те же
+  // правила, что у шапки сайта (`orgAdmin`, `canManagePlan` в layout).
+  const orgAdmin = session?.user ? canAdministerOrganization(session.user) : false;
+  const canManagePlan = session?.user
+    ? canAdministerOrganizationDirectly(session.user) && !isPointScoped(session.user)
+    : false;
 
   return (
     <DomainMessagesBoundary namespaces={["notificationSettings", "miniProfile", "passkeySettings", "masterCabinetUi", "feedbackDialog", "accountDeletion"]}>
@@ -72,6 +80,8 @@ export default async function MiniMePage() {
       telegramLinked={Boolean(profile?.telegramChatId)}
       roleGroup={role?.group ?? "staff"}
       platformPanel={session?.user?.isRoot === true || (profile ? effectivePlatformSections(profile).length > 0 : false)}
+      orgAdmin={orgAdmin}
+      canManagePlan={canManagePlan}
     />
     </DomainMessagesBoundary>
   );

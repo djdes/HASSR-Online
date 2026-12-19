@@ -1,5 +1,4 @@
 import { canGrantManagerRole } from "@/lib/role-grant";
-import { isManagementRole } from "@/lib/user-roles";
 
 /**
  * Должность при саморегистрации по QR (ревью ролей 2026-12-17).
@@ -11,8 +10,10 @@ import { isManagementRole } from "@/lib/user-roles";
  *     выписал ссылку (если она из «Руководства»);
  *   • должность «Руководства» принимается только та, что выбрана в ссылке;
  *   • роль «Руководитель» она даёт, только если выписавший сам может её
- *     выдавать (активен, не в архиве, руководитель или ROOT); иначе —
- *     «Главный повар», как при выборе в карточке (`clampGrantedRole`).
+ *     выдавать (активен, не в архиве, «Администратор» по своей «Роли» или
+ *     ROOT); иначе — «Главный повар», как при выборе в карточке
+ *     (`clampGrantedRole`). Прежняя галка «Разрешение менять настройки»
+ *     больше ничего не поднимает (этап 3, P2-E).
  */
 
 export const MANAGEMENT_CATEGORY = "management";
@@ -24,7 +25,8 @@ export type JoinLinkCreator = {
   isRoot: boolean;
   isActive: boolean;
   archivedAt: Date | null;
-  canManageSettings: boolean;
+  /** «Роль» выписавшего в организации ссылки (в сети — домашняя). */
+  permissionPreset: string | null;
 };
 
 export function joinablePositions<T extends PositionLike>(positions: readonly T[], suggestedId: string | null): T[] {
@@ -37,14 +39,11 @@ export function joinPositionAllowed(position: PositionLike, suggestedId: string 
 
 export function joinRoleFor(position: PositionLike, creator: JoinLinkCreator | null): "manager" | "head_chef" | "cook" {
   if (position.categoryKey !== MANAGEMENT_CATEGORY) return "cook";
-  // «Разрешение менять настройки» поднимает до руководителя только
-  // не-руководство — как в сессии: главный повар с галкой остаётся главным поваром.
-  const effectiveRole = creator?.canManageSettings && !isManagementRole(creator.role) ? "owner" : (creator?.role ?? null);
   const creatorMayGrant =
     creator !== null &&
     creator.isActive &&
     creator.archivedAt === null &&
-    canGrantManagerRole({ role: effectiveRole, isRoot: creator.isRoot });
+    canGrantManagerRole({ role: creator.role, isRoot: creator.isRoot, permissionPreset: creator.permissionPreset });
   return creatorMayGrant ? "manager" : "head_chef";
 }
 

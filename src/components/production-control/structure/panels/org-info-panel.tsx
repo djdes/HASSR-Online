@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
 import { registryDefaults } from "@/lib/document-org-block";
 import type { PpkPanelProps } from "../item-panel";
 import { SourceLink } from "./panel-ui";
 import { OrgInfoForm } from "./org-info-form";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 /**
  * 1.1 «Общая информация об организации»: реквизиты из «Моя компания →
@@ -39,7 +39,7 @@ export async function OrgInfoPanel({ scope, session }: PpkPanelProps) {
         own={own}
         registry={registryDefaults({ inn: org.inn, legalProfileJson })}
         legalProfileJson={legalProfileJson ?? null}
-        canManage={hasCapability(session.user, "admin.full")}
+        canManage={canAdministerOrganization(session.user)}
       />
       <SourceLink href="/settings/organization/documents">{t("allRequisites")}</SourceLink>
     </div>

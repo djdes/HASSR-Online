@@ -8,8 +8,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { loadInspectorsAuditors, loadInspectorsAuditorsScope } from "@/lib/inspectors-auditors.server";
 import type { ExternalInspectorStatus, InternalRoleKind } from "@/lib/inspectors-auditors";
-import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
 import {
   PersonAvatar,
@@ -43,8 +42,9 @@ export default async function InspectorsPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
-  // «Ответственных за журналы» (там меняют проверяющего журнала и аудиторов) открывает admin.full.
-  const canEditResponsibles = hasCapability(session.user, "admin.full");
+  // «Ответственных за журналы» (там меняют проверяющего журнала и аудиторов)
+  // открывает руководство, которое не только смотрит (этап 3, AC16).
+  const canEditResponsibles = canManageWorkspace(session.user);
 
   const [data, organization, t, locale] = await Promise.all([
     // Точка видит только своё (2026-11-01): ссылки, люди, документы и помещения её точки.

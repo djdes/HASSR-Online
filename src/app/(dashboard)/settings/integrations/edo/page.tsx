@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/integration-crypto";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { connectionView, type SupplyConnectionView } from "@/lib/supply/connections";
 
 import { EdoSettingsClient } from "./edo-settings-client";
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function EdoSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const [t, organization, rows] = await Promise.all([
     getTranslations("supplyEdo.settings"),

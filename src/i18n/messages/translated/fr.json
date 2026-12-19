@@ -6625,7 +6625,6 @@
         "legacyUserAccess": "L’accès à tous les journaux est conservé jusqu’à la première modification",
         "legacyPositionAccess": "Compatibilité : sans accès sélectionné, l’employé reçoit tous les journaux",
         "emptyUsers": "Aucun employé ne correspond à ce filtre",
-        "emptyPositions": "Aucun poste ne correspond à ce filtre. Créez des postes dans la <hierarchy>hiérarchie des postes</hierarchy>.",
         "managementCategory": "Direction",
         "staffCategory": "Employés",
         "activeUsers": "{count, number} {count, plural, one {employé} other {employés}}"
@@ -6935,8 +6934,7 @@
       },
       "categories": {
         "management": {
-          "title": "Direction",
-          "hint": "Responsables, superviseurs, technologues — accès complet à l’espace de travail."
+          "title": "Direction"
         },
         "staff": {
           "title": "Personnel",
@@ -9728,7 +9726,6 @@
       "error": "Erreur",
       "message": "L’organisation sera supprimée le <b>{when}</b> avec tous les registres et le personnel.",
       "canCancel": "D’ici là, la suppression peut être annulée.",
-      "cannotCancel": "Seul un responsable peut l’annuler.",
       "cancelling": "Annulation…",
       "cancel": "Annuler la suppression"
     },

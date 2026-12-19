@@ -3,8 +3,8 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/server-session";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { hasCapability, isControlGroupMember } from "@/lib/permission-presets";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
+import { isControlGroupMember } from "@/lib/permission-presets";
 
 export const dynamic = "force-dynamic";
 
@@ -78,8 +78,9 @@ export async function POST(req: NextRequest) {
   }
   const controlGroup = controlGroupForbidden(session.user);
   if (controlGroup) return controlGroup;
-  // Меняет «Иерархию» «Администратор» — как и открывает её страницу (AC15).
-  if (!hasCapability(session.user, "admin.full")) {
+  // Меняет «Иерархию» «Администратор» — как и открывает её страницу (AC15,
+  // этап 3: то же правило `canAdministerOrganization`, что у страницы).
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: ADMIN_ONLY_ERROR }, { status: 403 });
   }
 
@@ -187,8 +188,9 @@ export async function DELETE(req: NextRequest) {
   }
   const controlGroup = controlGroupForbidden(session.user);
   if (controlGroup) return controlGroup;
-  // Меняет «Иерархию» «Администратор» — как и открывает её страницу (AC15).
-  if (!hasCapability(session.user, "admin.full")) {
+  // Меняет «Иерархию» «Администратор» — как и открывает её страницу (AC15,
+  // этап 3: то же правило `canAdministerOrganization`, что у страницы).
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: ADMIN_ONLY_ERROR }, { status: 403 });
   }
 

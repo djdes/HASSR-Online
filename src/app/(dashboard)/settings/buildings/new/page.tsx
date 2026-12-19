@@ -1,7 +1,7 @@
 import { forbidden, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { SectionPageHeader } from "@/components/layout/section-page-header";
@@ -9,7 +9,7 @@ import { PointWizard } from "@/components/settings/point-wizard-client";
 import { categoryForSphere } from "@/lib/object-categories";
 import { namesSeenByNewObject } from "@/lib/equipment-name-scope";
 import { ORG_ROSTER_WHERE } from "@/lib/journal-roster";
-import { staffScopeWhere } from "@/lib/point-scope";
+import { isPointScoped, staffScopeWhere } from "@/lib/point-scope";
 import { getUserDisplayTitle, isManagementRole } from "@/lib/user-roles";
 import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
 import { wizardDraftKey } from "@/lib/point-wizard-draft";
@@ -19,13 +19,15 @@ export const dynamic = "force-dynamic";
 /**
  * Мастер «+ Добавить точку» (скан 82, лист 5; 2026-10-18): название и адрес →
  * помещения (типовой набор или «как в другой точке») → оборудование → итог.
- * Права — как у «Точек» (`/settings/buildings`).
+ * Права — как у POST /api/settings/buildings (этап 3, AC16): точку заводит
+ * «Администратор» всей компании, не руководитель точки.
  */
 export default async function NewPointPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
-  // Консультант уровня «просмотр» точки не заводит.
-  if (session.user.partnerAccess?.level === "view") redirect("/settings/buildings");
+  // Шеф, руководитель точки и консультант уровня «просмотр» точки не заводят:
+  // кнопок у них нет, а старая ссылка ведёт обратно к списку точек.
+  if (!canAdministerOrganization(session.user) || isPointScoped(session.user)) redirect("/settings/buildings");
   const orgId = getActiveOrgId(session);
 
   const [buildings, equipment, organization, staff] = await Promise.all([

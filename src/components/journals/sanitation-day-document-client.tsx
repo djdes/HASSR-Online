@@ -119,6 +119,7 @@ import { useLiveRefetch } from "@/lib/use-live-refetch";
 import { useTodayKey } from "@/lib/use-today-key";
 import { formatDayMonthWeekday } from "@/lib/wheel-date";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 /**
  * Screen ↔ print duality tokens (тот же приём, что в
  * `cleaning-document-client.tsx` / `hygiene-document-client.tsx`).
@@ -765,7 +766,11 @@ export function SanitationDayDocumentClient({
     () => new Map(users.map((u) => [u.id, u.name])),
     [users],
   );
-  const readOnly = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const readOnly = documentClosed || !canWrite;
   const { mobileView, switchMobileView } = useMobileView("general_cleaning");
 
   const allSelected =
@@ -1129,7 +1134,7 @@ export function SanitationDayDocumentClient({
         onSettings={!readOnly ? () => setSettingsOpen(true) : undefined}
       />
 
-      {readOnly ? (
+      {documentClosed ? (
         <JournalClosedBanner hint={t("reopenHint")} documentId={documentId} />
       ) : null}
 
@@ -1157,7 +1162,7 @@ export function SanitationDayDocumentClient({
               orgName={organizationName}
               title={t("generalHeading")}
               startedAt={normalized.documentDate}
-              finishedAt={readOnly ? normalized.documentDate : null}
+              finishedAt={documentClosed ? normalized.documentDate : null}
               controlPeriodicity={controlPeriodicity}
               orgCellClass="w-[18%]"
               sideCellClass="w-[22%]"

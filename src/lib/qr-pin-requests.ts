@@ -207,13 +207,23 @@ export type PinRequestListItem = {
   userAgent: string | null;
   createdAt: string;
   expiresAt: string;
+  /**
+   * Смотрящему можно решить запрос (этап 3, AC17): одобрение и отказ — как
+   * выдача PIN в карточке (`staffTargetPermissions(...).access`). Считает страница.
+   */
+  canApprove?: boolean;
+};
+
+/** Запрос с фактами о сотруднике — страница считает по ним `canApprove`. */
+export type PendingQrPinRequest = PinRequestListItem & {
+  requester: { id: string; role: string | null; isRoot: boolean; canManageSettings: boolean };
 };
 
 /** `viewer` — руководитель точки видит запросы только людей своих точек. */
 export async function listPendingQrPinRequests(
   organizationId: string,
   viewer?: PointScopeActor | null,
-): Promise<PinRequestListItem[]> {
+): Promise<PendingQrPinRequest[]> {
   const now = new Date();
   const requests = await db.qrPinRequest.findMany({
     where: { organizationId, status: "pending", expiresAt: { gte: now } },
@@ -223,7 +233,15 @@ export async function listPendingQrPinRequests(
   if (requests.length === 0) return [];
   const users = await db.user.findMany({
     where: { id: { in: requests.map((request) => request.userId) }, organizationId, ...staffScopeWhere(viewer) },
-    select: { id: true, name: true, positionTitle: true, jobPosition: { select: { name: true } } },
+    select: {
+      id: true,
+      name: true,
+      positionTitle: true,
+      jobPosition: { select: { name: true } },
+      role: true,
+      isRoot: true,
+      canManageSettings: true,
+    },
   });
   const byId = new Map(users.map((user) => [user.id, user]));
   return requests
@@ -242,6 +260,12 @@ export async function listPendingQrPinRequests(
         userAgent: request.userAgent,
         createdAt: request.createdAt.toISOString(),
         expiresAt: request.expiresAt.toISOString(),
+        requester: {
+          id: user.id,
+          role: user.role,
+          isRoot: user.isRoot === true,
+          canManageSettings: user.canManageSettings === true,
+        },
       };
     });
 }

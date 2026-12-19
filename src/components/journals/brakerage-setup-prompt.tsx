@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -26,7 +26,9 @@ export function BrakerageSetupPrompt() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [commissionOpen, setCommissionOpen] = useState(false);
-  const open = loaded && !!session && hasCapability(session.user, "admin.full") && pathname.includes("/journals/finished_product") && !controls.brakerageSetup.finished_product;
+  // Мастер бракеража — рабочая настройка (этап 3, AC16): руководству, которое
+  // не только смотрит, и заведующему — как его API.
+  const open = loaded && !!session && canManageWorkspace(session.user) && pathname.includes("/journals/finished_product") && !controls.brakerageSetup.finished_product;
   useEffect(() => {
     if (!open) return;
     let alive = true;

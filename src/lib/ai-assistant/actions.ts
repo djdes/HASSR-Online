@@ -142,7 +142,11 @@ export type ProposedAction =
   | { kind: "add_staff"; input: z.infer<typeof addStaffSchema> }
   | { kind: "fill_journal_cells"; input: z.infer<typeof fillCellsSchema> };
 
-export type ActionActor = EntryWriteActor;
+/**
+ * Кто действует. `permissionPreset` — «Роль» (по ключу API в сети —
+ * домашняя): по ней решается, может ли он выдать роль руководителя.
+ */
+export type ActionActor = EntryWriteActor & { permissionPreset?: string | null };
 
 export type PendingActionPreview = {
   token: string;
@@ -474,10 +478,13 @@ async function executeAddStaff(
   const scope = await loadManagerPointScope(ctx.orgId, ctx.actor.id);
   const result = await createStaffMember(ctx.orgId, {
     ...(scope ? { ...input, buildingIds: scope.points } : input),
-    // Ранг — по домашней роли, если канал её знает: по ключу API в рабочей
-    // организации сети роль — `owner`, но заведующий дома руководителя не
-    // назначает. Сессия сайта — как раньше.
-    grantedBy: ctx.actor.homeRole != null ? { role: ctx.actor.homeRole, isRoot: ctx.actor.isRoot } : ctx.actor,
+    // Ранг — по домашней роли и «Роли», если канал их знает: по ключу API в
+    // рабочей организации сети роль — `owner`, но заведующий дома
+    // руководителя не назначает. Сессия сайта — как раньше.
+    grantedBy:
+      ctx.actor.homeRole != null
+        ? { role: ctx.actor.homeRole, isRoot: ctx.actor.isRoot, permissionPreset: ctx.actor.permissionPreset ?? null }
+        : ctx.actor,
   });
   if (!result.ok) return result.code === "billing_free_limit"
     ? { ok: false, error: seatLimitReply(t, result, ctx.inApp === true), code: result.code }

@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { isManagerRole } from "@/lib/user-roles";
+import { canAdministerOrganization } from "@/lib/role-access";
 import {
   encryptSecret,
   generateWebhookSecret,
@@ -47,7 +46,8 @@ async function getIntegrationStatus() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Подключение TasksFlow — учётные данные организации: «Администратор» (этап 3).
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -127,7 +127,7 @@ async function connectIntegration(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!isManagerRole(session.user.role) && !session.user.isRoot) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -378,7 +378,7 @@ async function deleteIntegration() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!isManagerRole(session.user.role) && !session.user.isRoot) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);

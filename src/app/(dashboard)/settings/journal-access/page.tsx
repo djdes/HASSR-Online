@@ -2,7 +2,7 @@ import { MoreText } from "@/components/ui/more-text";
 import { forbidden } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { JOURNAL_ACCESS_CATALOG } from "@/lib/journal-access-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -17,6 +17,9 @@ export default async function JournalAccessMatrixPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
+  // Наблюдатель и партнёр «просмотр» видят матрицу, но менять её не могут —
+  // запись API отклоняет (canManageWorkspace), поэтому кнопки скрыты.
+  const readOnly = !canManageWorkspace(session.user);
 
   const [users, access] = await Promise.all([
     db.user.findMany({
@@ -87,6 +90,7 @@ export default async function JournalAccessMatrixPage() {
       </div>
 
       <JournalAccessMatrix
+        readOnly={readOnly}
         users={users.map((u) => ({
           id: u.id,
           name: u.name,

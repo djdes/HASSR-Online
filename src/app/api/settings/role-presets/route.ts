@@ -3,7 +3,7 @@
  * PUT — сохраняет override. Принимает `{ overrides: Partial<Record<preset, capability[]>> }`.
  *
  * Защита:
- *   - Только management-роль может менять (admin.full capability).
+ *   - Читает и меняет «Администратор» (`canAdministerOrganization`, этап 3).
  *   - `admin` пресет в overrides игнорируется (нельзя случайно отрубить
  *     себя — hasCapability всё равно вернёт PRESET_CAPABILITIES[admin]).
  *   - Капабилити не из ALL_CAPABILITIES — отклоняются.
@@ -13,7 +13,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { ALL_CAPABILITIES, ALL_PRESETS, hasCapability } from "@/lib/permission-presets";
+import { ALL_CAPABILITIES, ALL_PRESETS } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ const overridesSchema = z.object({
 
 export async function GET() {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -46,7 +47,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -93,7 +94,7 @@ export async function PUT(request: Request) {
 export async function DELETE() {
   // Сброс к дефолтам — удаляем JSON.
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);

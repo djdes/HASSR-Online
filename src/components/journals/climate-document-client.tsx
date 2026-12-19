@@ -90,7 +90,7 @@ import { JournalAddRow } from "@/components/journals/journal-add-row";
 import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-modal";
 import { FocusTodayScroller } from "@/components/journals/focus-today-scroller";
 import { TodayProgressStrip } from "@/components/journals/today-progress-strip";
-import { useCanManageJournalDocument, useDocumentDisplayTitle } from "@/components/journals/journal-header-edit";
+import { useCanManageJournalDocument, useCanWriteJournalDocument, useDocumentDisplayTitle } from "@/components/journals/journal-header-edit";
 import { useDocumentCloseAction } from "@/components/journals/document-close-button";
 import { JournalClosedBanner } from "@/components/journals/journal-closed-banner";
 import { useMobileView } from "@/lib/use-mobile-view";
@@ -1004,6 +1004,11 @@ export function ClimateDocumentClient({
   pastDays = null,
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const locale = useLocale() as Locale;
   const t = useTranslations("climate.ui");
   const tJournal = useTranslations("journals.names");
@@ -1093,7 +1098,7 @@ export function ClimateDocumentClient({
   const [editingTimeIndex, setEditingTimeIndex] = useState<number | null>(null);
   // История отмены (Ctrl+Z). Пока курсор в поле ввода, хоткей отдан
   // нативной отмене браузера — стек ловит уже сохранённые значения.
-  const undoStack = useJournalUndo({ enabled: status === "active" });
+  const undoStack = useJournalUndo({ enabled: editable });
 
   // Считаем из текущих строк, а не храним: исправленное значение убирает
   // отклонение из списка сразу, без перезагрузки страницы.
@@ -1907,7 +1912,7 @@ export function ClimateDocumentClient({
    * с карандашами редактирования и кнопкой добавления снизу.
    */
   const climateNormsBody =
-    visibleRooms.length === 0 && status === "active" ? (
+    visibleRooms.length === 0 && editable ? (
       <button
         type="button"
         onClick={() => {
@@ -1983,7 +1988,7 @@ export function ClimateDocumentClient({
                       ~36px ширины освобождается — название спокойно
                       встаёт в одну строку. На экране перенос оставляем:
                       там чекбокс на месте и место действительно нужно. */}
-                  {status === "active" ? (
+                  {editable ? (
                     // Клик по названию = карандаш: карточка помещения с
                     // нормами и QR-кодом. На бумаге — обычный текст.
                     <button
@@ -1999,7 +2004,7 @@ export function ClimateDocumentClient({
                       {room.name}
                     </span>
                   )}
-                  {status === "active" && (
+                  {editable && (
                     <button
                       type="button"
                       onClick={() => void openRoomEditor(room)}
@@ -2013,7 +2018,7 @@ export function ClimateDocumentClient({
                       <Pencil className="size-4" />
                     </button>
                   )}
-                  {status === "active" && !room.roomId && suggestDirectoryRoomForClimateRow(room, directoryRooms) ? (
+                  {editable && !room.roomId && suggestDirectoryRoomForClimateRow(room, directoryRooms) ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -2044,7 +2049,7 @@ export function ClimateDocumentClient({
               </td>
             </tr>
           ))}
-          {status === "active" && (
+          {editable && (
             <tr>
               <td colSpan={3} className={`${GRID_CELL_CLASS} p-0 leading-tight`}>
                 <button
@@ -2070,7 +2075,7 @@ export function ClimateDocumentClient({
     <div className="bg-white text-black">
       <FocusTodayScroller
         onCreate={
-          status === "active" ? () => setRowDialogOpen(true) : undefined
+          editable ? () => setRowDialogOpen(true) : undefined
         }
       />
       {/* Q3: верхнего padding'а нет — зазор «крошки → H1» задаёт
@@ -2080,7 +2085,7 @@ export function ClimateDocumentClient({
           backHref="/journals/climate_control"
           documentId={documentId}
           heading={<h1 className={DOC_HEADING_CLASS}>{displayedDocumentTitle}</h1>}
-          onSettings={status === "active" ? () => setSettingsOpen(true) : undefined}
+          onSettings={editable ? () => setSettingsOpen(true) : undefined}
           undo={{
             canUndo: undoStack.canUndo,
             canRedo: undoStack.canRedo,
@@ -2089,7 +2094,7 @@ export function ClimateDocumentClient({
             undoCount: undoStack.undoCount,
           }}
           menuItems={
-            status === "active"
+            editable
               ? [
                   {
                     // Лист A4 с QR на каждое помещение этого бланка: сотрудник
@@ -2128,7 +2133,7 @@ export function ClimateDocumentClient({
           <Switch
             checked={checkedAutoFill}
             onCheckedChange={handleAutoFillChange}
-            disabled={status !== "active" || isSwitching}
+            disabled={!editable || isSwitching}
             className="data-[state=unchecked]:bg-[#d6d9ee]"
           />
           <span className={`min-w-0 ${DOC_AUTOFILL_LABEL_CLASS}`}>
@@ -2216,7 +2221,7 @@ export function ClimateDocumentClient({
                 >
                   {t("controlFrequency")}
                 </td>
-                {config.controlTimes.length === 0 && status === "active" ? (
+                {config.controlTimes.length === 0 && editable ? (
                   <td colSpan={2} className={`${GRID_CELL_CLASS} p-0 leading-tight`}>
                     <button
                       type="button"
@@ -2263,7 +2268,7 @@ export function ClimateDocumentClient({
           sticky
           description={`${CLIMATE_SCOPE_HINT} ${CLIMATE_FREQUENCY_HINT}`}
         >
-          {status === "active" ? (
+          {editable ? (
             <DocumentToolbarAddButton
               onClick={() => setRowDialogOpen(true)}
               data-tour={TOUR.addRow}
@@ -2322,7 +2327,7 @@ export function ClimateDocumentClient({
                         <JournalCellInput
                           defaultValue={d.comment}
                           placeholder={t("correctiveActionPlaceholder")}
-                          disabled={status !== "active"}
+                          disabled={!editable}
                           onBlur={(event) =>
                             void saveCorrection(
                               d.rowId,
@@ -2343,7 +2348,7 @@ export function ClimateDocumentClient({
           </section>
         ) : null}
 
-        {status === "active" ? (
+        {editable ? (
           <JournalSelectionBar
             count={selectedRowIds.length}
             onClear={() => setSelectedRowIds([])}
@@ -2353,7 +2358,7 @@ export function ClimateDocumentClient({
         ) : null}
 
 
-        {mobileView === "cards" && status === "active" ? (
+        {mobileView === "cards" && editable ? (
           // На телефоне шапки таблицы нет — время контроля правится отсюда.
           <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px] text-[#6f7282]">
             <span>{t("controlFrequency")}:</span>
@@ -2377,7 +2382,7 @@ export function ClimateDocumentClient({
             items={rows.map((row, index) => {
               const employee = hasRecordedMeasurements(row.data) ? employeeMap[row.employeeId] : undefined;
               const lockReason = rowLockReason(row);
-              const canEditRow = status === "active" && lockReason === null;
+              const canEditRow = editable && lockReason === null;
               return {
                 id: row.id,
                 title: `№${formatNumber(locale, index + 1)} · ${formatClimateDate(row.date)}`,
@@ -2399,7 +2404,7 @@ export function ClimateDocumentClient({
                 ) : lockReason ? (
                   <span className="text-[13px] text-[#9b9fb3]">{lockReason}</span>
                 ) : null,
-                leading: status === "active" ? (
+                leading: editable ? (
                   <Checkbox
                     checked={selectedRowIds.includes(row.id)}
                     onCheckedChange={(checked) =>
@@ -2462,7 +2467,7 @@ export function ClimateDocumentClient({
                         checked === true ? rows.map((row) => row.id) : []
                       )
                     }
-                    disabled={status !== "active" || rows.length === 0}
+                    disabled={!editable || rows.length === 0}
                   />
                 </th>
                 <th className={`${GRID_HEAD_CELL_CLASS} w-[140px] px-2 py-1.5 text-center font-semibold leading-tight`} rowSpan={4}>
@@ -2482,7 +2487,7 @@ export function ClimateDocumentClient({
                     className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center font-semibold leading-tight`}
                     colSpan={config.controlTimes.length * getRoomMetricColumnCount(room)}
                   >
-                    {status === "active" ? (
+                    {editable ? (
                       <button
                         type="button"
                         onClick={() => void openRoomEditor(room)}
@@ -2506,7 +2511,7 @@ export function ClimateDocumentClient({
                       className={`${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center font-semibold leading-tight`}
                       colSpan={getRoomMetricColumnCount(room)}
                     >
-                      {status === "active" ? (
+                      {editable ? (
                         // Время контроля правится по клику, как название
                         // помещения. Замеры под ним переезжают.
                         <button
@@ -2555,7 +2560,7 @@ export function ClimateDocumentClient({
                 // Недоступная строка гасится здесь же — иначе сотрудник
                 // правил ячейку и получал отказ уже на сохранении.
                 const lockReason = rowLockReason(row);
-                const canEditRow = status === "active" && lockReason === null;
+                const canEditRow = editable && lockReason === null;
                 return (
                   <tr
                     key={row.id}
@@ -2572,7 +2577,7 @@ export function ClimateDocumentClient({
                               : current.filter((value) => value !== row.id)
                           )
                         }
-                        disabled={status !== "active"}
+                        disabled={!editable}
                       />
                     </td>
                     <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`}>
@@ -2740,7 +2745,7 @@ export function ClimateDocumentClient({
                   и «Фамилия ответственного» — итого
                   1 + 1 + (totalMeasurementColumns + 1) = 3 +
                   totalMeasurementColumns, как и было в colSpan. */}
-              {status === "active" ? (
+              {editable ? (
                 <JournalAddRow
                   leading={1}
                   labelSpan={1}

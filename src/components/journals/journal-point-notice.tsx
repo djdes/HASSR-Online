@@ -15,13 +15,19 @@ import { useSwitchBuilding } from "@/components/layout/location-switcher";
 export function JournalPointNotice({
   options,
   createHref,
+  canManagePoints = Boolean(createHref),
 }: {
   options: Array<{ id: string; name: string }>;
-  /** «Создать объект» — тому, кто заводит объекты; null — ссылки нет. */
+  /** «Создать объект» — «Администратору» компании (этап 3); null — ссылки нет. */
   createHref: string | null;
+  /**
+   * Ведёт объекты (заведующий тоже): после выбора — на страницы объекта.
+   * Отдельно от `createHref`, иначе заведующий терял бы этот переход.
+   */
+  canManagePoints?: boolean;
 }) {
   const t = useTranslations("journalControls.pointNotice");
-  const { switchTo, busyId } = useSwitchBuilding({ canManagePoints: Boolean(createHref) });
+  const { switchTo, busyId } = useSwitchBuilding({ canManagePoints });
 
   return (
     <section

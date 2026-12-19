@@ -333,3 +333,58 @@ No schema, env or seed change. Behaviour that changes on deploy:
   PUT /api/users/[id], bulk import, join links) — rank by home role there too (AC17).
 - View-level partner and the hierarchy page (AC16); links to the admin-only hierarchy page for the
   head chef (AC17).
+
+---
+
+# Evidence — Phase 3 «Шеф в настройках и лишние кнопки» (AC16–AC17)
+
+Branch `claude/gracious-pascal-cw70jw` from `origin/master` c6e4b93f5. Readings P3-R1 … P3-R25 and
+P3-X1 … P3-X3, and the verification rounds, are in `problems.md`. Design: workflow `phase3-design`
+(5 mappers + critic); implementation: foundation worker, then 4 bounded workers on disjoint files
+(nav/pages/operational, org-admin server, cabinet, staff), integration and fixes by the builder.
+
+Shared rules: `isReadOnlyViewer` (observer, control group, view partner); `canManageWorkspace` =
+`isWorkspaceManager` = management and not read-only; `canAdministerOrganization` («Администратор») and
+`canAdministerOrganizationDirectly` (no partner, for what the partner proxy refuses);
+`canGrantManagerRole` = `canAdministerOrganization`; `staffTargetPermissions`.
+
+## AC16 — Two settings tiers — PASS
+Organization level (identity, badge, deletion, billing, API keys of others + staff-key toggle + org
+token, integrations incl. iiko/Poster/1C/EDO/Mercury/TasksFlow/SmartLife connect, webhooks, calendar,
+backups/exports, audit, experimental, partner/consultant/master cabinets, points create/delete,
+role presets, hierarchy): page = menu item (`orgAdmin` / `orgAdminDirect`) = settings card = API.
+Operational (responsibles, pipelines, journal checklists, flow, task visibility, journals by points,
+staff below manager, positions, areas, equipment, products, kiosk, QR) open to the head chef with
+`canManageWorkspace` (menu kind `manage`). The head chef keeps his own API key, «Применить» on
+journals by position (without the company-type change) and the buildings view. Tests:
+`app-nav.test.ts`, `settings-cards.test.ts`, `settings-tiers-guards.test.ts`, `org-admin-tier.test.ts`,
+`role-access.test.ts`, `role-grant.test.ts`, `join-position.test.ts`, `role-tiers-messages.test.ts`.
+
+## AC17 — Controls the server refuses are hidden — PASS (round 2)
+Staff page: per-person `allowed.{edit, access, deactivate}` from `staffTargetPermissions` on the
+server for every button and bulk action; manager grant only for `canGrantManagerRole`; server target
+checks for access, point assignments, PIN requests, periods, work-off, kiosk PINs and Excel import
+(P3-R1-1); view partner refused. Cabinet: «Завершите регистрацию», header point/plan controls,
+deletion, billing view, one read-only banner (web and mini shells), «Добавить запись» and cell editing
+only with journal write access, Mercury, orders, tablet setup, AI report, ideas (vote route checked),
+observer phone. Tests: `staff-allowed-buttons`, `staff-access-view`, `staff-targets`,
+`staff-target-guard`, `role-flags-operational`, `role-unify-cabinet`, `settings-refused-controls`,
+`onboarding-apply-button`, `observer-write-channels`, `checklist-access-api`.
+
+Builder additions: P3-X1 role-presets page uses translations; P3-X2 honest «Продавец»/«Кассир»
+descriptions; P3-X3 KB article «Права и доступ» follows the tiers.
+
+## Commands (Phase 3)
+- `npm run typecheck` — exit 0 (`raw/phase3-typecheck.log`).
+- `npm run test:gate` — escalated to the full suite: pass=10214 fail=0 before the round-1 fixes
+  (`raw/phase3-test-gate-r1.log`); final run recorded below.
+- eslint on 346 changed files — 4 errors, all pre-existing on master (`<a>` links in
+  cleaning-document-client, `module` assignment in smartlife-policy.test); none added.
+- `npm run i18n:locales`, `npm run i18n:types`, `i18n-types --check` — clean.
+
+## Deploy impact
+No schema, env or seed change. Head chef: loses billing, integrations, webhooks, calendar, backups,
+audit, cabinets, points create/delete, org token, others' API keys; gains responsibles, pipelines,
+journal checklists, flow, task visibility, journals by points. View partner: no org-admin pages, no
+edit buttons, no PIN/QR/login reveal. Observer and control group: read-only banner, no «Добавить
+запись» or other refused controls. Staff page buttons follow the per-person rule.

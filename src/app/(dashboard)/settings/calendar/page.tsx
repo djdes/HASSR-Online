@@ -7,7 +7,7 @@ import { collectCalendarEvents } from "@/lib/calendar/events";
 import { type CalendarEventKind } from "@/lib/calendar/ics";
 import { calendarFeedUrl } from "@/lib/calendar/token";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 import { CalendarClient, type CalendarPreviewGroup } from "./calendar-client";
 
@@ -18,11 +18,11 @@ const KIND_ORDER: CalendarEventKind[] = ["medbook", "calibration", "subscription
 
 /**
  * Календарь сроков: личная ссылка на iCalendar-ленту организации. Только
- * руководство — в ленте сроки медкнижек сотрудников.
+ * «Администратору» (этап 3, AC16) — в ленте сроки медкнижек сотрудников.
  */
 export default async function CalendarSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const t = await getTranslations("settingsUi.calendarPage");
   const kindLabel = (kind: CalendarEventKind): string => {
     switch (kind) {

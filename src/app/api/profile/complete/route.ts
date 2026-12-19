@@ -8,7 +8,7 @@ import { isUntouchedDisabledCodes } from "@/lib/health-check-default-off";
 import bcrypt from "bcryptjs";
 import { requireAuth, getActiveOrgId, isImpersonating } from "@/lib/auth-helpers";
 import { isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { sendPasswordChangedEmail } from "@/lib/email";
 import { innDigits, isValidInn } from "@/lib/inn";
@@ -46,9 +46,11 @@ export async function POST(request: Request) {
   // Анкета переписывает организацию целиком (название, сфера, ИНН, точки)
   // — её заполняет руководство всей компании, те же условия, что у показа
   // анкеты в кабинете (аудит 2026-11-01: повар или руководитель точки
-  // переименовывали компанию и стирали ИНН прямым запросом).
+  // переименовывали компанию и стирали ИНН прямым запросом). Этап 3
+  // (2026-12-19): только «Администратор» — шеф анкету не заполняет; то же
+  // правило у плашки «Завершите регистрацию» в кабинете.
   if (
-    !hasFullWorkspaceAccess(session.user) ||
+    !canAdministerOrganization(session.user) ||
     isPointScoped(session.user) ||
     isImpersonating(session) ||
     session.user.partnerAccess ||

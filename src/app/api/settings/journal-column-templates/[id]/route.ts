@@ -4,7 +4,7 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/server-session";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Удалять шаблоны может руководитель" }, { status: 403 });
   }
   const { id } = await params;

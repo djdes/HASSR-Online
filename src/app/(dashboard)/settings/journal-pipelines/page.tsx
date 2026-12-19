@@ -7,7 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { sortJournalsByName } from "@/lib/journal-sort";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { getDefaultPipeline } from "@/lib/journal-pipelines";
 import { PIPELINE_EXEMPT_JOURNALS } from "@/lib/journal-default-pipelines";
 import { PageHeader } from "@/components/ui/page-header";
@@ -67,7 +67,7 @@ export default async function JournalPipelinesPage() {
   const t = await getTranslations("settingsUi.journalPipelinesPage");
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
 
   const organizationId = getActiveOrgId(session);
 

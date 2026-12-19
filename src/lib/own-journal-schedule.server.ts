@@ -1,8 +1,7 @@
 import type { Session } from "next-auth";
 import { db } from "@/lib/db";
 import { hasPlanFeature } from "@/lib/billing.server";
-import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { checklistDefinitionSchema } from "@/lib/custom-checklists";
 import { localClock, worksAtBuilding, type LocalClock } from "@/lib/checklist-assignments";
 import {
@@ -38,7 +37,7 @@ type Viewer = Session["user"];
 
 /** Руководство видит расписания своей области, сотрудник — только свои. */
 function seesArea(user: Viewer): boolean {
-  return hasFullWorkspaceAccess(user) || hasCapability(user, "admin.full");
+  return hasFullWorkspaceAccess(user) || canAdministerOrganization(user);
 }
 
 function rowsOfViewer(rows: readonly AssignmentRow[], user: Viewer): AssignmentRow[] {
@@ -186,7 +185,7 @@ export async function scheduleForNewRecord(input: { session: Session; organizati
       mine: recipientsOf(assignment, context).some((person) => person.id === userId),
       inArea: assignmentInArea(area, assignment),
     })),
-    { manager: hasCapability(input.session.user, "admin.full") },
+    { manager: canAdministerOrganization(input.session.user) },
   );
 }
 

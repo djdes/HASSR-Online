@@ -3,7 +3,7 @@ import { z } from "zod";
 import { brandQrPngDataUrl } from "@/lib/brand-qr";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { generateInviteToken, hashInviteToken } from "@/lib/invite-tokens";
 import { resolveQrPosterOrigin } from "@/lib/qr-poster-origin";
 import { getViewedPointId } from "@/lib/active-building";
@@ -34,7 +34,9 @@ const Schema = z.object({
 export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  // Как кнопка на /mini/tablet-setup: наблюдатель и контрольная группа
+  // планшет не заводят (этап 3, AC17).
+  if (!canManageWorkspace(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(auth.session);

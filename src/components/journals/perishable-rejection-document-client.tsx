@@ -124,7 +124,7 @@ import {
   JournalColumnsSettings,
   useColumnHeaderMenu,
 } from "@/components/journals/journal-columns-settings";
-import { useJournalHeaderEdit } from "@/components/journals/journal-header-edit";
+import { useCanWriteJournalDocument, useJournalHeaderEdit } from "@/components/journals/journal-header-edit";
 import { useCloseAfterBlur } from "@/components/journals/use-close-after-blur";
 import {
   legacyFlagsFromColumns,
@@ -401,7 +401,11 @@ export function PerishableRejectionDocumentClient({
     columns: next,
     showNote: legacyFlagsFromColumns("perishable_rejection", next).showNote !== false,
   });
-  const readOnly = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const readOnly = documentClosed || !canWrite;
   /** Окно «Комиссия» (состав организации, копия в активные документы). */
   const [commissionOpen, setCommissionOpen] = useState(false);
   const [isSigning, setIsSigning] = useState(false);
@@ -1440,7 +1444,7 @@ export function PerishableRejectionDocumentClient({
             : []
         }
       />
-      {readOnly ? (
+      {documentClosed ? (
         <div className="mb-6">
           <JournalClosedBanner hint={t("actions.closedHint")} documentId={documentId} />
         </div>
@@ -1484,7 +1488,7 @@ export function PerishableRejectionDocumentClient({
               orgName={organizationName}
               title={t("title")}
               startedAt={dateFrom}
-              finishedAt={readOnly ? config.finishedAt || dateFrom : null}
+              finishedAt={documentClosed ? config.finishedAt || dateFrom : null}
               controlPeriodicity={controlPeriodicity}
               orgCellClass="w-[18%]"
               sideCellClass="w-[20%]"

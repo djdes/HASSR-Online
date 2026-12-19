@@ -27,7 +27,6 @@ import { sortPinnedFirst } from "@/lib/pinned-buildings";
 import { journalMatchesQuery, normalizeJournalSearch } from "@/lib/journal-search";
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5566f6]/15";
-const NEW_POINT_HREF = "/settings/buildings/new";
 
 /**
  * Центр шапки — текущий объект (эскиз руководителя: слева логотип и
@@ -42,11 +41,16 @@ const NEW_POINT_HREF = "/settings/buildings/new";
  *   • объектов несколько, журналы общие — «Объекты · Все: N», без выбора;
  *   • объектов нет — руководителю «Выберите объект», остальным ничего.
  * Смена — без оповещений (2026-11-23): ни тоста, ни «Вернуться на …».
+ * «Создать объект» — по `createHref` («Администратор»), «Управление» — по
+ * `manageHref` (ведёт кабинет), переход на страницы объекта после выбора — по
+ * `canOpenPoints` (этап 3, AC17): ссылок, которые сервер отклонит, нет.
  */
 export function CurrentPointSwitcher({
   point,
   buildings,
+  createHref = null,
   manageHref,
+  canOpenPoints,
   pinnedIds,
   bar = false,
 }: {
@@ -60,7 +64,12 @@ export function CurrentPointSwitcher({
   buildings: BuildingOption[];
   /** Активный объект; выбранный пункт берётся из `point.activeId`. */
   activeBuildingId?: string | null;
+  /** «Создать объект» — только «Администратору» компании. */
+  createHref?: string | null;
+  /** «Управление объектами» — тем, кто ведёт кабинет. */
   manageHref: string | null;
+  /** Открыта страница объектов — после выбора вести на страницы объекта. */
+  canOpenPoints?: boolean;
   /** Закреплённые скрепкой объекты — первыми (личное, 2026-11-23). */
   pinnedIds?: string[];
 }) {
@@ -70,7 +79,7 @@ export function CurrentPointSwitcher({
   const narrow = useIsNarrowViewport();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const canManage = Boolean(manageHref);
+  const canManage = canOpenPoints ?? Boolean(manageHref);
   const { switchTo, busyId } = useSwitchBuilding({ canManagePoints: canManage });
   const pins = usePinnedBuildings(pinnedIds ?? []);
   const hidden = headerPointHidden(pathname, point.kind);
@@ -215,16 +224,18 @@ export function CurrentPointSwitcher({
                 }}
               />
             )}
-            {canManage ? (
+            {createHref || (listBuildings.length > 0 && manageHref) ? (
               <>
-                <Link
-                  href={NEW_POINT_HREF}
-                  className="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#3848c7] transition-colors hover:bg-[#f5f6ff]"
-                  data-point-create
-                >
-                  <Plus className="size-5" />
-                  {t("create")}
-                </Link>
+                {createHref ? (
+                  <Link
+                    href={createHref}
+                    className="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#3848c7] transition-colors hover:bg-[#f5f6ff]"
+                    data-point-create
+                  >
+                    <Plus className="size-5" />
+                    {t("create")}
+                  </Link>
+                ) : null}
                 {listBuildings.length > 0 && manageHref ? (
                   <Link
                     href={manageHref}
@@ -323,15 +334,17 @@ export function CurrentPointSwitcher({
             })}
           </ScrollList>
         )}
-        {canManage ? (
+        {createHref || (options.length > 0 && manageHref) ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href={NEW_POINT_HREF} data-point-create>
-                <Plus className="size-4" />
-                {t("create")}
-              </Link>
-            </DropdownMenuItem>
+            {createHref ? (
+              <DropdownMenuItem asChild>
+                <Link href={createHref} data-point-create>
+                  <Plus className="size-4" />
+                  {t("create")}
+                </Link>
+              </DropdownMenuItem>
+            ) : null}
             {options.length > 0 && manageHref ? (
               <DropdownMenuItem asChild>
                 <Link href={manageHref}>

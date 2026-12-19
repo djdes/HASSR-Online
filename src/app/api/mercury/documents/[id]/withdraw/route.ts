@@ -11,8 +11,7 @@ import {
   withdrawJournalVetDocument,
 } from "@/lib/mercury/journal-load.server";
 import { orgLockedResponse } from "@/lib/org-trial.server";
-import { isControlGroupMember } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 export const runtime = "nodejs";
@@ -31,7 +30,8 @@ export async function POST(_request: Request, ctx: { params: Promise<{ id: strin
   if (!session?.user) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (!hasFullWorkspaceAccess(session.user) || isControlGroupMember(session.user)) {
+  // Тот, кто ведёт кабинет (этап 3, AC17): то же правило, что у «Погасить».
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Гашение ВСД доступно руководству", code: "forbidden" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);

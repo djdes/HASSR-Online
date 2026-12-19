@@ -1,6 +1,5 @@
 import {createHash} from "node:crypto";
 import { withDirectory } from "@/lib/imports/directory";
-import { canManageWorkspace } from "@/lib/role-access";
 import { isPointScoped } from "@/lib/point-scope";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -9,7 +8,7 @@ import { db } from "@/lib/db";
 import { runHrSync } from "@/lib/hr1c/sync.server";
 import { decryptSecret } from "@/lib/integration-crypto";
 import type { IikoStoredCredentials } from "@/lib/supply/connections";
-import { guardSupply } from "@/lib/supply/guard.server";
+import { guardSupplySettings } from "@/lib/supply/guard.server";
 import { createIikoClient, IikoError } from "@/lib/supply/iiko";
 import { iikoEmployeesToHr } from "@/lib/supply/iiko-staff";
 import { assertPublicServerUrl, UnsafeUrlError } from "@/lib/supply/safe-url";
@@ -37,9 +36,9 @@ const bodySchema = z.object({
  * должности, увольнение с передачей задач).
  */
 export async function POST(request: Request, { params }: { params: Promise<{ provider: string }> }) {
-  const { session, organizationId, denied } = await guardSupply();
+  const { session, organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
-  if(!canManageWorkspace(session.user)||isPointScoped(session.user)) return NextResponse.json({ok:false},{status:403});
+  if(isPointScoped(session.user)) return NextResponse.json({ok:false},{status:403});
   if ((await params).provider !== "iiko") {
     return NextResponse.json({ error: "Сотрудников забираем только из iiko" }, { status: 404 });
   }

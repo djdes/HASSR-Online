@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Award } from "lucide-react";
 
 import { requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { PartnerApplicationClient } from "./partner-application-client";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export default async function PartnerApplicationPage() {
   const t = await getTranslations("settingsUi.partnerPage");
   const session = await requireAuth();
   if (session.user.partnerAccess) redirect("/partner");
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
 
   return (
     <div className="space-y-5">

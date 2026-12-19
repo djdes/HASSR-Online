@@ -4,6 +4,10 @@ import { useState } from "react";
 import { Eye, Handshake, PencilLine } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ObserverWriteNotice } from "@/components/layout/observer-write-notice";
+
+/** Код отказа partner-guard для партнёра «на просмотр» (`src/proxy.ts`). */
+const PARTNER_ACCESS_DENIED_CODE = "partner_access_denied";
 
 type Props = {
   organizationName: string;
@@ -16,6 +20,8 @@ type Props = {
  * странице (sticky), пока в сессии есть partnerAccess-claim — партнёр
  * не должен перепутать чужой кабинет со своим. «Выйти» снимает claim
  * (POST /api/partner/exit) и возвращает в партнёрский кабинет.
+ * Партнёру «на просмотр» отказ сервера на запись объясняет тост (этап 3,
+ * AC17) — тем же текстом, что подсказка у значка уровня.
  */
 export function PartnerAccessBanner({ organizationName, brandName, level }: Props) {
   const t = useTranslations("dashboardUi.partnerAccessBanner");
@@ -54,6 +60,9 @@ export function PartnerAccessBanner({ organizationName, brandName, level }: Prop
           <LevelIcon className="size-3.5" />
           {level === "edit" ? t("editLevel") : t("viewLevel")}
         </span>
+        {level === "view" ? (
+          <ObserverWriteNotice message={t("viewTitle")} codes={[PARTNER_ACCESS_DENIED_CODE]} />
+        ) : null}
       </div>
       <button
         type="button"

@@ -6,7 +6,9 @@ import { pointStaffAddHref, pointStaffHref, staffEditHref } from "@/lib/staff-pa
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { automationOn } from "@/lib/journal-controls";
 import { getJournalControls } from "@/lib/journal-controls.server";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
+import { staffTargetPermissions } from "@/lib/staff-target-guard";
+import { loadStaffTargetFactsMany } from "@/lib/staff-target-guard.server";
 import { db } from "@/lib/db";
 import { hasTemperatureSensor } from "@/lib/equipment-sensor";
 import { listOrganizationBuildings, listPersonBuildings } from "@/lib/active-building";
@@ -26,7 +28,6 @@ import { PointDeleteBlock, PointEquipmentCopy, PointHeadBlock, PointRoomsBlock }
 import { OpenAtPointButton } from "@/components/settings/open-at-point-button";
 import { officeManagerNames } from "@/lib/office-roster.server";
 import { isOfficeBuilding } from "@/lib/building-scope";
-import { hasCapability } from "@/lib/permission-presets";
 import { pointBrandParts } from "@/lib/point-brand";
 import { loadPointBrand } from "@/lib/point-brand.server";
 import { loadClimateQrRooms } from "@/lib/qr-fill-poster";
@@ -161,7 +162,10 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
     loadClimateQrRooms(orgId),
   ]);
   if (!point) notFound();
-  if (isOfficeBuilding(point)) redirect("/settings/organization/office");
+  // Офис — страница «Администратора» (этап 3): остальных — к списку точек, без тупика 403.
+  if (isOfficeBuilding(point)) {
+    redirect(canAdministerOrganization(session.user) ? "/settings/organization/office" : "/settings/buildings");
+  }
 
   // Сотрудники точки и сводка её журналов (набор, автоматика, комиссия).
   const [pointStaff, disabledCodes, activeTemplates, orgAutomation, buildingAutomation, commission, officeLeaders] = await Promise.all([
@@ -169,7 +173,15 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
       // Все люди точки, включая бракеражную комиссию, — как в «Сотрудниках».
       where: { organizationId: orgId, ...ORG_SIGNER_WHERE, buildingIds: { has: point.id } },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, role: true, positionTitle: true, jobPosition: { select: { name: true } } },
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        isRoot: true,
+        canManageSettings: true,
+        positionTitle: true,
+        jobPosition: { select: { name: true } },
+      },
     }),
     getDisabledJournalCodes(orgId, point.id),
     db.journalTemplate.findMany({ where: { isActive: true }, select: { code: true } }),
@@ -189,11 +201,16 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   const canTakeSubstitute = orgPlaces?.perLocationJournals === true && tradingPoints.length >= 2;
   const officeIds = new Set(buildings.filter(isOfficeBuilding).map((building) => building.id));
   const pointName = new Map(buildings.map((building) => [building.id, building.name]));
+  // Кого можно взять на замену — только тех, чью карточку человек вправе
+  // менять (этап 3, AC17: то же правило, что у маршрута замены).
+  const staffFacts = await loadStaffTargetFactsMany(canTakeSubstitute ? staff : []);
   const substituteCandidates: SubstituteCandidate[] = canTakeSubstitute
     ? staff.flatMap((user) => {
         const known = user.buildingIds.filter((buildingId) => pointName.has(buildingId));
         // «На всех точках» уже работает и здесь; офис на точки не назначают.
         if (known.length === 0 || known.includes(point.id) || known.some((buildingId) => officeIds.has(buildingId))) return [];
+        const facts = staffFacts.get(user.id);
+        if (!facts || !staffTargetPermissions(session.user, facts).edit) return [];
         const busy = assignments.get(user.id);
         return [
           {
@@ -250,15 +267,22 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
   const t = await getTranslations("settingsManagement.points");
   // Строка «Фирменный стиль объекта» в блоке 1 — тем, кто правит «Фирменный стиль»
   // (руководителю точки он закрыт, как вся «Моя компания»).
-  const canBrand =
-    hasCapability(session.user, "admin.full") &&
-    session.user.partnerAccess?.level !== "view" &&
-    !isPointScoped(session.user);
+  // «Фирменный стиль» — раздел «Администратора» (этап 3).
+  const canBrand = canAdministerOrganization(session.user) && !isPointScoped(session.user);
   const pointBrand = canBrand ? await loadPointBrand(orgId, point.id).catch(() => null) : null;
   const brandParts = canBrand ? pointBrandParts(pointBrand) : null;
   const locale = (await getLocale()) as Locale;
   const numberFormat = new Intl.NumberFormat(FORMAT_LOCALES[locale] ?? "ru-RU", { maximumFractionDigits: 0 });
-  const readOnly = session.user.partnerAccess?.level === "view";
+  // Кто только смотрит (наблюдатель, контроль-группа, партнёр «на просмотр»),
+  // видит точку без кнопок: изменения отклонит прокси (этап 3, AC17).
+  const readOnly = !canManageWorkspace(session.user);
+  // Карандаш у человека точки — только если его карточку можно менять
+  // (этап 3, AC17): шеф-повар не видит «Изменить» у руководителя.
+  const pointStaffFacts = await loadStaffTargetFactsMany(readOnly ? [] : pointStaff);
+  const canEditPerson = (personId: string) => {
+    const facts = pointStaffFacts.get(personId);
+    return facts ? staffTargetPermissions(session.user, facts).edit : false;
+  };
 
   // Тип — код («refrigerator»); незнакомый (введён словами) — как есть.
   const typeLabel = (type: string) => {
@@ -475,7 +499,7 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
                   // окно, что там (2026-12-10); шапка остаётся на этом объекте.
                   return (
                     <li key={person.id} data-point-staff={person.id}>
-                      {readOnly ? (
+                      {readOnly || !canEditPerson(person.id) ? (
                         <span className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#ececf4] bg-[#fafbff] px-3.5 py-2.5">
                           {card}
                         </span>
@@ -719,7 +743,8 @@ export default async function PointPage({ params }: { params: Promise<{ id: stri
           <PointClosedDays buildingId={point.id} readOnly={readOnly} locale={locale} />
         </PointBlock>
 
-        {readOnly || isPointScoped(session.user) ? null : (
+        {/* Удалить точку — «Администратор» всей компании (этап 3, как DELETE точки). */}
+        {readOnly || !canAdministerOrganization(session.user) || isPointScoped(session.user) ? null : (
           <PointDeleteBlock
             point={{ id: point.id, name: point.name }}
             roomsCount={point.rooms.length}

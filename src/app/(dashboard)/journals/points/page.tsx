@@ -5,7 +5,7 @@ import { Settings2 } from "lucide-react";
 import { PlaceFilterResults, PlaceFilterScope } from "@/components/layout/place-filter-scope";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { listPersonBuildings, loadBuildingContext } from "@/lib/active-building";
 import { isOfficeBuilding, journalsPointMode } from "@/lib/building-scope";
 import { buildingInScope } from "@/lib/point-scope";
@@ -31,7 +31,8 @@ export const dynamic = "force-dynamic";
  * добавить/убрать журнал»). Каждая точка — карточка с журналами её набора;
  * правка меняет набор только этой точки (`POST /api/journals/points`). Без
  * деления журналов по точкам — одна карточка «Все точки» с набором компании.
- * Права — `admin.full`, как у назначения набора журналов. Над карточками —
+ * Права — рабочая настройка (`canManageWorkspace`: и заведующей, этап 3, AC16),
+ * как у `POST /api/journals/points`. Над карточками —
  * фильтр по точкам, как у сотрудников (2026-10-28, `?place=`); счётчик —
  * журналы в работе.
  */
@@ -42,7 +43,7 @@ export default async function PointJournalsPage({
 }) {
   await searchParams;
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
   // В шапке выбран объект — страница всей организации закрыта.
   const pointContext = await loadBuildingContext(session);
   if (journalsPointMode(pointContext)) {

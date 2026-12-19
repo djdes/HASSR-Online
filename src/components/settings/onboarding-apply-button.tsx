@@ -14,6 +14,12 @@ type Props = {
   showSeedStaff?: boolean;
   /** Текст лейбла, чтобы переиспользовать на разных страницах. */
   label?: string;
+  /**
+   * Может ли пользователь сменить тип компании (только «Администратор», как
+   * в API). Если false — выбор типа и пометка «Тип компании будет изменён»
+   * скрыты, применяется текущий тип, updateOrgType всегда false.
+   */
+  canChangeType?: boolean;
 };
 
 const TYPE_CODES = ["restaurant", "meat", "dairy", "bakery", "confectionery", "other"] as const;
@@ -30,7 +36,7 @@ function isCount(value: unknown): value is number {
  * journal-access. Опционально заселяет демо-сотрудников (для пустой
  * новой компании). Идемпотентно: повторное нажатие не дублирует.
  */
-export function OnboardingApplyButton({ orgType, showSeedStaff = false, label }: Props) {
+export function OnboardingApplyButton({ orgType, showSeedStaff = false, label, canChangeType = true }: Props) {
   const router = useRouter();
   const t = useTranslations("settingsManagement.onboardingApply");
   const currentTranslations = useRef(t);
@@ -41,7 +47,7 @@ export function OnboardingApplyButton({ orgType, showSeedStaff = false, label }:
   const [pickedType, setPickedType] = useState<string>(orgType ?? "other");
 
   const typeLabel = t(`types.${isTypeCode(pickedType) ? pickedType : "other"}`);
-  const typeChanged = pickedType !== (orgType ?? "other");
+  const typeChanged = canChangeType && pickedType !== (orgType ?? "other");
 
   async function apply() {
     setBusy(true);
@@ -100,6 +106,7 @@ export function OnboardingApplyButton({ orgType, showSeedStaff = false, label }:
           <div className="mt-0.5 text-[12px] leading-snug text-[#6f7282]">
             {t("description")}
           </div>
+          {canChangeType ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <label htmlFor={typeId} className="text-[12px] font-medium text-[#3a3f55]">
               {t("companyType")}
@@ -123,6 +130,7 @@ export function OnboardingApplyButton({ orgType, showSeedStaff = false, label }:
               </span>
             ) : null}
           </div>
+          ) : null}
           {showSeedStaff ? (
             <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-[12px] text-[#3a3f55]">
               <input

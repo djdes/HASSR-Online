@@ -62,6 +62,7 @@ import { syncDocumentToTasksFlow } from "@/lib/tasksflow-sync";
 import { isJournalSupported } from "@/lib/tasksflow-adapters";
 import { syncTodayMatrixChanges } from "@/lib/cleaning-cell-override-sync";
 import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 import { isControlGroupMember } from "@/lib/permission-presets";
 import { canWriteJournal, hasJournalAccess } from "@/lib/journal-acl";
 import {
@@ -679,14 +680,16 @@ export async function PATCH(
   let updated;
   // «Правка прошлых дней» спецрежима: руководитель отмечает и снимает подписи
   // комиссии в строках прошлых дней окна (`manualSignatureRowIds` — строки,
-  // где он их правил; остальные строки сливаются как обычно).
+  // где он их правил; остальные строки сливаются как обычно). Правило — то же,
+  // что у кнопки на странице документа: ведёт кабинет, не «только смотрит»
+  // (этап 3, AC17).
   const manualSignatureRowIds = parseKnownRowIds((body as { manualSignatureRowIds?: unknown }).manualSignatureRowIds);
   const manualSignatures =
     isBrakerageJournalCode(template?.code) &&
     data.config !== undefined &&
     manualSignatureRowIds &&
     manualSignatureRowIds.size > 0 &&
-    (isManagementRole(session.user.role) || session.user.isRoot === true)
+    canManageWorkspace(session.user)
       ? await (async () => {
           const pastDays = await loadPastDaysPolicy(doc.organizationId);
           if (!pastDays.allowed) return null;

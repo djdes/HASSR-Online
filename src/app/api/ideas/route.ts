@@ -4,7 +4,7 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { IDEAS_PER_ORG_PER_DAY, filterIdeas, sortIdeas, validateIdeaInput, type IdeaFilter, type IdeaSort } from "@/lib/ideas/rules";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,13 +49,15 @@ export async function GET(request: Request) {
     voted: voted.has(i.id),
   }));
   const doneCount = ideas.filter((i) => i.status === "done").length;
-  return NextResponse.json({ ideas: list, doneCount, canPost: hasFullWorkspaceAccess(session.user) });
+  // Предлагать и голосовать — тому, кто ведёт кабинет (этап 3, AC17): тот,
+  // кто только смотрит, кнопок не видит — сервер их отклонил бы.
+  return NextResponse.json({ ideas: list, doneCount, canPost: canManageWorkspace(session.user) });
 }
 
 /** POST { title, description } — предложить идею (руководство, не больше 5 в сутки на организацию). */
 export async function POST(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Предлагать идеи могут руководители" }, { status: 403 });
   }
   const body = (await request.json().catch(() => ({}))) as { title?: unknown; description?: unknown };

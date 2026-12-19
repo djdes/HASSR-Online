@@ -20,7 +20,10 @@ const KEY: ApiKeyView = {
   isMine: true,
 };
 
-async function render(manageBlockedReason: string | null) {
+async function render(
+  manageBlockedReason: string | null,
+  extra: { canRevoke?: boolean; ownKeysOnly?: boolean; staffHints?: boolean } = {},
+) {
   const messages = await loadMessages("ru");
   return renderToStaticMarkup(
     createElement(NextIntlClientProvider, {
@@ -32,6 +35,7 @@ async function render(manageBlockedReason: string | null) {
         initialKeys: [KEY],
         tools: [{ name: "list_journals", access: "read" }],
         manageBlockedReason,
+        ...extra,
       }),
     })
   );
@@ -49,4 +53,17 @@ test("ROOT «войти как» или партнёр: вместо формы 
   assert.equal(html.includes("Создать ключ"), false);
   assert.equal(html.includes(">Отозвать<"), false);
   assert.ok(html.includes("ChatGPT управляющей"), "список ключей остаётся виден");
+});
+
+test("наблюдатель и контроль-группа: ни формы, ни «Отозвать» — прокси отклонил бы (AC17)", async () => {
+  const html = await render("Вы только смотрите", { canRevoke: false, ownKeysOnly: true });
+  assert.equal(html.includes("Создать ключ"), false);
+  assert.equal(html.includes(">Отозвать<"), false);
+  assert.ok(html.includes("Мои ключи"));
+});
+
+test("ключи сотрудников выключены: свой ключ сотрудник всё равно отзывает", async () => {
+  const html = await render("Ключи сотрудников выключены", { canRevoke: true, ownKeysOnly: true, staffHints: true });
+  assert.equal(html.includes("Создать ключ"), false);
+  assert.ok(html.includes("Отозвать"));
 });

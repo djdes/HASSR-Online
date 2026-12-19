@@ -57,6 +57,7 @@ import {
 } from "@/components/journals/use-roster-viewer";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 /* ─── Types ─── */
 
 type UserItem = { id: string; name: string; role: string };
@@ -880,7 +881,11 @@ export function SanitaryDayChecklistDocumentClient({
   const [editingItem, setEditingItem] = useState<SdcItem | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const isActive = status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = status === "active";
+  const isActive = documentActive && canWrite;
   // История отмены: только правки этого человека в этой вкладке.
   const undoStack = useJournalUndo({ enabled: status === "active" });
   const { mobileView, switchMobileView } = useMobileView("sanitary_day_control");

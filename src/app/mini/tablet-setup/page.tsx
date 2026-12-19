@@ -8,7 +8,7 @@ import { isOfficeBuilding } from "@/lib/building-scope";
 import { sanitizeMiniAppRedirectPath } from "@/lib/journal-obligation-links";
 import { listAccessibleOrganizations } from "@/lib/organization-access";
 import { isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 import { TabletSetup } from "./tablet-setup";
@@ -40,7 +40,9 @@ export default async function TabletSetupPage({
     (item) => !item.isDemo && item.kind !== "directory",
   );
   const chooseOrg = organizations.length > 1 && org !== activeOrgId;
-  const canMakeTablet = hasFullWorkspaceAccess(session.user);
+  // Общий планшет заводит тот, кто управляет работой: наблюдатель и
+  // контрольная группа только смотрят (этап 3, AC17).
+  const canMakeTablet = canManageWorkspace(session.user);
   const [buildings, context] = chooseOrg
     ? [[], null]
     : await Promise.all([listPersonBuildings(session), loadBuildingContext(session)]);

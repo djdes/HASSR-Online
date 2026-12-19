@@ -8,7 +8,7 @@ import { createColumnSample, sampleColumnAliases } from "@/lib/journal-column-sa
 import { resolveExportLocale } from "@/i18n/export-locale";
 import { translatorFor } from "@/i18n/translator";
 import { getServerSession } from "@/lib/server-session";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Загружать форму может руководитель" }, { status: 403 });
   }
   const form = await request.formData().catch(() => null);

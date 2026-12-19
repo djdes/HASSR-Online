@@ -2,7 +2,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { Network } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { isPositionJournalsAuto } from "@/lib/position-journals";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
@@ -31,6 +31,9 @@ export default async function JournalsByPositionPage() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
+  // Наблюдатель и партнёр «просмотр» видят матрицу, но менять её не могут —
+  // запись API отклоняет (canManageWorkspace), поэтому кнопки скрыты.
+  const readOnly = !canManageWorkspace(session.user);
 
   const [positions, templates, accessRows, org] = await Promise.all([
     db.jobPosition.findMany({
@@ -94,12 +97,17 @@ export default async function JournalsByPositionPage() {
         </div>
       </div>
 
-      <OnboardingApplyButton
-        orgType={org?.type ?? null}
-        showSeedStaff={positions.length === 0}
-      />
+      {readOnly ? null : (
+        <OnboardingApplyButton
+          orgType={org?.type ?? null}
+          showSeedStaff={positions.length === 0}
+          // Сменить тип компании может только «Администратор» — как в API.
+          canChangeType={canAdministerOrganization(session.user)}
+        />
+      )}
 
       <JournalsByPositionMatrix
+        readOnly={readOnly}
         positions={positions.map((p) => ({
           id: p.id,
           name: p.name,

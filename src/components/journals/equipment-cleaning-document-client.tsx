@@ -62,6 +62,7 @@ import { useTodayKey } from "@/lib/use-today-key";
 import { EquipmentDirectoryField } from "@/components/journals/equipment-directory-field";
 import type { EquipmentDirectoryOption } from "@/lib/equipment-directory-link";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -141,6 +142,11 @@ export function EquipmentCleaningDocumentClient({
   useV2 = false,
   autoFill = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const t = useTranslations("journalUi.equipmentCleaning");
   const common = useTranslations("common");
   const controls = useTranslations("journalControls");
@@ -167,7 +173,7 @@ export function EquipmentCleaningDocumentClient({
     isManagementRole(sessionData?.user?.role ?? "");
   const [rows, setRows] = useState(initialRows);
   // История отмены: только правки этого человека в этой вкладке.
-  const undoStack = useJournalUndo({ enabled: status === "active" });
+  const undoStack = useJournalUndo({ enabled: editable });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
@@ -271,7 +277,7 @@ export function EquipmentCleaningDocumentClient({
       </span>
     ),
     subtitle: `${formatEquipmentCleaningDate(row.data.washDate)} ${row.data.washTime || ""}`.trim() || undefined,
-    leading: status === "active" ? (
+    leading: editable ? (
       <Checkbox
         checked={selectedIds.includes(row.id)}
         onCheckedChange={(checked) =>
@@ -303,7 +309,7 @@ export function EquipmentCleaningDocumentClient({
         hideIfEmpty: true,
       },
     ],
-    onClick: status === "active" ? () => openEditRow(row) : undefined,
+    onClick: editable ? () => openEditRow(row) : undefined,
   }));
 
   function openCreateRow() {
@@ -342,7 +348,7 @@ export function EquipmentCleaningDocumentClient({
   const seq = useSequentialEdit({
     open: (id) => {
       const row = rows.find((item) => item.id === id);
-      if (!row || status !== "active") return false;
+      if (!row || !editable) return false;
       openEditRow(row);
       return true;
     },
@@ -521,7 +527,7 @@ export function EquipmentCleaningDocumentClient({
 
   return (
     <div className="space-y-6 text-black">
-      {selectedIds.length > 0 && status === "active" ? (
+      {selectedIds.length > 0 && editable ? (
         <JournalSelectionBar
           count={selectedIds.length}
           onClear={() => setSelectedIds([])}
@@ -536,7 +542,7 @@ export function EquipmentCleaningDocumentClient({
           }
           hint={t("deleteRowsHint")}
         >
-          <SelectionEditButton count={selectedIds.length} disabled={status !== "active"} onClick={() => seq.start(selectedIds)} />
+          <SelectionEditButton count={selectedIds.length} disabled={!editable} onClick={() => seq.start(selectedIds)} />
         </JournalSelectionBar>
       ) : null}
 
@@ -550,7 +556,7 @@ export function EquipmentCleaningDocumentClient({
         closed={status !== "active"}
         closedHint={t("closedHint")}
         undo={
-          status === "active"
+          editable
             ? {
                 canUndo: undoStack.canUndo,
                 canRedo: undoStack.canRedo,
@@ -561,7 +567,7 @@ export function EquipmentCleaningDocumentClient({
             : undefined
         }
         menuItems={
-          status === "active"
+          editable
             ? [
                 {
                   key: "close-journal",
@@ -595,13 +601,13 @@ export function EquipmentCleaningDocumentClient({
             <Button
               type="button"
               onClick={openCreateRow}
-              disabled={status !== "active"}
+              disabled={!editable}
               className={DOC_PRIMARY_BUTTON_CLASS}
             >
               <Plus className="size-5" />
               {common("add")}
             </Button>
-            {status === "active" && canDelete ? (
+            {editable && canDelete ? (
               <Button
                 type="button"
                 variant="outline"
@@ -624,7 +630,7 @@ export function EquipmentCleaningDocumentClient({
             <thead>
               <tr>
                 <th className={`w-[48px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center print:hidden`}>
-                  {status === "active" ? (
+                  {editable ? (
                     <Checkbox
                       checked={allSelected}
                       onCheckedChange={(checked) =>
@@ -655,11 +661,11 @@ export function EquipmentCleaningDocumentClient({
                   // Якорь «Перейти к сегодня»: без него скроллер не
                   // находил цель и всегда показывал «Записей пока нет».
                   data-focus-today={row.data.washDate === todayKey ? "" : undefined}
-                  className={status === "active" ? "cursor-pointer hover:bg-[#fafbff]" : ""}
-                  onClick={() => status === "active" && openEditRow(row)}
+                  className={editable ? "cursor-pointer hover:bg-[#fafbff]" : ""}
+                  onClick={() => editable && openEditRow(row)}
                 >
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 text-center leading-tight`} onClick={(event) => event.stopPropagation()}>
-                    {status === "active" ? (
+                    {editable ? (
                       <Checkbox
                         checked={selectedIds.includes(row.id)}
                         onCheckedChange={(checked) =>
@@ -709,7 +715,7 @@ export function EquipmentCleaningDocumentClient({
                   концентрации, результат, мойщик, контролирующее лицо) —
                   данные, для новой строки пустые (trailing=7). Сумма
                   1+2+7=10 — тот же colSpan, что был раньше. */}
-              {status === "active" ? (
+              {editable ? (
                 <JournalAddRow
                   leading={1}
                   labelSpan={2}

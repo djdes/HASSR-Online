@@ -106,12 +106,18 @@ export function IncomingVsdClient({
   documents,
   enabled,
   withdrawEnabled,
+  canProcess = false,
   demoMode,
 }: {
   documents: VsdRow[];
   enabled: boolean;
   /** «Погасить в Меркурии»: руководство и режим не «Только читать». */
   withdrawEnabled: boolean;
+  /**
+   * «Принять» (физический контроль и строка журнала): тот, кто ведёт кабинет,
+   * — то же правило, что у POST /api/mercury/documents/[id]/process (этап 3, AC17).
+   */
+  canProcess?: boolean;
   demoMode: boolean;
 }) {
   const t = useTranslations("mercuryUi.incomingVsdClient");
@@ -288,7 +294,7 @@ export function IncomingVsdClient({
                         {t("withdraw")}
                       </Button>
                     ) : null
-                  ) : ["new", "acknowledged", "process_failed"].includes(doc.localStatus) ? (
+                  ) : canProcess && ["new", "acknowledged", "process_failed"].includes(doc.localStatus) ? (
                     <Button
                       onClick={() => setActive(doc)}
                       className="h-10 rounded-2xl bg-[#5566f6] px-4 text-[13px] font-medium text-white hover:bg-[#4a5bf0]"

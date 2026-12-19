@@ -47,6 +47,12 @@ export type JournalHeaderEditValue = {
    * тост «Недостаточно прав» вместо результата.
    */
   canManageJournals?: boolean;
+  /**
+   * Право записи в журнал (этап 3, AC17): `canWriteJournal` и не «только
+   * смотрит» (наблюдатель, контроль-группа, партнёр на просмотр). Без него —
+   * ни «Добавить запись», ни правки ячеек: API записей ответили бы 403.
+   */
+  canWriteEntries?: boolean;
   /** «Во всех журналах организации» — только администратор организации. */
   canEditOrganization: boolean;
   /** Название организации для всех журналов (без названия этого документа). */
@@ -105,6 +111,18 @@ export function useCanManageJournalDocument(): boolean {
   const ctx = useContext(JournalHeaderEditContext);
   if (!ctx) return true;
   return ctx.canManageJournals !== false;
+}
+
+/**
+ * Может ли человек писать в этот документ: добавлять строки и править
+ * ячейки (этап 3, AC17). Без провайдера (образцы, превью) — `true`, как у
+ * `useCanManageJournalDocument`; на странице документа флаг считает сервер
+ * теми же правилами, что API записей (`canWriteJournal`).
+ */
+export function useCanWriteJournalDocument(): boolean {
+  const ctx = useContext(JournalHeaderEditContext);
+  if (!ctx) return true;
+  return ctx.canWriteEntries !== false;
 }
 
 async function readError(response: Response, fallback: string): Promise<string> {

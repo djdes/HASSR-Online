@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Network } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { StaffHierarchyClient } from "@/components/settings/staff-hierarchy-client";
 import { PageGuide } from "@/components/ui/page-guide";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -15,7 +15,7 @@ export default async function StaffHierarchyPage() {
   const session = await requireAuth();
   // «Иерархию» настраивает «Администратор» (AC15: право `settings.permissions`
   // снято вместе со страницей «Права доступа»).
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
 

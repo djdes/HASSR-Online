@@ -19,7 +19,7 @@ import { readEquipmentSettings } from "@/lib/equipment-settings.server";
 import { listClientRentals } from "@/lib/equipment-rentals.server";
 import { listClientShipments } from "@/lib/equipment-shipments.server";
 import { fridgesWithoutSensor, listClientDevices, stockCounts } from "@/lib/kit-devices.server";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { hasVipEquipment } from "@/lib/vip-equipment.server";
 
 export const dynamic = "force-dynamic";
@@ -29,12 +29,13 @@ export const dynamic = "force-dynamic";
  * СДЭК. С 2026-12-18 — аренда, посылки на несколько точек, «Мои заказы» с
  * трек-номером, «Мои устройства» с заменой, возврат комплекта после ВИП.
  * Заказ — только на ВИП; заказы, устройства и возврат видны и после него.
- * Заказывает руководитель (`admin.full`).
+ * Заказывает «Администратор» (`canAdministerOrganization`, этап 3) без
+ * партнёра: заказ партнёрский прокси отклоняет (P3-R18), как и «Тариф».
  */
 export default async function VipEquipmentPage({ searchParams }: { searchParams: Promise<{ sensors?: string }> }) {
   const t = await getTranslations("settingsUi.vipEquipment");
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) redirect("/dashboard");
+  if (session.user.partnerAccess || !canAdministerOrganization(session.user)) redirect("/dashboard");
   const organizationId = getActiveOrgId(session);
   const params = await searchParams;
   const [vip, org, settings, cdekEnabled, shipments, devices, rentals, buildings] = await Promise.all([

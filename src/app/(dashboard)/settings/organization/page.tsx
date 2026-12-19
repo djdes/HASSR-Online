@@ -1,6 +1,6 @@
 import { forbidden, notFound } from "next/navigation";
 import { requireAuth, getActiveOrgId, isImpersonating } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization, canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { OrganizationInfoForm } from "@/components/settings/organization-info-form";
 import { PartnerConversionCard } from "@/components/settings/partner-conversion-card";
@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 export default async function OrganizationInfoPage() {
   const t = await getTranslations("settingsManagement.organizationProfile");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
 
   const org = await db.organization.findUnique({
@@ -164,7 +164,11 @@ export default async function OrganizationInfoPage() {
 
       <PublicBadgeCard initial={badge} organizationName={org.name} />
 
-      <DeleteOrganizationCard organizationName={org.name} deletionRequestedAt={org.deletionRequestedAt?.toISOString() ?? null} />
+      {/* Запросить удаление может только администратор компании напрямую
+          (не партнёр и не ROOT через «Войти как») — как в API удаления. */}
+      {canAdministerOrganizationDirectly(session.user) && !session.user.isRoot ? (
+        <DeleteOrganizationCard organizationName={org.name} deletionRequestedAt={org.deletionRequestedAt?.toISOString() ?? null} />
+      ) : null}
     </div>
     </DomainMessagesBoundary>
   );

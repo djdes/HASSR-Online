@@ -10,7 +10,7 @@ import { hasMercuryApiAccess, MERCURY_NO_ACCESS_MESSAGE } from "@/lib/mercury/cl
 import { normalizeAutoProcessMode } from "@/lib/mercury/access";
 import { resolveTransportMode } from "@/lib/mercury/transport";
 import { getServerSession } from "@/lib/server-session";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,7 +49,8 @@ async function guard() {
   if (!session?.user) {
     return { error: NextResponse.json({ error: "Не авторизован" }, { status: 401 }) };
   }
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Учётные данные «Меркурия» — «Администратор» (этап 3, AC16).
+  if (!canAdministerOrganization(session.user)) {
     return {
       error: NextResponse.json(
         { error: "Настройка интеграций доступна руководству" },

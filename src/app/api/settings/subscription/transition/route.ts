@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getActiveOrgId, isImpersonating, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { clientIp } from "@/lib/client-ip";
 import {
@@ -29,16 +29,16 @@ export const dynamic = "force-dynamic";
  * Оплата здесь не принимается: кнопка «Оплатить» ведёт на
  * `/settings/subscription` (карта или счёт по безналу).
  *
- * Решает только тот, кто может открыть тариф (`hasFullWorkspaceAccess`),
- * и не ROOT «под видом» и не консультант партнёра — отправить сотрудников
- * клиента в архив за него нельзя.
+ * Решает только «Администратор» без партнёра (`canAdministerOrganizationDirectly`,
+ * этап 3: тариф и оплата — не дело шефа), и не ROOT «под видом» и не
+ * консультант партнёра — отправить сотрудников клиента в архив за него нельзя.
  */
 
 async function authorize() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth;
   const { session } = auth;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return {
       ok: false as const,
       response: NextResponse.json({ error: "Тариф выбирает руководитель" }, { status: 403 }),

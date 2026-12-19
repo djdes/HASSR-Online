@@ -5,7 +5,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { buildJournalsArchive } from "@/lib/journals-archive";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { resolveExportLocale } from "@/i18n/export-locale";
 import { loadMessages } from "@/i18n/messages";
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     const t = createTranslator({ locale, messages: await loadMessages(locale), namespace: "archiveExport" });
     return NextResponse.json({ code, error: code === "periodTooLong" ? t("errors.periodTooLong", { max: MAX_DAYS }) : t(`errors.${code}`) }, { status, headers: { "Content-Language": locale, "Cache-Control": "no-store" } });
   };
-  if (!hasFullWorkspaceAccess(session.user)) return errorResponse("forbidden", 403);
+  if (!canAdministerOrganization(session.user)) return errorResponse("forbidden", 403);
   // Архив всех точек — офису: страница /settings/backup руководителю точки закрыта.
   if (isPointScoped(session.user)) return errorResponse("forbidden", 403);
   const orgId = getActiveOrgId(session);

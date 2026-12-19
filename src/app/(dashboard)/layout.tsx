@@ -54,12 +54,18 @@ import { SupportStaffAlerts } from "@/components/support/support-staff-alerts";
 import { WHATS_NEW_NOTES, notesWithoutPartnerProgram, whatsNewVersion } from "@/lib/whats-new-notes";
 import { THEME_COOKIE, pickInitialTheme } from "@/lib/theme-cookie";
 import { WHATS_NEW_COOKIE, whatsNewMode } from "@/lib/whats-new-seen";
-import { getWebHomeHref, hasFullWorkspaceAccess } from "@/lib/role-access";
+import {
+  canAdministerOrganization,
+  canAdministerOrganizationDirectly,
+  canManageWorkspace,
+  getWebHomeHref,
+  hasFullWorkspaceAccess,
+} from "@/lib/role-access";
 import { HOME_HREF, canSeeHomePage } from "@/lib/home-page";
 import { sidebarOrgIdentity } from "@/lib/sidebar-org-identity";
 import { isPointScoped } from "@/lib/point-scope";
 import { orgDisplayName } from "@/lib/org-display-name";
-import { hasCapability, isObserverMember } from "@/lib/permission-presets";
+import { isObserverMember, isReadOnlyMember } from "@/lib/permission-presets";
 import { getBalance } from "@/lib/balance/ledger";
 import { db } from "@/lib/db";
 import { DEFAULT_ORG_NAME } from "@/lib/org-profile";
@@ -308,13 +314,16 @@ export default async function DashboardLayout({
   // Закреплённые скрепкой объекты — первыми (личное, 2026-11-23).
   const pinnedBuildingIds = profile?.pinnedBuildingIds ?? [];
   const pinnedFirstBuildings = sortPinnedFirst(buildingContext.buildings, pinnedBuildingIds);
+  // Создать точку — «Администратор» компании (этап 3, AC16): то же правило,
+  // что у POST /api/settings/buildings и страницы новой точки.
+  const canCreatePoint = canAdministerOrganization(session.user) && !isPointScoped(session.user);
   const headerPoint = resolveHeaderPoint({
     companyName,
     organizationBuildings: buildingContext.enabled
       ? pinnedFirstBuildings
       : sortPinnedFirst(await listOrganizationBuildings(activeOrgId).catch(() => []), pinnedBuildingIds),
     context: { ...buildingContext, buildings: pinnedFirstBuildings },
-    canManage: hasFullWorkspaceAccess(session.user),
+    canCreate: canCreatePoint,
   });
   // Объекты переключателя — без офиса: офис не объект (владелец, 2026-11-23).
   const switcherBuildings = pinnedFirstBuildings.filter((building) => !isOfficeBuilding(building));
@@ -366,8 +375,9 @@ export default async function DashboardLayout({
   // Карточка «Мой кабинет» в меню профиля: тариф, организации и сотрудники
   // (как считает тариф — `loadBillingUnit`), сумма в месяц с акцией и
   // скидкой навсегда. Цену и ссылку видит тот, кто может менять тариф, и
-  // не в приложении WeSetup (правила сторов).
-  const canManagePlan = hasFullWorkspaceAccess(session.user) && !isPointScoped(session.user);
+  // не в приложении WeSetup (правила сторов). Тариф и оплата — у
+  // «Администратора» без партнёра (этап 3, AC16, P3-R18), как и API оплаты.
+  const canManagePlan = canAdministerOrganizationDirectly(session.user) && !isPointScoped(session.user);
   const showPlanDetails = canManagePlan && !inMobileApp;
   const lifetimeDiscount =
     showPlanDetails && billing?.unit.accountId
@@ -395,7 +405,8 @@ export default async function DashboardLayout({
   // Баллы в шапке видит только тот, кто может ими распорядиться:
   // сумма — это деньги организации. Остальным пункт меню всё равно
   // показываем: отзыв пишет и повар, просто без цифры.
-  const balanceRub = hasCapability(session.user, "admin.full")
+  const orgAdmin = canAdministerOrganization(session.user);
+  const balanceRub = orgAdmin
     ? await getBalance(activeOrgId).catch(() => null)
     : null;
 
@@ -458,9 +469,11 @@ export default async function DashboardLayout({
   // «Наблюдатель» читает как руководство, но ничего не сохраняет: окна,
   // где нужно что-то сохранить, ему не показываем (ревью 2026-12-16).
   const observer = isObserverMember(session.user);
+  // Анкета — реквизиты компании: только «Администратор» (этап 3, AC16/AC17),
+  // то же правило, что у POST /api/profile/complete. Наблюдателя и
+  // контроль-группу «Администратор» уже исключает.
   const canFillCompanyProfile =
-    hasFullWorkspaceAccess(session.user) &&
-    !observer &&
+    canAdministerOrganization(session.user) &&
     // Анкету заведения заполняет компания, не руководитель точки.
     !isPointScoped(session.user) &&
     !isImpersonating(session) &&
@@ -578,14 +591,18 @@ export default async function DashboardLayout({
               organizationName={companyName}
               identity={orgIdentity}
               homeHref={shellHomeHref}
-              canEditBranding={hasCapability(session.user, "admin.full")}
+              canEditBranding={orgAdmin}
             />
           ) : null}
           <div className="flex min-w-0 flex-1 flex-col">
           {impersonatedName ? (
             <ImpersonationBanner organizationName={impersonatedName} />
           ) : null}
-          {observerSections ? <ObserverBanner /> : null}
+          {/* Одна полоса «только смотрю» для наблюдателя и контроль-группы
+              (этап 3, AC17); партнёру «на просмотр» — его PartnerAccessBanner. */}
+          {isReadOnlyMember(session.user) ? (
+            <ObserverBanner kind={isObserverMember(session.user) ? "observer" : "control_group"} />
+          ) : null}
           {partnerAccess ? (
             <PartnerAccessBanner
               organizationName={brandedOrg?.name ?? tLayout("fallbackOrganization")}
@@ -644,6 +661,8 @@ export default async function DashboardLayout({
             userRole={session.user.role ?? ""}
             isRoot={session.user.isRoot === true}
             platformPanel={session.user.isRoot === true || (profile ? effectivePlatformSections(profile).length > 0 : false)}
+            orgAdmin={orgAdmin}
+            canManagePlan={canManagePlan}
             balanceRub={balanceRub}
             cabinetPlan={cabinetPlan}
             organizations={organizations}
@@ -654,7 +673,12 @@ export default async function DashboardLayout({
               point: headerPoint,
               buildings: buildingContext.canSwitch ? switcherBuildings : [],
               activeBuildingId: headerPoint.kind === "switch" ? headerPoint.activeId : buildingContext.activeBuildingId,
-              manageHref: hasFullWorkspaceAccess(session.user) ? "/settings/buildings" : null,
+              // «+ Добавить точку» — «Администратору», «Управление точками» —
+              // тем, кто ведёт кабинет; переход по точкам после выбора — всем,
+              // кому открыта страница точек (этап 3, AC17).
+              createHref: canCreatePoint ? "/settings/buildings/new" : null,
+              manageHref: canManageWorkspace(session.user) ? "/settings/buildings" : null,
+              canOpenPoints: hasFullWorkspaceAccess(session.user),
               pinnedIds: pinnedBuildingIds,
             }}
             canCreateOrganization={Boolean(ownedAccount)}
@@ -662,7 +686,7 @@ export default async function DashboardLayout({
             partnerCabinet={partnerCabinet}
             partnerHint={partnerHint}
             whiteLabel={Boolean(consultant)}
-            canEditBranding={hasCapability(session.user, "admin.full")}
+            canEditBranding={orgAdmin}
             maxLinked={Boolean(maxIdentity)}
             homeHref={cabinetHomeHref(session.user, observerSections)}
             vipEquipment={canManagePlan && !inMobileApp && isVipEquipmentState(billing?.state, accountPlan)}
@@ -755,7 +779,9 @@ export default async function DashboardLayout({
                     payHref={billing.orgTrial.payHref}
                   />
                 ) : null}
-                {deletionDue ? <DeletionBanner dueAt={deletionDue} canCancel={hasCapability(session.user, "admin.full")} /> : null}
+                {deletionDue ? (
+                  <DeletionBanner dueAt={deletionDue} canCancel={canAdministerOrganizationDirectly(session.user)} />
+                ) : null}
                 {/* Всегда в дереве: начатый ответ переживает router.refresh(),
                     когда после оценки ask становится false. `?nps=1` —
                     показать руководителю сразу (canPreview); Suspense —
@@ -1052,6 +1078,9 @@ async function MiniShellDashboard({ children }: { children: React.ReactNode }) {
                   level={partnerAccess.level}
                 />
               ) : null}
+              {isReadOnlyMember(session.user) ? (
+                <ObserverBanner kind={isObserverMember(session.user) ? "observer" : "control_group"} variant="mini" />
+              ) : null}
               {orgRow?.isDemo && ownedAccount && !isImpersonating(session) && activeOrgId !== session.user.organizationId ? (
                 <Suspense fallback={null}>
                   <DemoOrgBanner
@@ -1079,7 +1108,7 @@ async function MiniShellDashboard({ children }: { children: React.ReactNode }) {
                   name: brandName,
                   identity: sidebarOrgIdentity(orgRow, brandName),
                   homeHref: shell.homeHref,
-                  canEditBranding: hasCapability(session.user, "admin.full"),
+                  canEditBranding: canAdministerOrganization(session.user),
                 }}
               />
               <SectionTabs />

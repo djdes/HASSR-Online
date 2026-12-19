@@ -13,7 +13,7 @@ import { refuseMobileAppPayment } from "@/lib/mobile-app-payments";
 import { parseCheckoutTarget } from "@/lib/plan-checkout.server";
 import { isPointScoped } from "@/lib/point-scope";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { MAX_POINTS } from "@/lib/tariff-plans";
 
 export const runtime = "nodejs";
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const { session } = auth;
-  if (!hasFullWorkspaceAccess(session.user) || isImpersonating(session) || isPointScoped(session.user) || session.user.partnerAccess) {
+  if (!canAdministerOrganizationDirectly(session.user) || isImpersonating(session) || isPointScoped(session.user) || session.user.partnerAccess) {
     return NextResponse.json({ error: ACCOUNT_PAY_OWNER_ONLY_MESSAGE, code: "not_owner" }, { status: 403 });
   }
   const preview = new URL(request.url).searchParams.get("preview") === "1";

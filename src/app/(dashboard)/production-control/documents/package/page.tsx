@@ -4,8 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Download, FileText, Lock } from "lucide-react";
 
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { hasFeature } from "@/lib/billing-period";
 import { loadAccountBilling } from "@/lib/billing.server";
 import { groupedOrderTemplates, ORDER_TEMPLATES } from "@/lib/orders/catalog";
@@ -28,7 +27,7 @@ export default async function Page() {
   const session = await requireAuth();
   if (!hasFullWorkspaceAccess(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
-  const canManage = hasCapability(session.user, "admin.full");
+  const canManage = canAdministerOrganization(session.user);
   const [t, loaded] = await Promise.all([
     getTranslations("productionControl"),
     loadAccountBilling(organizationId).catch((error) => {

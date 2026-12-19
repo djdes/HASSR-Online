@@ -5439,7 +5439,8 @@
       "reopenFailed": "Jurnalni qayta ochib bo‘lmadi",
       "reopenSuccess": "Jurnal yana faol",
       "closedReadOnly": "Jurnal yopilgan — faqat ko‘rish mumkin",
-      "reopening": "Qayta ochilmoqda…"
+      "reopening": "Qayta ochilmoqda…",
+      "noWriteAccess": "faqat ko‘rish"
     },
     "today": {
       "doneWithWarning": "Bugungi to‘ldirish yakunlandi · {warning}",
@@ -10328,7 +10329,7 @@
         },
         "head_chef": {
           "label": "Mudir / Bosh oshpaz",
-          "description": "Xodimlarni ko‘radi va bajarilgan vazifalarni tekshiradi. Jurnallarni jurnal sifatida ko‘rmaydi."
+          "description": "Kabinet ishini yuritadi: rahbardan quyi xodimlar, mas’ullar, jurnal va vazifa sozlamalari, uchastkalar, uskunalar, mahsulotlar; bajarilganini tekshiradi. Rekvizitlar, to‘lov, API kalitlari va ulanishlar — administratorda."
         },
         "control_group": {
           "label": "Nazorat guruhi",
@@ -10348,11 +10349,11 @@
         },
         "seller": {
           "label": "Sotuvchi",
-          "description": "Smena vazifalari va yetkazib berishlarni qabul qilish."
+          "description": "Ilovada faqat o‘z smenasi vazifalari."
         },
         "cashier": {
           "label": "Kassir",
-          "description": "Smena vazifalari, qabul qilish, hisobdan chiqarish va kassa."
+          "description": "Ilovada faqat o‘z smenasi vazifalari."
         },
         "cleaner": {
           "label": "Farrosh",
@@ -10623,6 +10624,7 @@
         "newPositionName": "Yangi lavozim nomi",
         "newPositionCategory": "Lavozimni qayerga qo‘shish",
         "becomesManager": "Xodim rahbar bo‘ladi va rahbar huquqlarini oladi.",
+        "becomesHeadChef": "Xodim bosh oshpaz huquqlarini oladi: rahbar huquqlarini faqat administrator beradi.",
         "losesManager": "Xodim rahbar bo‘lmay qoladi va rahbar huquqlarini yo‘qotadi."
       },
       "archive": {
@@ -11731,7 +11733,8 @@
           "role": "Kalitlarni tashkilot rahbari chiqaradi.",
           "impersonation": "Siz kabinetni «sifatida kirish» rejimida ko‘ryapsiz. Kalitni tashkilot rahbarining o‘zi — o‘z huquqlari bilan chiqaradi.",
           "partner": "Siz mijoz kabinetida hamkor sifatida ishlayapsiz. Tashkilot kalitlarini uning rahbari chiqaradi.",
-          "staffOff": "Rahbar xodimlar uchun AI yordamchilarni o'chirib qo'ygan. Chiqarilgan kalitlar ishlamaydi — ularni quyida bekor qilish mumkin."
+          "staffOff": "Administrator xodimlar uchun AI yordamchilarni o'chirib qo'ygan. Chiqarilgan kalitlar ishlamaydi — ularni quyida bekor qilish mumkin.",
+          "readOnly": "Faqat ko‘rish rejimi: AI yordamchi kalitlari chiqarilmaydi."
         },
         "staffHint": "Kalit sizning huquqlaringiz bilan ishlaydi: yordamchi faqat sizning jurnallaringiz va nuqtalaringizni ko'radi va faqat bugungi o'z qatoringizni belgilaydi.",
         "accessWriteStaffHint": "Holatni bilish va jurnallarda o'z qatoringizni belgilash"
@@ -11836,7 +11839,7 @@
         "audit": "SI orqali qilingan har bir yozuv amallar jurnalida ko‘rinadi.",
         "auditLink": "Amallar jurnalini ochish",
         "hash": "Kalit iz ko‘rinishida saqlanadi — uni tiklab bo‘lmaydi, faqat qayta chiqarish mumkin.",
-        "staffOwner": "Kalit sizning huquqlaringiz bilan va faqat shu tashkilotda ishlaydi; rahbar chiqarilgan kalitlarni ko'radi va bekor qila oladi."
+        "staffOwner": "Kalit sizning huquqlaringiz bilan va faqat shu tashkilotda ishlaydi; administrator chiqarilgan kalitlarni ko'radi va bekor qila oladi."
       },
       "legacy": {
         "title": "Sensorlar va eski integratsiyalar uchun kalit",
@@ -13116,7 +13119,7 @@
         "legacyUserAccess": "Birinchi o‘zgartirishgacha o‘z lavozimi jurnallari",
         "legacyPositionAccess": "Kamida bitta jurnalni belgilang yoki «Avto»ni yoqing",
         "emptyUsers": "Bu filtrga mos xodimlar yo‘q",
-        "emptyPositions": "Bu filtrga mos lavozimlar yo‘q. Lavozimlarni <hierarchy>lavozimlar ierarxiyasida</hierarchy> yarating.",
+        "emptyPositions": "Bu filtrga mos lavozimlar yo‘q. Lavozimlarni <positions>«Lavozimlar»</positions> bo‘limida yarating.",
         "managementCategory": "Rahbariyat",
         "staffCategory": "Xodimlar",
         "activeUsers": "{count, number} {count, plural, other {nafar xodim}}",
@@ -22110,7 +22113,7 @@
       "categories": {
         "management": {
           "title": "Rahbariyat",
-          "hint": "Boshqaruvchilar, mudirlar, texnologlar — kabinetga to‘liq kirishga ega."
+          "hint": "Boshqaruvchilar, mudirlar, texnologlar — kabinet ishini yuritadi; rekvizitlar, to‘lov va kalitlar — administratorda."
         },
         "staff": {
           "title": "Xodimlar",
@@ -30043,7 +30046,9 @@
     },
     "observerBanner": {
       "text": "Kuzatuvchi rejimi: ko‘rish mumkin, o‘zgartirish mumkin emas",
-      "readOnlyToast": "Kuzatuvchi faqat ko‘radi — o‘zgartirish mumkin emas"
+      "readOnlyToast": "Kuzatuvchi faqat ko‘radi — o‘zgartirish mumkin emas",
+      "controlGroupText": "Nazorat guruhi: vazifalarni tekshirasiz va tayinlaysiz, jurnallarni to‘ldirmaysiz",
+      "controlGroupToast": "Nazorat guruhi faqat ko‘radi va tekshiradi — o‘zgartirish mumkin emas"
     },
     "pausedBanner": {
       "title": "Akkaunt pauzada",
@@ -30935,7 +30940,7 @@
       "error": "Xatolik",
       "message": "Tashkilot barcha jurnallar va xodimlar bilan birga <b>{when}</b> o‘chiriladi.",
       "canCancel": "Shu kungacha o‘chirishni bekor qilish mumkin.",
-      "cannotCancel": "Bekor qilishni faqat rahbar amalga oshira oladi.",
+      "cannotCancel": "Bekor qilishni faqat administrator amalga oshira oladi.",
       "cancelling": "Bekor qilinmoqda…",
       "cancel": "O‘chirishni bekor qilish"
     },
@@ -33231,7 +33236,8 @@
       "appStep3": "Planshetdagi ilovada «QR orqali tez kirish» ni bosing va kamerani shu ekrandagi QR-kodga qarating.",
       "appDownload": "APK yuklab olish",
       "appRustore": "RuStore",
-      "appKb": "Batafsil yo‘riqnoma"
+      "appKb": "Batafsil yo‘riqnoma",
+      "pinsSkipped": "O‘tkazib yuborildi: {count} — ularga bu yerdan PIN berib bo‘lmaydi"
     },
     "kioskPage": {
       "title": "Umumiy planshet",
@@ -33567,7 +33573,7 @@
       "title": "Rollar",
       "description": "Har bir rol saytda va botda nimani ko‘radi",
       "staff": "Xodimlar",
-      "headChefWarning": "<strong>Ishlab chiqarish mudiri</strong> sukut bo‘yicha <code>journals.view</code> huquqiga ega EMAS — u «jurnallar» o‘rniga «vazifalar»ni ko‘radi, Nazorat taxtasida ishlaydi va bajarilgan vazifalarni tekshiradi. Kerak bo‘lsa, quyidagi belgini qo‘ying — u «Jurnallar» bo‘limiga kirish huquqini oladi.",
+      "headChefWarning": "<strong>Ishlab chiqarish mudiri</strong> sukut bo‘yicha <code>Jurnallarni ko‘radi</code> huquqiga ega EMAS — u «jurnallar» o‘rniga «vazifalar»ni ko‘radi, Nazorat taxtasida ishlaydi va bajarilgan vazifalarni tekshiradi. Kerak bo‘lsa, quyidagi belgini qo‘ying — u «Jurnallar» bo‘limiga kirish huquqini oladi.",
       "changePresetHint": "Xodimga rol — <link>Xodimlar</link> bo‘limida",
       "observer": {
         "title": "Kuzatuvchi: qaysi bo‘limlarni ko‘radi",

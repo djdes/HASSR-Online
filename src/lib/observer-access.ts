@@ -45,10 +45,16 @@ export const OBSERVER_WRITE_ALLOWLIST = [
   // Удалить свой аккаунт (2026-12-17). Анкета компании (/api/profile/complete)
   // переписывает организацию — она закрыта.
   "/api/account/delete",
+  // Свой телефон для входа (этап 3, P3-R23) — как у контроль-группы.
+  "/api/users/me",
 ] as const;
 
-/** Страницы своего аккаунта — открыты при любом наборе разделов. */
-const OBSERVER_PERSONAL_PAGES = ["/settings/security", "/settings/notifications"] as const;
+/**
+ * Страницы своего аккаунта — открыты при любом наборе разделов. «Телефон» —
+ * свой номер для входа (этап 3, P3-R23): POST /api/users/me/phone в
+ * `OBSERVER_WRITE_ALLOWLIST`.
+ */
+const OBSERVER_PERSONAL_PAGES = ["/settings/security", "/settings/notifications", "/settings/phone"] as const;
 
 /** Корень раздела для наблюдателя, где первая вкладка — не лучший вход. */
 const SECTION_HOME_OVERRIDES: Partial<Record<NavSectionKey, string>> = {
@@ -159,12 +165,18 @@ export function cabinetHomeHref(user: RoleAccessActor, observerSections: readonl
 
 /** Запись отклонена потому, что человек — наблюдатель (403 `observer_read_only`). */
 export function observerRefusalFrom(status: number, body: unknown): boolean {
-  return (
-    status === 403 &&
-    typeof body === "object" &&
-    body !== null &&
-    (body as { code?: unknown }).code === OBSERVER_READ_ONLY_CODE
-  );
+  return readOnlyRefusalFrom(status, body, [OBSERVER_READ_ONLY_CODE]);
+}
+
+/**
+ * Запись отклонена потому, что человек только смотрит (этап 3, AC17): 403 с
+ * одним из кодов `codes` — `observer_read_only`, `control_group_read_only`
+ * или `partner_access_denied` (партнёр «на просмотр»).
+ */
+export function readOnlyRefusalFrom(status: number, body: unknown, codes: readonly string[]): boolean {
+  if (status !== 403 || typeof body !== "object" || body === null) return false;
+  const code = (body as { code?: unknown }).code;
+  return typeof code === "string" && codes.includes(code);
 }
 
 /** Путь лежит в одном из разделов наблюдателя. */

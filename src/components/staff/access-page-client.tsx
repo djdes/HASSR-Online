@@ -64,6 +64,8 @@ export type AccessPersonRow = {
   /** «Роль» сохранена явно (manual без explicit — не по должности, но не закреплена). */
   explicit: boolean;
   isSelf: boolean;
+  /** Сервер примет смену роли этому человеку (руководителя меняет тот, кто выдаёт руководство). */
+  canChange: boolean;
   sections: NavSectionKey[];
 };
 
@@ -368,7 +370,7 @@ function PeopleCard({
                   {person.manual ? t("people.manual") : t("people.auto")}
                 </span>
               </span>
-              {canChange ? (
+              {canChange && person.canChange ? (
                 <button
                   type="button"
                   onClick={() => onEdit(person)}

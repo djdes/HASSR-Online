@@ -22,6 +22,16 @@ test("canManageWorkspace: management manages, an observer with the owner session
   assert.equal(canManageWorkspace({ role: "cook", isRoot: false }), false);
   // ROOT is never an observer.
   assert.equal(canManageWorkspace({ role: "owner", isRoot: true, permissionPreset: "observer" }), true);
+  // Этап 3 (AC17): контроль-группа с ролью руководства и партнёр «на просмотр» тоже только смотрят.
+  assert.equal(canManageWorkspace({ role: "manager", isRoot: false, permissionPreset: "control_group" }), false);
+  assert.equal(
+    canManageWorkspace({ role: "owner", isRoot: false, permissionPreset: "admin", partnerAccess: { level: "view" } }),
+    false,
+  );
+  assert.equal(
+    canManageWorkspace({ role: "owner", isRoot: false, permissionPreset: "admin", partnerAccess: { level: "edit" } }),
+    true,
+  );
 });
 
 test("observerRefusalFrom: only a 403 with the observer code", () => {
@@ -188,7 +198,12 @@ test("observer strip mounts the refusal notice with the translated text", async 
   assert.match(banner, /<ObserverWriteNotice message=\{t\("readOnlyToast"\)\} \/>/);
   const notice = readFileSync("src/components/layout/observer-write-notice.tsx", "utf8");
   assert.match(notice, /^"use client";/);
-  assert.match(notice, /useEffect\(\(\) => installObserverRefusalNotice\(window, \(\) => toast\.error\(message\)\), \[message\]\)/);
+  // Этап 3: тот же отказ ловит коды контроль-группы и партнёра «на просмотр»
+  // (`codes`); без `codes` — только код наблюдателя.
+  assert.match(
+    notice,
+    /installObserverRefusalNotice\(window, \(\) => toast\.error\(message\), codeKey \? codeKey\.split\(","\) : undefined\),\s*\[message, codeKey\],/,
+  );
 });
 
 test("journal screens gate management controls by canManageWorkspace, not by management alone", async () => {
@@ -207,7 +222,13 @@ test("journal screens gate management controls by canManageWorkspace, not by man
   const journal = readFileSync("src/app/(dashboard)/journals/[code]/page.tsx", "utf8");
   assert.doesNotMatch(journal, /hasFullWorkspaceAccess/);
   assert.equal(journal.match(/canManageWorkspace\(session\.user\)/g)?.length, 12);
-  assert.equal(journal.match(/isObserverMember\(session\.user\) \? null : \(/g)?.length, 2, "no «Новая запись» for the observer");
+  // Этап 3 (AC17): «Новая запись» и «Создать запись» — только с правом записи
+  // в журнал, без «только смотрит» (наблюдатель, контроль-группа, партнёр «на просмотр»).
+  assert.match(
+    journal,
+    /const canCreateEntry =\s*!isReadOnlyViewer\(session\.user\) && \(await canWriteJournal\(aclActorFromSession\(session\), resolvedCode\)\);/,
+  );
+  assert.equal(journal.match(/canCreateEntry \? \(/g)?.length, 2, "no «Новая запись» without journal write access");
 
   const doc = readFileSync("src/app/(dashboard)/journals/[code]/documents/[docId]/page.tsx", "utf8");
   assert.doesNotMatch(doc, /hasFullWorkspaceAccess/);

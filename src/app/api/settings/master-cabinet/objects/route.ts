@@ -9,7 +9,7 @@ import { poolObjectId } from "@/lib/master-directory";
 import { connectPoolObjectByCode, disconnectPoolObject, type PoolActor } from "@/lib/master-pool-connect";
 import { loadOrgMasterCabinets } from "@/lib/org-master-cabinets";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 export const runtime = "nodejs";
@@ -34,7 +34,8 @@ const schema = z
 async function prepare(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session) return { error: NextResponse.json({ error: "Не авторизован" }, { status: 401 }) } as const;
-  if (!hasFullWorkspaceAccess(session.user) || session.user.partnerAccess?.level === "view") {
+  // «Администратор» (этап 3): партнёра на просмотр отсекает само правило.
+  if (!canAdministerOrganization(session.user)) {
     return { error: NextResponse.json({ error: "Это настройка руководителя" }, { status: 403 }) } as const;
   }
   const organizationId = getActiveOrgId(session);

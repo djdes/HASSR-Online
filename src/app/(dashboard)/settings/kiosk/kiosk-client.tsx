@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 /** `objects` — к чему привязан планшет: null — вся организация, иначе названия объектов. */
 export type KioskDeviceRow = { id: string; label: string; lastSeenAt: string | null; objects: string[] | null };
 export type KioskObjectOption = { id: string; name: string };
-export type KioskEmployeeRow = { id: string; name: string; positionTitle: string | null; hasPin: boolean };
+/** `canManagePin` — можно ли действующему показать и выдать ПИН этому человеку (право «вход»). */
+export type KioskEmployeeRow = { id: string; name: string; positionTitle: string | null; hasPin: boolean; canManagePin: boolean };
 
 type IssuedPin = { name: string; pin: string };
 
@@ -32,6 +33,7 @@ export function KioskClient({
   objects,
   pointScoped,
   viewedPointId,
+  readOnly = false,
 }: {
   idleLockSeconds: number;
   photoRequired: boolean;
@@ -43,6 +45,8 @@ export function KioskClient({
   pointScoped: boolean;
   /** Объект в шапке кабинета — выбран для нового планшета заранее. */
   viewedPointId: string | null;
+  /** Только просмотр (партнёр «просмотр», наблюдатель): без кнопок и переключателей. */
+  readOnly?: boolean;
 }) {
   const t = useTranslations("settingsUi.kioskClient");
   const tc = useTranslations("common");
@@ -186,10 +190,14 @@ export function KioskClient({
       const res = await fetch("/api/kiosk/pins-bulk", { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? t("error"));
+      // Руководителям и владельцу аккаунта ПИН выдаёт не каждый — сервер их
+      // пропускает и говорит, сколько осталось без кода.
+      const skipped = typeof data.skipped === "number" ? data.skipped : 0;
       if (!data.issued.length) {
-        toast.info(t("allHavePin"));
+        toast.info(skipped > 0 ? t("pinsSkipped", { count: skipped }) : t("allHavePin"));
       } else {
         setIssued(data.issued.map((i: { name: string; pin: string }) => ({ name: i.name, pin: i.pin })));
+        if (skipped > 0) toast.info(t("pinsSkipped", { count: skipped }));
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("error"));
@@ -231,17 +239,19 @@ export function KioskClient({
 
       <section className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
         <div className="mb-4 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">{t("tablets")}</div>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex-1 min-w-[220px]">
-            <label className="mb-1 block text-[13px] text-[#6f7282]">{t("tabletName")}</label>
-            <Input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder={t("tabletPlaceholder")} maxLength={120} />
+        {readOnly ? null : (
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-[220px]">
+              <label className="mb-1 block text-[13px] text-[#6f7282]">{t("tabletName")}</label>
+              <Input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder={t("tabletPlaceholder")} maxLength={120} />
+            </div>
+            <Button onClick={createDevice} disabled={busy === "create" || !newLabel.trim() || !enrollIds} className="gap-2">
+              {busy === "create" ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />} {t("addTablet")}
+            </Button>
           </div>
-          <Button onClick={createDevice} disabled={busy === "create" || !newLabel.trim() || !enrollIds} className="gap-2">
-            {busy === "create" ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />} {t("addTablet")}
-          </Button>
-        </div>
+        )}
 
-        {chooseBinding ? (
+        {chooseBinding && !readOnly ? (
           <fieldset className="mt-4" data-testid="kiosk-binding">
             <legend className="mb-2 text-[13px] text-[#6f7282]">{t("bindingTitle")}</legend>
             <div className="flex flex-wrap gap-1.5">
@@ -290,9 +300,11 @@ export function KioskClient({
                   </div>
                   <div className="text-[12px] text-[#9b9fb3]">{d.lastSeenAt ? t("lastActivity", { date: new Date(d.lastSeenAt).toLocaleString(dateLocale) }) : t("neverOpened")}</div>
                 </div>
-                <button onClick={() => setRevoke(d)} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] text-[#a13a32] transition-colors hover:bg-[#fff4f2]">
-                  <Trash2 className="size-4" /> {t("unlink")}
-                </button>
+                {readOnly ? null : (
+                  <button onClick={() => setRevoke(d)} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] text-[#a13a32] transition-colors hover:bg-[#fff4f2]">
+                    <Trash2 className="size-4" /> {t("unlink")}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -306,21 +318,23 @@ export function KioskClient({
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="mb-1 block text-[13px] text-[#6f7282]">{t("autolockLabel")}</label>
-            <Input type="number" min={30} max={3600} value={idle} onChange={(e) => setIdle(Number(e.target.value) || 90)} className="w-[160px]" />
+            <Input type="number" min={30} max={3600} value={idle} onChange={(e) => setIdle(Number(e.target.value) || 90)} disabled={readOnly} className="w-[160px]" />
           </div>
-          <Button variant="outline" onClick={saveIdle} disabled={busy === "idle"} className="gap-2">
-            {busy === "idle" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {tc("save")}
-          </Button>
+          {readOnly ? null : (
+            <Button variant="outline" onClick={saveIdle} disabled={busy === "idle"} className="gap-2">
+              {busy === "idle" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {tc("save")}
+            </Button>
+          )}
         </div>
       </section>
 
       <section className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
         <div className="mb-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">{t("photoTitle")}</div>
-        <label className="flex cursor-pointer items-start gap-3">
+        <label className={cn("flex items-start gap-3", !readOnly && "cursor-pointer")}>
           <input
             type="checkbox"
             checked={photo}
-            disabled={busy === "photo"}
+            disabled={readOnly || busy === "photo"}
             onChange={(e) => togglePhoto(e.target.checked)}
             className="mt-1 size-4 accent-[#5566f6]"
           />
@@ -334,9 +348,11 @@ export function KioskClient({
       <section className="rounded-3xl border border-[#ececf4] bg-white p-6 shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
         <div className="mb-1 flex items-center justify-between gap-3">
           <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6f7282]">{t("employeePins")}</div>
-          <Button variant="outline" size="sm" onClick={issueAll} disabled={busy === "bulk"} className="gap-2">
-            {busy === "bulk" ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} {t("issueAll")}
-          </Button>
+          {readOnly ? null : (
+            <Button variant="outline" size="sm" onClick={issueAll} disabled={busy === "bulk"} className="gap-2">
+              {busy === "bulk" ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} {t("issueAll")}
+            </Button>
+          )}
         </div>
         <p className="mb-4 text-[13px] leading-relaxed text-[#6f7282]">{KIOSK_PIN_EXPLAINER}</p>
         <ul className="space-y-2">
@@ -349,14 +365,16 @@ export function KioskClient({
               <span className={`rounded-full px-2.5 py-0.5 text-[12px] ${e.hasPin ? "bg-[#ecfdf5] text-[#116b2a]" : "bg-[#fff8eb] text-[#b25f00]"}`}>
                 {e.hasPin ? t("pinSet") : t("pinMissing")}
               </span>
-              {e.hasPin ? (
+              {e.hasPin && e.canManagePin ? (
                 <button onClick={() => revealOne(e)} disabled={busy === `show:${e.id}`} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] font-medium text-[#3848c7] transition-colors hover:bg-[#f5f6ff]">
                   {busy === `show:${e.id}` ? <Loader2 className="size-4 animate-spin" /> : <Eye className="size-4" />} {t("show")}
                 </button>
               ) : null}
-              <button onClick={() => issueOne(e)} disabled={busy === `pin:${e.id}`} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] font-medium text-[#3848c7] transition-colors hover:bg-[#f5f6ff]">
-                {busy === `pin:${e.id}` ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} {e.hasPin ? t("change") : t("issue")}
-              </button>
+              {e.canManagePin ? (
+                <button onClick={() => issueOne(e)} disabled={busy === `pin:${e.id}`} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] font-medium text-[#3848c7] transition-colors hover:bg-[#f5f6ff]">
+                  {busy === `pin:${e.id}` ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />} {e.hasPin ? t("change") : t("issue")}
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>

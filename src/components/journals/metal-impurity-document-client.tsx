@@ -82,6 +82,7 @@ import { OrgDirectoryDialog } from "@/components/journals/org-directory-dialog";
 import { type OrgDirectoryKind } from "@/lib/org-directory";
 import { serverDocumentTitle } from "@/lib/journal-document-retitle";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -1112,6 +1113,11 @@ export function MetalImpurityDocumentClient({
   users,
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const router = useRouter();
   const t = useTranslations("journalUi.metalImpurityDocument");
   const staffT = useTranslations("journalWidgets.staff");
@@ -1152,7 +1158,7 @@ export function MetalImpurityDocumentClient({
     id: row.id,
     title: `№${index + 1} · ${formatDisplayDate(row.date, locale) || "—"}`,
     subtitle: supplierNameById.get(row.supplierId) || undefined,
-    leading: status === "active" ? (
+    leading: editable ? (
       <Checkbox
         checked={selectedRowIds.includes(row.id)}
         onCheckedChange={(checked) =>
@@ -1183,13 +1189,13 @@ export function MetalImpurityDocumentClient({
       },
       { label: t("cardResponsible"), value: row.responsibleName, hideIfEmpty: true },
     ],
-    onClick: status === "active"
+    onClick: editable
       ? () => {
           setEditingRow(row);
           setRowDialogOpen(true);
         }
       : undefined,
-    actions: status === "active" ? (
+    actions: editable ? (
       <button
         type="button"
         onClick={() => {
@@ -1247,7 +1253,7 @@ export function MetalImpurityDocumentClient({
   const seq = useSequentialEdit({
     open: (id) => {
       const row = config.rows.find((item) => item.id === id);
-      if (!row || status !== "active") return false;
+      if (!row || !editable) return false;
       setEditingRow(row);
       setRowDialogOpen(true);
       return true;
@@ -1337,7 +1343,7 @@ export function MetalImpurityDocumentClient({
     journalCode: METAL_IMPURITY_TEMPLATE_CODE,
     parseRow: parseMetalImpurityClipboardRow,
     documentId,
-    enabled: status === "active",
+    enabled: editable,
     selectedCount: selectedRowIds.length,
     getSelectedRows: () =>
       pickRowsInTableOrder(config.rows, selectedRowIds).map((row) => toMetalImpurityClipboardRow(row, config)),
@@ -1395,7 +1401,7 @@ export function MetalImpurityDocumentClient({
   return (
     <>
       <div className="space-y-8 bg-white text-black">
-        {selectedRowIds.length > 0 && status === "active" && (
+        {selectedRowIds.length > 0 && editable && (
           <JournalSelectionBar
             count={selectedRowIds.length}
             onClear={() => setSelectedRowIds([])}
@@ -1418,11 +1424,11 @@ export function MetalImpurityDocumentClient({
           title={documentTitle}
           documentId={documentId}
           backHref={`/journals/${METAL_IMPURITY_TEMPLATE_CODE}`}
-          onSettings={status === "active" ? () => setSettingsOpen(true) : undefined}
+          onSettings={editable ? () => setSettingsOpen(true) : undefined}
           closed={status !== "active"}
           closedHint={t("closedHint")}
           menuItems={
-            status === "active"
+            editable
               ? [
                   {
                     key: "edit-lists",
@@ -1453,7 +1459,7 @@ export function MetalImpurityDocumentClient({
           sheetTitle={namesT("metal_impurity")}
           sheetMinWidth={1540}
           toolbar={
-            status === "active" ? (
+            editable ? (
               <>
                 <Button
                   type="button"
@@ -1485,7 +1491,7 @@ export function MetalImpurityDocumentClient({
                     onCheckedChange={(checked) =>
                       setSelectedRowIds(checked === true ? config.rows.map((row) => row.id) : [])
                     }
-                    disabled={status !== "active" || config.rows.length === 0}
+                    disabled={!editable || config.rows.length === 0}
                   />
                 </th>
                 <th className={`w-[130px] ${GRID_HEAD_CELL_CLASS} px-2 py-1.5 text-center font-semibold leading-tight`}>
@@ -1518,9 +1524,9 @@ export function MetalImpurityDocumentClient({
               {rows.map((row) => (
                 <tr
                   key={row.id}
-                  className={status === "active" ? "cursor-pointer hover:bg-[#f5f6ff]" : undefined}
+                  className={editable ? "cursor-pointer hover:bg-[#f5f6ff]" : undefined}
                   onClick={() => {
-                    if (status !== "active") return;
+                    if (!editable) return;
                     setEditingRow(row);
                     setRowDialogOpen(true);
                   }}
@@ -1538,16 +1544,16 @@ export function MetalImpurityDocumentClient({
                             : current.filter((id) => id !== row.id)
                         )
                       }
-                      disabled={status !== "active"}
+                      disabled={!editable}
                     />
                   </td>
                   <td className={`${GRID_CELL_CLASS} px-2 py-1 align-top leading-tight`}>
                     <button
                       type="button"
-                      disabled={status !== "active"}
+                      disabled={!editable}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (status !== "active") return;
+                        if (!editable) return;
                         setEditingRow(row);
                         setRowDialogOpen(true);
                       }}
@@ -1591,7 +1597,7 @@ export function MetalImpurityDocumentClient({
                   </td>
                 </tr>
               )}
-              {status === "active" ? (
+              {editable ? (
                 <JournalAddRow
                   // Галочка — leading, подпись растянута на «Дата» +
                   // «Поставщик», остальные 6 колонок расчёта остаются

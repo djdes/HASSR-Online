@@ -46,7 +46,8 @@ test("приказы и УПД: чтение закрыто в самих мар
   assert.match(read("src/app/api/orders/route.ts"), /if \(isPointScoped\(auth\.session\.user\)\)/);
   assert.match(read("src/app/api/orders/[code]/pdf/route.ts"), /if \(session && isPointScoped\(session\.user\)\)/);
   for (const path of ["src/app/api/closing-documents/[orderId]/pdf/route.ts", "src/app/api/closing-documents/[orderId]/refresh-buyer/route.ts"]) {
-    assert.match(read(path), /hasFullWorkspaceAccess\(session\.user\) &&[\s\S]{0,120}!isPointScoped\(session\.user\)/, path);
+    // Этап 3: документы об оплате — «Администратор» без партнёра.
+    assert.match(read(path), /canAdministerOrganizationDirectly\(session\.user\) &&[\s\S]{0,120}!isPointScoped\(session\.user\)/, path);
   }
   assert.match(read("src/app/(dashboard)/orders/[code]/page.tsx"), /if \(isPointScoped\(session\.user\)\) redirect\("\/dashboard"\)/);
 });

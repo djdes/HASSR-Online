@@ -6,8 +6,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isManagementRole } from "@/lib/user-roles";
-import { isPointScoped } from "@/lib/point-scope";
+import { isSmartLifeAccountAction, smartLifeAccess } from "@/lib/smartlife-access";
 import { objectVisibleToSession } from "@/lib/point-objects.server";
 import { checkPlanFeature, limitResponse } from "@/lib/billing.server";
 import { smartLifeBridge, SmartLifeProviderError } from "@/lib/smartlife-provider";
@@ -39,11 +38,17 @@ function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+/**
+ * Этап 3: смотреть и привязывать — руководство, которое ведёт кабинет (не
+ * наблюдатель, не контроль-группа, не руководитель точки); подключить и
+ * отключить аккаунт — «Администратор» (`smartLifeAccess`).
+ */
 async function actor() {
   const session = await getServerSession(authOptions);
   if (!session) return null;
-  if ((!session.user.isRoot && !isManagementRole(session.user.role)) || isPointScoped(session.user)) return null;
-  return { session, organizationId: getActiveOrgId(session) };
+  const access = smartLifeAccess(session.user);
+  if (!access.manage) return null;
+  return { session, organizationId: getActiveOrgId(session), canConnect: access.connect };
 }
 
 async function serializeState(organizationId: string, connectionId: string) {
@@ -132,6 +137,8 @@ export async function POST(request: Request) {
   let action: z.infer<typeof actionSchema>;
   try { action = actionSchema.parse(await request.json()); }
   catch { return json({ error: t("errors.invalid") }, 400); }
+  // Учётные данные организации — до любых обращений к провайдеру.
+  if (isSmartLifeAccountAction(action.action) && !a.canConnect) return json({ error: t("errors.permission") }, 403);
   let startingConnectionId: string | undefined;
   try {
     const outcome = await withAdvisoryTryLock(`smartlife:org:${a.organizationId}`, async () => {

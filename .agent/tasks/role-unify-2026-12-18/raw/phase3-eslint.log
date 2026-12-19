@@ -1,0 +1,230 @@
+
+/home/user/HASSR-Online/src/app/(dashboard)/journals/[code]/page.tsx
+  13:31  warning  'redirect' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/app/(dashboard)/monitoring/page.tsx
+  10:10  warning  'cn' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/app/(dashboard)/settings/equipment/page.tsx
+  438:34  warning  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/user/HASSR-Online/src/app/(dashboard)/settings/equipment/page.tsx:438:34
+  436 |         {items.map((item) => {
+  437 |           const reading = readings[item.id];
+> 438 |           const age = reading ? (Date.now() - reading.time.getTime()) / 60000 : null;
+      |                                  ^^^^^^^^^^ Cannot call impure function
+  439 |           const online = reading?.online ?? (age !== null && age >= -5 && age <= 120);
+  440 |           const sensor = hasTemperatureSensor(item);
+  441 |           const outOfRange = reading && ((item.tempMin != null && reading.temp < item.tempMin) || (item.tempMax != null && reading.temp > item.tempMax));  react-hooks/purity
+  483:20  warning  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/user/HASSR-Online/src/app/(dashboard)/settings/equipment/page.tsx:483:20
+  481 |             const minutesAgo = reading
+  482 |               ? Math.round(
+> 483 |                   (Date.now() - reading.time.getTime()) / 60000
+      |                    ^^^^^^^^^^ Cannot call impure function
+  484 |                 )
+  485 |               : null;
+  486 |             const online =                                                                                                                                                                                                                                                                                  react-hooks/purity
+
+/home/user/HASSR-Online/src/components/journals/acceptance-document-client.tsx
+    14:3  warning  'CalendarDays' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+   205:7  warning  'POSITION_OPTIONS' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  2808:9  warning  'pageTitle' is assigned a value but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/audit-plan-document-client.tsx
+   28:3  warning  'AUDIT_PLAN_DOCUMENT_TITLE' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  117:9  warning  'roles' is assigned a value but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/audit-protocol-document-client.tsx
+  297:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/user/HASSR-Online/src/components/journals/audit-protocol-document-client.tsx:297:5
+  295 |     if (previous?.documentId === documentId && previous.serialized === serialized) return;
+  296 |     previousServerConfig.current = { documentId, serialized };
+> 297 |     setConfig(normalizeAuditProtocolConfig(initialConfig));
+      |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+  298 |   }, [documentId, initialConfig, configSourceIdentity]);
+  299 |
+  300 |   // Клики «Да/Нет» по разным строкам строились от ОДНОГО снимка config —  react-hooks/set-state-in-effect
+  331:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/user/HASSR-Online/src/components/journals/audit-protocol-document-client.tsx:331:5
+  329 |
+  330 |   useEffect(() => {
+> 331 |     setDocumentTitle(title || AUDIT_PROTOCOL_DOCUMENT_TITLE);
+      |     ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  332 |     setTitleIsFallback(!title);
+  333 |   }, [title]);
+  334 |                                                                                                                                                                                                                   react-hooks/set-state-in-effect
+
+/home/user/HASSR-Online/src/components/journals/audit-report-document-client.tsx
+  190:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/user/HASSR-Online/src/components/journals/audit-report-document-client.tsx:190:5
+  188 |     if (previous?.documentId === documentId && previous.serialized === serialized) return;
+  189 |     previousServerConfig.current = { documentId, serialized };
+> 190 |     setConfig(normalizeAuditReportConfig(initialConfig));
+      |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+  191 |   }, [documentId, initialConfig]);
+  192 |
+  193 |   useEffect(() => {  react-hooks/set-state-in-effect
+  194:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/user/HASSR-Online/src/components/journals/audit-report-document-client.tsx:194:5
+  192 |
+  193 |   useEffect(() => {
+> 194 |     setDocumentTitle(title || AUDIT_REPORT_DOCUMENT_TITLE);
+      |     ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  195 |     setTitleIsFallback(!title);
+  196 |   }, [title]);
+  197 |                                                                                                                                       react-hooks/set-state-in-effect
+
+/home/user/HASSR-Online/src/components/journals/cleaning-document-client.tsx
+    28:3   warning  'WeekdayMaskPicker' is defined but never used. Allowed unused vars must match /^_/u                                                                                                  @typescript-eslint/no-unused-vars
+    37:10  warning  'Textarea' is defined but never used. Allowed unused vars must match /^_/u                                                                                                           @typescript-eslint/no-unused-vars
+    46:3   warning  'createCleaningRoomRow' is defined but never used. Allowed unused vars must match /^_/u                                                                                              @typescript-eslint/no-unused-vars
+    57:3   warning  'CLEANING_ROW_LABELS' is defined but never used. Allowed unused vars must match /^_/u                                                                                                @typescript-eslint/no-unused-vars
+    78:25  warning  'isWeekend' is defined but never used. Allowed unused vars must match /^_/u                                                                                                          @typescript-eslint/no-unused-vars
+    82:3   warning  'WEEKDAY_LABELS_RU' is defined but never used. Allowed unused vars must match /^_/u                                                                                                  @typescript-eslint/no-unused-vars
+    83:3   warning  'WEEKDAY_MASK_ALL' is defined but never used. Allowed unused vars must match /^_/u                                                                                                   @typescript-eslint/no-unused-vars
+    84:3   warning  'WEEKDAY_MASK_NONE' is defined but never used. Allowed unused vars must match /^_/u                                                                                                  @typescript-eslint/no-unused-vars
+    85:3   warning  'WEEKDAY_MASK_WEEKENDS' is defined but never used. Allowed unused vars must match /^_/u                                                                                              @typescript-eslint/no-unused-vars
+    86:3   warning  'WEEKDAY_MASK_WORKDAYS' is defined but never used. Allowed unused vars must match /^_/u                                                                                              @typescript-eslint/no-unused-vars
+    87:3   warning  'describeMask' is defined but never used. Allowed unused vars must match /^_/u                                                                                                       @typescript-eslint/no-unused-vars
+    88:3   warning  'isMaskedWeekday' is defined but never used. Allowed unused vars must match /^_/u                                                                                                    @typescript-eslint/no-unused-vars
+    89:3   warning  'normalizeMask' is defined but never used. Allowed unused vars must match /^_/u                                                                                                      @typescript-eslint/no-unused-vars
+    90:3   warning  'toggleWeekdayBit' is defined but never used. Allowed unused vars must match /^_/u                                                                                                   @typescript-eslint/no-unused-vars
+   755:9   warning  'roleOptions' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                               @typescript-eslint/no-unused-vars
+   792:9   warning  'buildingsRoomMap' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                          @typescript-eslint/no-unused-vars
+   874:9   warning  'userInitialsById' is assigned a value but never used. Allowed unused vars must match /^_/u                                                                                          @typescript-eslint/no-unused-vars
+  3949:23  error    Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages             @next/next/no-html-link-for-pages
+  3949:23  error    Do not use an `<a>` element to navigate to `/settings/buildings/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages             @next/next/no-html-link-for-pages
+  4105:13  error    Do not use an `<a>` element to navigate to `/settings/journal-responsibles/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+/home/user/HASSR-Online/src/components/journals/cleaning-ventilation-checklist-document-client.tsx
+   3:8   warning  'Link' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  46:10  warning  'toDateKey' is defined but never used. Allowed unused vars must match /^_/u       @typescript-eslint/no-unused-vars
+  89:8   warning  'RecordCardItem' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/equipment-cleaning-document-client.tsx
+   3:8   warning  'Link' is defined but never used. Allowed unused vars must match /^_/u                    @typescript-eslint/no-unused-vars
+   7:25  warning  'Printer' is defined but never used. Allowed unused vars must match /^_/u                 @typescript-eslint/no-unused-vars
+  47:3   warning  'MobileViewToggle' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  48:3   warning  'MobileViewTableWrapper' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  56:10  warning  'PublishUndoToHeader' is defined but never used. Allowed unused vars must match /^_/u     @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/glass-control-document-client.tsx
+  5:8  warning  'Link' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/intensive-cooling-document-client.tsx
+    5:30  warning  'useRef' is defined but never used. Allowed unused vars must match /^_/u                      @typescript-eslint/no-unused-vars
+    6:8   warning  'Link' is defined but never used. Allowed unused vars must match /^_/u                        @typescript-eslint/no-unused-vars
+   61:3   warning  'formatIntensiveCoolingDate' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+   82:8   warning  'RecordCardItem' is defined but never used. Allowed unused vars must match /^_/u              @typescript-eslint/no-unused-vars
+  115:10  warning  'hourOptions' is defined but never used. Allowed unused vars must match /^_/u                 @typescript-eslint/no-unused-vars
+  119:10  warning  'minuteOptions' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/med-book-document-client.tsx
+  306:3  warning  'templateCode' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/metal-impurity-document-client.tsx
+   43:3  warning  'METAL_IMPURITY_PAGE_TITLE' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                                @typescript-eslint/no-unused-vars
+   44:3  warning  'METAL_IMPURITY_RESPONSIBLE_POSITIONS' is defined but never used. Allowed unused vars must match /^_/u                                                                                                                                                     @typescript-eslint/no-unused-vars
+  240:6  warning  React Hook useEffect has a missing dependency: 'users'. Either include it or remove the dependency array. If 'setDraftPosition' needs the current value of 'users', you can also switch to useReducer instead of useState and read 'users' in the reducer  react-hooks/exhaustive-deps
+
+/home/user/HASSR-Online/src/components/journals/pest-control-document-client.tsx
+  3:8  warning  'Link' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/ppe-issuance-document-client.tsx
+  721:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/user/HASSR-Online/src/components/journals/ppe-issuance-document-client.tsx:721:5
+  719 |     incomingSeen.current = incomingIdentity;
+  720 |     const next = normalizePpeIssuanceConfig(props.config, props.users);
+> 721 |     setConfig(next);
+      |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+  722 |     setTitle(props.title || PPE_ISSUANCE_DOCUMENT_TITLE);
+  723 |     setTitleFallback(props.titleIsFallback ?? !props.title);
+  724 |     setDateFrom(props.dateFrom);  react-hooks/set-state-in-effect
+
+/home/user/HASSR-Online/src/components/journals/product-writeoff-document-client.tsx
+  34:3  warning  'getProductWriteoffDocumentListTitle' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/sanitary-day-checklist-document-client.tsx
+  525:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/user/HASSR-Online/src/components/journals/sanitary-day-checklist-document-client.tsx:525:5
+  523 |   useEffect(() => {
+  524 |     if (!props.open) return;
+> 525 |     setZones(props.zones.map((zone) => ({ ...zone })));
+      |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  526 |     setSelected(new Set());
+  527 |     setEditingId(null);
+  528 |     setNewName("");  react-hooks/set-state-in-effect
+  882:10  warning  'saving' is assigned a value but never used. Allowed unused elements of array destructuring must match /^_/u                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/traceability-document-client.tsx
+   34:10  warning  'DropdownMenu' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+   34:24  warning  'DropdownMenuContent' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+   34:45  warning  'DropdownMenuItem' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+   34:63  warning  'DropdownMenuTrigger' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  631:9   warning  'roleOptions' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/training-plan-document-client.tsx
+  116:9  warning  'uniqueRoles' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  264:9  warning  'roles' is assigned a value but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/journals/uv-lamp-runtime-document-client.tsx
+    80:10  warning  'toDateKey' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+    92:8   warning  'RecordCardItem' is defined but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  1544:15  warning  'result' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/user/HASSR-Online/src/components/staff/staff-dialogs.tsx
+  1346:9  warning  The 'onIssued' function makes the dependencies of useEffect Hook (at line 1394) change on every render. Move it inside the useEffect callback. Alternatively, wrap the definition of 'onIssued' in its own useCallback() Hook  react-hooks/exhaustive-deps
+
+/home/user/HASSR-Online/src/lib/smartlife-policy.test.ts
+  63:3  error  Do not assign to the variable `module`. See: https://nextjs.org/docs/messages/no-assign-module-variable  @next/next/no-assign-module-variable
+
+✖ 69 problems (4 errors, 65 warnings)
+

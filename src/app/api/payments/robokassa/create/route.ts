@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId, isImpersonating } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { resolveCheckoutDiscount } from "@/lib/promo/checkout";
 import { discountLabel, lifetimeTerm } from "@/lib/promo/discounts";
 import { computeCheckoutAmounts, orderDiscountNote } from "@/lib/promo/promotions";
@@ -141,8 +141,10 @@ export async function POST(request: NextRequest) {
   // Один момент на акцию и сроки промокода: граница акции не должна
   // пройти между двумя проверками одного заказа.
   const now = new Date();
+  // Заказ на организацию оформляет «Администратор» без партнёра (этап 3);
+  // шеф и остальные платят как гость — заказ найдёт аккаунт по почте.
   const organizationId =
-    session?.user && hasFullWorkspaceAccess(session.user) && !isImpersonating(session)
+    session?.user && canAdministerOrganizationDirectly(session.user) && !isImpersonating(session)
       ? getActiveOrgId(session)
       : null;
   // Сумма по тарифу и виду перехода с действующей акцией — та же функция,

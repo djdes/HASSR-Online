@@ -11,7 +11,7 @@ import { npsVisibilityFor } from "@/lib/nps-data";
 import { deletionDueAt } from "@/lib/org-deletion";
 import { getPartnerHintRates } from "@/lib/partners/partner-hint";
 import { currentAnnouncement } from "@/lib/platform-status";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { resolveMiniRole } from "@/lib/mini-role";
 import { miniHomeHref, miniNavItems } from "@/app/mini/_lib/nav-items";
 import { customSectionNameByHref } from "@/lib/custom-names";
@@ -117,8 +117,10 @@ export async function loadMiniShellData(session: Session | null) {
     deletionDue: deletionState?.deletionRequestedAt
       ? deletionDueAt(deletionState.deletionRequestedAt).toISOString()
       : null,
+    // Отменить удаление — «Администратор» без партнёра, как DELETE
+    // /api/settings/organization/deletion и полоса на сайте (этап 3, P3-R17).
     canCancelDeletion: session?.user
-      ? hasFullWorkspaceAccess(session.user)
+      ? canAdministerOrganizationDirectly(session.user)
       : false,
     locationName: miniLocationLabel(
       buildingContext,

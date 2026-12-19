@@ -42,7 +42,13 @@ export type SettingsCard = {
 
 const STAFF_PATH: NavAccess = { kind: "staffPath" };
 const FULL_ACCESS: NavAccess = { kind: "fullAccess" };
-const ADMIN: NavAccess = { kind: "anyOf", capabilities: ["admin.full"] };
+// Два уровня настроек (этап 3, AC16): организацию — подключения, резервные
+// копии, журнал действий, эксперименты — ведёт «Администратор»; партнёрский и
+// консультантский кабинеты — он же без партнёра (их отклоняет `partner-guard`);
+// рабочие настройки журналов — руководство, которое не только смотрит.
+const ORG_ADMIN: NavAccess = { kind: "orgAdmin" };
+const ORG_ADMIN_DIRECT: NavAccess = { kind: "orgAdminDirect" };
+const MANAGE: NavAccess = { kind: "manage" };
 
 export const SETTINGS_CARDS: SettingsCard[] = [
   // ---- Журналы → Настройка журналов: журналы --------------------------
@@ -56,15 +62,15 @@ export const SETTINGS_CARDS: SettingsCard[] = [
     icon: "ListChecks",
     section: "journals",
     group: "journals",
-    access: ADMIN,
+    access: MANAGE,
     match: ["/settings/journal-pipelines-tree", "/settings/journal-guides-tree"],
   },
-  { id: "settings_journal_checklists", href: "/settings/journal-checklists", icon: "ListChecks", section: "journals", group: "journals", access: ADMIN },
+  { id: "settings_journal_checklists", href: "/settings/journal-checklists", icon: "ListChecks", section: "journals", group: "journals", access: MANAGE },
 
   // ---- Журналы → Настройка журналов: раздача задач ---------------------
   { id: "settings_journal_task_mode", href: "/settings/journal-task-mode", icon: "Settings2", section: "journals", group: "tasks", access: FULL_ACCESS },
-  { id: "settings_journal_flow", href: "/settings/journal-flow", icon: "Shuffle", section: "journals", group: "tasks", access: ADMIN },
-  { id: "settings_task_visibility", href: "/settings/task-visibility", icon: "Eye", section: "journals", group: "tasks", access: ADMIN },
+  { id: "settings_journal_flow", href: "/settings/journal-flow", icon: "Shuffle", section: "journals", group: "tasks", access: MANAGE },
+  { id: "settings_task_visibility", href: "/settings/task-visibility", icon: "Eye", section: "journals", group: "tasks", access: MANAGE },
   { id: "settings_journal_bonuses", href: "/settings/journal-bonuses", icon: "Coins", section: "journals", group: "tasks", access: FULL_ACCESS },
 
   // ---- Остальное: работа ----------------------------------------------
@@ -84,25 +90,25 @@ export const SETTINGS_CARDS: SettingsCard[] = [
 
   // ---- Остальное: подключения -----------------------------------------
   { id: "settings_notifications", href: "/settings/notifications", icon: "Bell", section: "more", group: "connections", access: STAFF_PATH },
-  { id: "settings_integrations_tasksflow", href: "/settings/integrations/tasksflow", icon: "Plug", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_integrations_mercury", href: "/settings/integrations/mercury", icon: "Plug", section: "more", group: "connections", access: FULL_ACCESS, pro: true },
-  { id: "settings_integrations_edo", href: "/settings/integrations/edo", icon: "Plug", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_integrations_iiko", href: "/settings/integrations/iiko", icon: "Plug", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_integrations_poster", href: "/settings/integrations/poster", icon: "Plug", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_integrations_1c", href: "/settings/integrations/1c", icon: "Plug", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_webhooks", href: "/settings/webhooks", icon: "Webhook", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_calendar", href: "/settings/calendar", icon: "CalendarDays", section: "more", group: "connections", access: FULL_ACCESS },
+  { id: "settings_integrations_tasksflow", href: "/settings/integrations/tasksflow", icon: "Plug", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_integrations_mercury", href: "/settings/integrations/mercury", icon: "Plug", section: "more", group: "connections", access: ORG_ADMIN, pro: true },
+  { id: "settings_integrations_edo", href: "/settings/integrations/edo", icon: "Plug", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_integrations_iiko", href: "/settings/integrations/iiko", icon: "Plug", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_integrations_poster", href: "/settings/integrations/poster", icon: "Plug", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_integrations_1c", href: "/settings/integrations/1c", icon: "Plug", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_webhooks", href: "/settings/webhooks", icon: "Webhook", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_calendar", href: "/settings/calendar", icon: "CalendarDays", section: "more", group: "connections", access: ORG_ADMIN },
   { id: "settings_offline", href: "/settings/offline", icon: "TabletSmartphone", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_backup", href: "/settings/backup", icon: "CloudUpload", section: "more", group: "connections", access: FULL_ACCESS },
-  { id: "settings_accounting", href: "/settings/accounting", icon: "FileSpreadsheet", section: "more", group: "connections", access: FULL_ACCESS },
+  { id: "settings_backup", href: "/settings/backup", icon: "CloudUpload", section: "more", group: "connections", access: ORG_ADMIN },
+  { id: "settings_accounting", href: "/settings/accounting", icon: "FileSpreadsheet", section: "more", group: "connections", access: ORG_ADMIN },
   { id: "settings_api", href: "/settings/api", icon: "KeyRound", section: "more", group: "connections", access: STAFF_PATH },
 
   // ---- Остальное: прочее ----------------------------------------------
-  { id: "settings_audit", href: "/settings/audit", icon: "ScrollText", section: "more", group: "other", access: FULL_ACCESS },
+  { id: "settings_audit", href: "/settings/audit", icon: "ScrollText", section: "more", group: "other", access: ORG_ADMIN },
   { id: "settings_security", href: "/settings/security", icon: "ShieldCheck", section: "more", group: "other", access: STAFF_PATH },
-  { id: "settings_experimental", href: "/settings/experimental", icon: "FlaskConical", section: "more", group: "other", access: FULL_ACCESS },
-  { id: "settings_partner", href: "/settings/partner", icon: "Award", section: "more", group: "other", access: FULL_ACCESS },
-  { id: "settings_consultant", href: "/settings/consultant", icon: "Handshake", section: "more", group: "other", access: FULL_ACCESS },
+  { id: "settings_experimental", href: "/settings/experimental", icon: "FlaskConical", section: "more", group: "other", access: ORG_ADMIN },
+  { id: "settings_partner", href: "/settings/partner", icon: "Award", section: "more", group: "other", access: ORG_ADMIN_DIRECT },
+  { id: "settings_consultant", href: "/settings/consultant", icon: "Handshake", section: "more", group: "other", access: ORG_ADMIN_DIRECT },
 ];
 
 /** Карточки раздела (и группы) в порядке списка. */

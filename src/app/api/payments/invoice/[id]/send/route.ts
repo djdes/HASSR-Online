@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { readGuestBuyer, verifyGuestInvoice } from "@/lib/invoices/guest";
 import { sendInvoiceCopy } from "@/lib/invoices/service";
 import { invoiceSendRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 
 export const runtime = "nodejs";
@@ -43,7 +43,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     allowed =
       Boolean(session?.user) &&
       !isImpersonating(session!) &&
-      hasFullWorkspaceAccess(session!.user) &&
+      canAdministerOrganizationDirectly(session!.user) &&
       getActiveOrgId(session!) === order.organizationId;
   }
   if (!allowed) return NextResponse.json({ error: "Не найдено" }, { status: 404 });

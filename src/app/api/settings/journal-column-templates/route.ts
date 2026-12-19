@@ -11,7 +11,7 @@ import {
 } from "@/lib/journal-column-templates";
 import { hasColumnRegistry, sanitizeColumnsConfig } from "@/lib/journal-columns";
 import { getServerSession } from "@/lib/server-session";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Сохранять шаблоны может руководитель" }, { status: 403 });
   }
   const body = (await request.json().catch(() => null)) as { code?: unknown; name?: unknown; columns?: unknown } | null;

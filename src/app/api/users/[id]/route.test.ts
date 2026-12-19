@@ -13,6 +13,7 @@ import * as pointAssignments from "@/lib/point-assignments";
 import * as staffDaysOff from "@/lib/staff-days-off";
 import * as staffPositionChange from "@/lib/staff-position-change";
 import * as userRoles from "@/lib/user-roles";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { STAFF_TARGET_ERRORS, decideStaffTargetAction, type StaffTargetActionKind } from "@/lib/staff-target-guard";
 
 /*
@@ -148,7 +149,8 @@ function harness(options: {
     "@/lib/building-scope": buildingScope,
     "@/lib/office-managed": officeManaged,
     "@/lib/point-assignments.server": { reconcileAssignmentsAfterEdit: async () => {} },
-    "@/lib/role-access": { hasFullWorkspaceAccess: () => true },
+    // Явную «Роль» снимает «Администратор» — настоящее правило (этап 3, AC16).
+    "@/lib/role-access": { hasFullWorkspaceAccess: () => true, canAdministerOrganization },
     "@/lib/user-roles": userRoles,
     "@/lib/phone": phone,
     "@/lib/staff-days-off": staffDaysOff,

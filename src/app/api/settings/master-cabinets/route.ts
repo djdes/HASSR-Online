@@ -8,7 +8,7 @@ import {
   MasterCabinetError,
 } from "@/lib/master-cabinet";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,7 +26,8 @@ const attempts = createRateLimiter({ tokensPerInterval: 10, intervalMs: 60_000 }
 async function guard() {
   const auth = await requireApiAuth();
   if (!auth.ok) return { error: auth.response } as const;
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  // «Администратор» (этап 3), дальше — проверка владельца аккаунта.
+  if (!canAdministerOrganization(auth.session.user)) {
     return { error: NextResponse.json({ error: "Это настройка руководителя" }, { status: 403 }) } as const;
   }
   return { session: auth.session } as const;

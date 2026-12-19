@@ -51,6 +51,11 @@ type AccessPayload = {
   defaultPreset: PermissionPreset;
   presets: PresetOption[];
   canChangePreset: boolean;
+  /**
+   * Что смотрящему можно с человеком (этап 3, AC17), как у маршрутов: вход,
+   * почта и Telegram — `access`, «Доступ к QR» — `edit`.
+   */
+  allowed: { edit: boolean; access: boolean; deactivate: boolean };
   /** «Наблюдатель»: свои разделы (null — как у роли), разделы роли, варианты. */
   observer: { sections: string[] | null; roleSections: string[]; options: string[] };
   isSelf: boolean;
@@ -61,8 +66,9 @@ type AccessPayload = {
     role: string | null;
     positionTitle: string | null;
     contactEmail: string | null;
-    hasBrowserAccess: boolean;
-    hasTelegramAccess: boolean;
+    /** Без права «вход» — null (сервер не отдаёт данные входа). */
+    hasBrowserAccess: boolean | null;
+    hasTelegramAccess: boolean | null;
     login: string | null;
     /** «Доступ к QR»: по умолчанию включён у всех. */
     qrAccess: boolean;
@@ -138,8 +144,8 @@ export function StaffAccessDialog({
     setPresetPicked(false);
     setObserverSections(payload.observer.sections);
     setContactEmail(payload.user.contactEmail ?? "");
-    setBrowserOn(payload.user.hasBrowserAccess);
-    setTelegramOn(payload.user.hasTelegramAccess);
+    setBrowserOn(payload.user.hasBrowserAccess === true);
+    setTelegramOn(payload.user.hasTelegramAccess === true);
     setQrOn(payload.user.qrAccess !== false);
   }, [userId, t]);
 
@@ -215,7 +221,7 @@ export function StaffAccessDialog({
         }
       }
 
-      if (wantsCredentials || contactChanged) {
+      if (data.allowed.access && (wantsCredentials || contactChanged)) {
         const response = await fetch(`/api/staff/${userId}/credentials`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -242,14 +248,17 @@ export function StaffAccessDialog({
       // них сервер сам включает QR (observerPresetEffects) — сверяем с этим.
       const qrAfterPreset =
         isReadOnlyChoice(savedPreset) && !isReadOnlyChoice(preset) ? true : data.user.qrAccess !== false;
-      if (!isReadOnlyChoice(preset) && qrOn !== qrAfterPreset) {
-        const qrResponse = await fetch(`/api/users/${userId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ qrAccess: qrOn }),
-        });
-        if (!qrResponse.ok) {
-          throw new Error(tQr("saveFailed"));
+      // Карточку (а с ней «Доступ к QR») — только с правом правки.
+      if (data.allowed.edit) {
+        if (!isReadOnlyChoice(preset) && qrOn !== qrAfterPreset) {
+          const qrResponse = await fetch(`/api/users/${userId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ qrAccess: qrOn }),
+          });
+          if (!qrResponse.ok) {
+            throw new Error(tQr("saveFailed"));
+          }
         }
       }
 
@@ -285,184 +294,192 @@ export function StaffAccessDialog({
           </div>
         ) : (
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-            <label className="block space-y-1.5">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9b9fb3]">
-                {t("emailLabel")}
-              </span>
-              <input
-                type="email"
-                value={contactEmail}
-                onChange={(event) => setContactEmail(event.target.value)}
-                placeholder={t("emailPlaceholder")}
-                className={FIELD_CLASS}
-              />
-            </label>
+            {/* Почта, вход в браузер и Telegram — только с правом «вход» по
+                человеку (этап 3, AC17): без него сервер их и не отдаёт. */}
+            {data.allowed.access ? (
+              <label className="block space-y-1.5">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#9b9fb3]">
+                  {t("emailLabel")}
+                </span>
+                <input
+                  type="email"
+                  value={contactEmail}
+                  onChange={(event) => setContactEmail(event.target.value)}
+                  placeholder={t("emailPlaceholder")}
+                  className={FIELD_CLASS}
+                />
+              </label>
+            ) : null}
 
             <div className="space-y-3">
-              <label className="flex items-center gap-3 rounded-2xl bg-[#f5f6ff] px-4 py-3">
-                <Switch checked={browserOn} onCheckedChange={setBrowserOn} />
-                <span className="text-[14px] font-medium text-[#0b1024]">
-                  {t("browserAccess")}
-                </span>
-              </label>
-
-              {browserOn ? (
-                <div className="space-y-2.5 pl-1">
-                  {data.user.hasBrowserAccess && data.user.login ? (
-                    <p className="text-[12.5px] text-[#6f7282]">
-                      {t.rich("accessAlreadyGranted", {
-                        login: data.user.login,
-                        strong: (chunks) => <span className="font-medium text-[#0b1024]">{chunks}</span>,
-                      })}
-                    </p>
-                  ) : (
-                    <p className="text-[12.5px] text-[#6f7282]">
-                      {t("createCredentialsHint")}
-                    </p>
-                  )}
-
-                  <div className="flex overflow-hidden rounded-xl border border-[#dcdfed] bg-white focus-within:border-[#5566f6] focus-within:ring-4 focus-within:ring-[#5566f6]/15">
-                    {/* Префикс не редактируется: он от организации и
-                        разводит одинаковые логины между заведениями. */}
-                    <span className="flex shrink-0 items-center bg-[#f5f6ff] px-3 text-[14px] font-medium text-[#6f7282]">
-                      {data.loginPrefix}
+              {data.allowed.access ? (
+                <>
+                  <label className="flex items-center gap-3 rounded-2xl bg-[#f5f6ff] px-4 py-3">
+                    <Switch checked={browserOn} onCheckedChange={setBrowserOn} />
+                    <span className="text-[14px] font-medium text-[#0b1024]">
+                      {t("browserAccess")}
                     </span>
-                    <input
-                      value={loginSuffix}
-                      onChange={(event) => setLoginSuffix(event.target.value)}
-                      placeholder={t("loginPlaceholder")}
-                      autoComplete="off"
-                      className="h-11 min-w-0 flex-1 px-3 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="flex gap-2">
-                    <div className="relative min-w-0 flex-1">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder={t("passwordPlaceholder")}
-                        autoComplete="new-password"
-                        className={cn(FIELD_CLASS, "pr-10")}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#9b9fb3] transition-colors hover:text-[#0b1024]"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="size-4" />
-                        ) : (
-                          <Eye className="size-4" />
-                        )}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPassword(generateStaffPassword());
-                        // Сгенерированный пароль показываем сразу: его надо
-                        // переписать или продиктовать, а не угадывать.
-                        setShowPassword(true);
-                      }}
-                      className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] transition-colors hover:bg-[#f5f6ff]"
-                    >
-                      <Dices className="size-4 text-[#5566f6]" />
-                      {t("generatePassword")}
-                    </button>
-                  </div>
-
-                  <label className="flex items-start gap-2 text-[13px] text-[#6f7282]">
-                    <input type="checkbox" checked={sendEmail} onChange={(event) => setSendEmail(event.target.checked)} className="mt-1" />
-                    <span>{t("sendEmail")}<span className="block text-[12px]">{t("sendEmailHint")}</span></span>
                   </label>
-                  {password ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void navigator.clipboard
-                          .writeText(`${sendEmail ? contactEmail.trim() : loginSuffix.trim() ? data.loginPrefix + loginSuffix.trim() : data.user.login ?? contactEmail.trim()} / ${password}`)
-                          .then(() => toast.success(t("credentialsCopied")))
-                          .catch(() => toast.error(t("copyFailed")));
-                      }}
-                      className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#5566f6] transition-colors hover:text-[#3848c7]"
-                    >
-                      <Copy className="size-3.5" />
-                      {t("copyCredentials")}
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
 
-              <label className="flex items-center gap-3 rounded-2xl bg-[#f5f6ff] px-4 py-3">
-                <Switch
-                  checked={telegramOn}
-                  onCheckedChange={(next) => {
-                    setTelegramOn(next);
-                    if (next && !invite && !data.user.hasTelegramAccess) {
-                      void issueInvite();
-                    }
-                  }}
-                />
-                <span className="text-[14px] font-medium text-[#0b1024]">
-                  {t("telegramAccess")}
-                </span>
-              </label>
-
-              {telegramOn ? (
-                <div className="space-y-2 pl-1">
-                  {data.user.hasTelegramAccess && !invite ? (
-                    <p className="text-[12.5px] text-[#6f7282]">
-                      {t("telegramAlreadyLinked")}
-                    </p>
-                  ) : invite ? (
-                    <div className="flex items-start gap-3 rounded-2xl border border-[#ececf4] bg-white p-3">
-                      <Image
-                        src={invite.qrPngDataUrl}
-                        alt={t("inviteQrAlt")}
-                        width={128}
-                        height={brandQrHeightFor(128)}
-                        unoptimized
-                        // 128 px: фирменный QR (коррекция H) плотнее — на 96 px с экрана читался хуже.
-                        className="h-auto w-32 shrink-0 rounded-lg"
-                      />
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <p className="text-[12.5px] leading-snug text-[#6f7282]">
-                          {t("telegramInviteHelp")}
+                  {browserOn ? (
+                    <div className="space-y-2.5 pl-1">
+                      {data.user.hasBrowserAccess && data.user.login ? (
+                        <p className="text-[12.5px] text-[#6f7282]">
+                          {t.rich("accessAlreadyGranted", {
+                            login: data.user.login,
+                            strong: (chunks) => <span className="font-medium text-[#0b1024]">{chunks}</span>,
+                          })}
                         </p>
+                      ) : (
+                        <p className="text-[12.5px] text-[#6f7282]">
+                          {t("createCredentialsHint")}
+                        </p>
+                      )}
+
+                      <div className="flex overflow-hidden rounded-xl border border-[#dcdfed] bg-white focus-within:border-[#5566f6] focus-within:ring-4 focus-within:ring-[#5566f6]/15">
+                        {/* Префикс не редактируется: он от организации и
+                            разводит одинаковые логины между заведениями. */}
+                        <span className="flex shrink-0 items-center bg-[#f5f6ff] px-3 text-[14px] font-medium text-[#6f7282]">
+                          {data.loginPrefix}
+                        </span>
+                        <input
+                          value={loginSuffix}
+                          onChange={(event) => setLoginSuffix(event.target.value)}
+                          placeholder={t("loginPlaceholder")}
+                          autoComplete="off"
+                          className="h-11 min-w-0 flex-1 px-3 text-[14px] text-[#0b1024] placeholder:text-[#9b9fb3] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="flex gap-2">
+                        <div className="relative min-w-0 flex-1">
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            placeholder={t("passwordPlaceholder")}
+                            autoComplete="new-password"
+                            className={cn(FIELD_CLASS, "pr-10")}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#9b9fb3] transition-colors hover:text-[#0b1024]"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="size-4" />
+                            ) : (
+                              <Eye className="size-4" />
+                            )}
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPassword(generateStaffPassword());
+                            // Сгенерированный пароль показываем сразу: его надо
+                            // переписать или продиктовать, а не угадывать.
+                            setShowPassword(true);
+                          }}
+                          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] transition-colors hover:bg-[#f5f6ff]"
+                        >
+                          <Dices className="size-4 text-[#5566f6]" />
+                          {t("generatePassword")}
+                        </button>
+                      </div>
+
+                      <label className="flex items-start gap-2 text-[13px] text-[#6f7282]">
+                        <input type="checkbox" checked={sendEmail} onChange={(event) => setSendEmail(event.target.checked)} className="mt-1" />
+                        <span>{t("sendEmail")}<span className="block text-[12px]">{t("sendEmailHint")}</span></span>
+                      </label>
+                      {password ? (
                         <button
                           type="button"
                           onClick={() => {
                             void navigator.clipboard
-                              .writeText(invite.inviteUrl)
-                              .then(() => toast.success(t("linkCopied")))
+                              .writeText(`${sendEmail ? contactEmail.trim() : loginSuffix.trim() ? data.loginPrefix + loginSuffix.trim() : data.user.login ?? contactEmail.trim()} / ${password}`)
+                              .then(() => toast.success(t("credentialsCopied")))
                               .catch(() => toast.error(t("copyFailed")));
                           }}
                           className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#5566f6] transition-colors hover:text-[#3848c7]"
                         >
                           <Copy className="size-3.5" />
-                          {t("copyLink")}
+                          {t("copyCredentials")}
                         </button>
-                      </div>
+                      ) : null}
                     </div>
-                  ) : (
-                    <div className="flex items-center gap-2 text-[13px] text-[#9b9fb3]">
-                      <Loader2 className="size-4 animate-spin" />
-                      {t("preparingInvite")}
+                  ) : null}
+
+                  <label className="flex items-center gap-3 rounded-2xl bg-[#f5f6ff] px-4 py-3">
+                    <Switch
+                      checked={telegramOn}
+                      onCheckedChange={(next) => {
+                        setTelegramOn(next);
+                        if (next && !invite && !data.user.hasTelegramAccess) {
+                          void issueInvite();
+                        }
+                      }}
+                    />
+                    <span className="text-[14px] font-medium text-[#0b1024]">
+                      {t("telegramAccess")}
+                    </span>
+                  </label>
+
+                  {telegramOn ? (
+                    <div className="space-y-2 pl-1">
+                      {data.user.hasTelegramAccess && !invite ? (
+                        <p className="text-[12.5px] text-[#6f7282]">
+                          {t("telegramAlreadyLinked")}
+                        </p>
+                      ) : invite ? (
+                        <div className="flex items-start gap-3 rounded-2xl border border-[#ececf4] bg-white p-3">
+                          <Image
+                            src={invite.qrPngDataUrl}
+                            alt={t("inviteQrAlt")}
+                            width={128}
+                            height={brandQrHeightFor(128)}
+                            unoptimized
+                            // 128 px: фирменный QR (коррекция H) плотнее — на 96 px с экрана читался хуже.
+                            className="h-auto w-32 shrink-0 rounded-lg"
+                          />
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <p className="text-[12.5px] leading-snug text-[#6f7282]">
+                              {t("telegramInviteHelp")}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard
+                                  .writeText(invite.inviteUrl)
+                                  .then(() => toast.success(t("linkCopied")))
+                                  .catch(() => toast.error(t("copyFailed")));
+                              }}
+                              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#5566f6] transition-colors hover:text-[#3848c7]"
+                            >
+                              <Copy className="size-3.5" />
+                              {t("copyLink")}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 text-[13px] text-[#9b9fb3]">
+                          <Loader2 className="size-4 animate-spin" />
+                          {t("preparingInvite")}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  ) : null}
+                </>
               ) : null}
 
               {isReadOnlyChoice(preset) ? (
                 <p className="rounded-2xl bg-[var(--app-veil)] px-4 py-3 text-[12.5px] leading-snug text-[#6f7282]">
                   {preset === "observer" ? tObserver("qrOff") : t("controlGroupQrOff")}
                 </p>
-              ) : (
+              ) : data.allowed.edit ? (
                 <QrAccessSwitch checked={qrOn} onChange={setQrOn} testId="staff-access-qr" />
-              )}
+              ) : null}
             </div>
 
             <StaffPresetPicker
@@ -512,15 +529,18 @@ export function StaffAccessDialog({
           >
             {t("cancel")}
           </button>
-          <button
-            type="button"
-            onClick={() => void save()}
-            disabled={busy || !data}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#5566f6] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#4a5bf0] disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t("save")}
-          </button>
+          {/* Нечего менять (ни входа, ни карточки, ни «Роли») — без «Сохранить». */}
+          {data && !(data.allowed.access || data.allowed.edit || data.canChangePreset) ? null : (
+            <button
+              type="button"
+              onClick={() => void save()}
+              disabled={busy || !data}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#5566f6] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#4a5bf0] disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+              {t("save")}
+            </button>
+          )}
         </div>
       </DialogContent>
     </Dialog>

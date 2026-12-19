@@ -95,10 +95,10 @@ test("у каждого переехавшего поля есть своя но
   for (const fn of ["resolvePrintColors(", "resolvePrintBrand("]) assert.ok(branding.includes(fn), fn);
 });
 
-test("новые страницы закрыты так же, как «Реквизиты»: только admin.full", () => {
+test("новые страницы закрыты так же, как «Реквизиты»: только «Администратору» (этап 3, AC16)", () => {
   for (const page of PAGES) {
     const text = read(page);
-    assert.match(text, /if \(!hasCapability\(session\.user, "admin\.full"\)\) forbidden\(\);/, page);
+    assert.match(text, /if \(!canAdministerOrganization\(session\.user\)\) forbidden\(\);/, page);
     assert.ok(text.includes("<SectionPageHeader"), page);
     assert.ok(text.includes("<PageGuide"), page);
   }

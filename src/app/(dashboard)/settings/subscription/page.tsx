@@ -9,11 +9,11 @@ import {
 } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { forbidden } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId, isImpersonating } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { isPointScoped } from "@/lib/point-scope";
 import { accountPayHint } from "@/lib/balance/account-pay.server";
 import { db } from "@/lib/db";
@@ -83,13 +83,16 @@ export default async function SubscriptionPage({
 }) {
   // Раньше здесь стоял `requireRole(["owner"])`, и страница была
   // недостижима: normalizeUserRole переводит legacy-«owner» в «manager»,
-  // так что список ["owner"] не совпадал ни с кем. Тариф правит тот же,
-  // кто имеет полный доступ к кабинету, — как и в POST /upgrade.
+  // так что список ["owner"] не совпадал ни с кем. Тариф и оплата — дело
+  // «Администратора» (этап 3, AC16), как и пункт меню «Тариф».
   const t = await getTranslations("settingsUi.subscriptionPage");
   const tt = await getTranslations("landingComponents.tariffs");
   const locale = await getLocale();
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Тариф и оплату партнёрский прокси отклоняет и партнёру с правкой
+  // (P3-R18): страницу ему не открываем, как и пункт меню «Тариф».
+  if (session.user.partnerAccess) redirect("/dashboard");
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
   const orgId = getActiveOrgId(session);

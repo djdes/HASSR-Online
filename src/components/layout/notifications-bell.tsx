@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import { openSupportChat } from "@/lib/support-chat-bus";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useLiveEvents } from "@/lib/use-live-events";
+import { useAppNav } from "@/components/layout/app-nav-context";
+import { isNavHrefDenied } from "@/lib/app-nav";
 
 type NotificationItem = {
   id: string;
@@ -145,6 +147,12 @@ export function NotificationsBell({ triggerClassName }: { triggerClassName?: str
   const newDesign = useNewDesign();
   const locale = useLocale();
   const t = useTranslations("notifications.ui");
+  // Ссылку на страницу, закрытую человеку по роли, не показываем: текст
+  // уведомления остаётся, перехода нет (этап 3, AC17). Без меню кабинета
+  // (колокольчик Mini App) список закрытых пуст — ссылки как раньше.
+  const { deniedHrefs } = useAppNav();
+  const openableHref = (href: string | null | undefined) =>
+    href && !isNavHrefDenied(href, deniedHrefs) ? href : undefined;
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"unread" | "read">("unread");
   const [data, setData] = useState<ApiResponse>({
@@ -639,6 +647,7 @@ export function NotificationsBell({ triggerClassName }: { triggerClassName?: str
                 <div key={tab} className="notif-list">
                   {rows.map((row, index) => {
                     const state = rowSelectionState(row);
+                    const rowHref = openableHref(row.linkHref);
                     return (
                       <div
                         key={row.id}
@@ -658,11 +667,11 @@ export function NotificationsBell({ triggerClassName }: { triggerClassName?: str
                               </label>
                               <div className="notif-card-title">
                                 {row.title}
-                                {row.linkHref && row.linkLabel && (
+                                {rowHref && row.linkLabel && (
                                   <>
                                     {" "}
                                     <Link
-                                      href={row.linkHref}
+                                      href={rowHref}
                                       className="notif-link"
                                       onClick={(event) => {
                                         // «Открыть чат» открываем на месте, без
@@ -692,7 +701,7 @@ export function NotificationsBell({ triggerClassName }: { triggerClassName?: str
                                   // Per-item href: сначала item.href (если
                                   // notification передал свой линк на каждую
                                   // подзадачу), иначе общий row.linkHref.
-                                  const href = item.href ?? row.linkHref;
+                                  const href = openableHref(item.href ?? row.linkHref);
                                   return (
                                     <li
                                       key={item.id}

@@ -81,6 +81,7 @@ import { isManagementRole } from "@/lib/user-roles";
 import { HygieneV2PastDayDialog, type HygienePastDayTarget } from "@/components/journals/hygiene-v2-past-day-dialog";
 import { formatHygienePeriodBounds } from "@/lib/hygiene-period-format";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   routeCode?: string;
@@ -506,7 +507,12 @@ export function HygieneDocumentClient({
   const periodSubtitle = reportsT("period", periodBounds);
   const selectedCount = selectedEmployeeIds.length;
   const allSelected = rosterUsers.length > 0 && selectedCount === rosterUsers.length;
-  const isActive = status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = status === "active";
+  const isActive = documentActive && canWrite;
+  const closedT = useTranslations("journalWidgets.closed");
   // «Отметить всех «Здоров»» — часть «Автозаполнения журналов» спецрежима (2026-11-05).
   const markEveryoneOn = useAutomationOn("autoFill");
   // Новая форма (Приложение №1): строки бланка — из записей дня с QR.
@@ -535,7 +541,7 @@ export function HygieneDocumentClient({
   const [pastTarget, setPastTarget] = useState<HygienePastDayTarget>(null);
   const canFixPastDays =
     hygieneFormVersion === 2 &&
-    status === "active" &&
+    isActive &&
     pastDays?.allowed === true &&
     Boolean(todayKey) &&
     Boolean(viewer && (viewer.isRoot || isManagementRole(viewer.role)));
@@ -1153,7 +1159,7 @@ export function HygieneDocumentClient({
             useV2={useV2}
           />
 
-          {!isActive ? (
+          {!documentActive ? (
             <JournalClosedBanner hint={t("document.closedQrHint")} documentId={documentId} />
           ) : null}
         </div>
@@ -1392,7 +1398,7 @@ export function HygieneDocumentClient({
           onJumpToToday={scrollToTodayColumn}
         />
 
-        {!isActive ? (
+        {!documentActive ? (
           <JournalClosedBanner hint={t("document.closedEditHint")} documentId={documentId} />
         ) : null}
 
@@ -1453,9 +1459,11 @@ export function HygieneDocumentClient({
                         entry.temperatureAbove37 ? " · T°>37" : ""
                       }`
                     : undefined,
-                  disabledReason: !isActive
+                  disabledReason: !documentActive
                     ? t("document.closedStatusLabel")
-                    : lockReason ?? undefined,
+                    : !canWrite
+                      ? closedT("noWriteAccess")
+                      : lockReason ?? undefined,
                   onPress: (event: React.MouseEvent) =>
                     openCellMenu(event, employee.id, todayKey, "status", true),
                   // Смахнуть вправо — поставить «Зд.», не целясь в

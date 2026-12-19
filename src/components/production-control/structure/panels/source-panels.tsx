@@ -3,10 +3,10 @@ import { db } from "@/lib/db";
 import { loadEnabledJournals } from "@/lib/ppk/journals.server";
 import { ppkEquipmentWhere } from "@/lib/ppk/structure-facts.server";
 import { PpkDocsList, type DocRow } from "@/components/production-control/ppk-docs-list";
-import { hasCapability } from "@/lib/permission-presets";
 import { ppkWhere } from "@/lib/ppk/scope";
 import type { PpkPanelProps } from "../item-panel";
 import { PanelEmpty, PanelNote, PanelTable, SourceLink } from "./panel-ui";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 /** Приложение № 1 «Список технологического оборудования производства» — из «Оборудования» объекта. */
 export async function EquipmentPanel({ scope }: PpkPanelProps) {
@@ -120,7 +120,7 @@ export async function InstructionsPanel({ scope, session }: PpkPanelProps) {
       <PpkDocsList
         source="knowledge"
         timeZone={org?.timezone || "Europe/Moscow"}
-        canManage={hasCapability(session.user, "admin.full")}
+        canManage={canAdministerOrganization(session.user)}
         initial={docs.map(docRow)}
       />
       <SourceLink href="/knowledge">{t("open")}</SourceLink>

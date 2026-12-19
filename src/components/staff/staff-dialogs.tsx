@@ -390,6 +390,11 @@ export function StaffAddFlowDialog(props: {
   journalCatalog?: JournalOption[];
   /** Может ли человек править должности — ссылка «Настроить» у строки журналов. */
   canEditPositions?: boolean;
+  /**
+   * false — роль руководителя смотрящий не выдаёт (`canGrantManagerRole`):
+   * новый человек в «Руководстве» получит роль шеф-повара, окно так и пишет.
+   */
+  canGrantManager?: boolean;
   /** Должность создана: обновить список, но диалог оставить открытым. */
   onPositionCreated?: () => void;
   /**
@@ -731,6 +736,17 @@ export function StaffAddFlowDialog(props: {
               journalNames={journalNames}
               canEdit={props.canEditPositions === true}
             />
+            {/* Шеф заводит человека в «Руководство» — тот станет шеф-поваром: роль
+                руководителя выдаёт только администратор (этап 3, AC17). */}
+            {props.canGrantManager === false &&
+            positions.find((p) => p.id === positionId)?.categoryKey === "management" ? (
+              <p
+                data-testid="staff-add-position-hint"
+                className="rounded-2xl bg-[#fff8eb] px-3 py-2 text-[12px] leading-snug text-[#6b4a1f]"
+              >
+                {t("editEmployee.becomesHeadChef")}
+              </p>
+            ) : null}
             {/* ФИО и телефон в одну строку: два коротких поля друг под
                 другом растягивали шаг на лишний экран. На узких телефонах
                 всё равно переносим — вдвоём они там не помещаются. */}
@@ -828,6 +844,11 @@ export function StaffEditEmployeeDialog(props: {
   journalCatalog?: JournalOption[];
   /** Может ли человек править должности — ссылка «Настроить» у строки журналов. */
   canEditPositions?: boolean;
+  /**
+   * Смотрящий выдаёт роль руководителя (`canGrantManagerRole`). false — должность
+   * из «Руководства» даст роль шеф-повара, подсказка говорит об этом.
+   */
+  canGrantManager?: boolean;
   onSave: (patch: {
     name?: string;
     phone?: string | null;
@@ -851,6 +872,12 @@ export function StaffEditEmployeeDialog(props: {
   // Наблюдатель и контроль-группа через QR не пишут — сервер держит QR
   // выключенным, переключатель им не показываем.
   const readOnlyMember = isReadOnlyMember(employee);
+  // Должность и телефон (по нему входят) сервер меняет как увольнение
+  // (`api/users/[id]`: deactivate) — у владельца аккаунта их правит только он
+  // сам (этап 3, AC17). Себя — можно.
+  const canChangeSignInFields = employee.allowed.deactivate || employee.isSelf;
+  // Вход, ПИН и личный QR — право «вход» по человеку.
+  const canManageSignIn = employee.allowed.access;
   // Выбрана «Роль» явно — она решает, смена должности роль не трогает
   // (как на сервере, `api/users/[id]`).
   const roleFollowsPosition = !(employee.permissionPreset && isValidPreset(employee.permissionPreset));
@@ -950,7 +977,10 @@ export function StaffEditEmployeeDialog(props: {
   const managementHint = !roleFollowsPosition
     ? null
     : targetColumn === "management" && !wasManager
-      ? t("editEmployee.becomesManager")
+      ? // Роль руководителя выдаёт только администратор: у шефа человек станет шеф-поваром.
+        props.canGrantManager === false
+        ? t("editEmployee.becomesHeadChef")
+        : t("editEmployee.becomesManager")
       : targetColumn === "staff" && wasManager
         ? t("editEmployee.losesManager")
         : null;
@@ -1082,6 +1112,7 @@ export function StaffEditEmployeeDialog(props: {
                       id="edit-emp-pos"
                       value={positionId}
                       onChange={(e) => setPositionId(e.target.value)}
+                      disabled={!canChangeSignInFields}
                       data-testid="staff-edit-position"
                       className="h-12 w-full rounded-xl border border-[#dcdfed] bg-white px-4 pt-6 text-[14px] text-[#0b1024] focus:border-[#5566f6] focus:outline-none focus:ring-4 focus:ring-[#5566f6]/15"
                     >
@@ -1149,6 +1180,7 @@ export function StaffEditEmployeeDialog(props: {
               <Input
                 type="tel"
                 {...phoneInputProps(phone, setPhone)}
+                disabled={!canChangeSignInFields}
                 placeholder={t("editEmployee.phonePlaceholder", { format: RU_PHONE_PLACEHOLDER })}
                 autoComplete="tel"
                 className="h-12 rounded-xl border-[#dcdfed] bg-white text-[14px] text-[#0b1024] focus-visible:border-[#5566f6] focus-visible:ring-4 focus-visible:ring-[#5566f6]/15"
@@ -1247,24 +1279,29 @@ export function StaffEditEmployeeDialog(props: {
             ) : (
               <QrAccessSwitch checked={qrAccess} onChange={setQrAccess} testId="staff-edit-qr-access" />
             )}
-            {/* PIN для быстрой QR-авторизации — отдельный PATCH, вне общего «Сохранить». */}
-            <StaffQrPinField
-              key={employee.id}
-              employeeId={employee.id}
-              hasPin={employee.hasQrPin === true}
-              onSave={async (pin) => {
-                const response = await fetch(`/api/staff/${employee.id}`, {
-                  method: "PATCH",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ qrPin: pin }),
-                });
-                if (!response.ok) throw new Error(t("editEmployee.pinSaveFailed"));
-              }}
-            />
-            <PersonalQrCard employeeId={employee.id} employeeName={employee.name} />
+            {/* PIN для быстрой QR-авторизации — отдельный PATCH, вне общего «Сохранить».
+                ПИН и личный QR — только с правом «вход» (этап 3, AC17). */}
+            {canManageSignIn ? (
+              <>
+                <StaffQrPinField
+                  key={employee.id}
+                  employeeId={employee.id}
+                  hasPin={employee.hasQrPin === true}
+                  onSave={async (pin) => {
+                    const response = await fetch(`/api/staff/${employee.id}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ qrPin: pin }),
+                    });
+                    if (!response.ok) throw new Error(t("editEmployee.pinSaveFailed"));
+                  }}
+                />
+                <PersonalQrCard employeeId={employee.id} employeeName={employee.name} />
+              </>
+            ) : null}
           </div>,
           <>
-            {onOpenAccess ? (
+            {onOpenAccess && canManageSignIn ? (
               <Button
                 type="button"
                 variant="outline"

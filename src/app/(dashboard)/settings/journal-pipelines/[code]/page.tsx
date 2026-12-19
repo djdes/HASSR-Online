@@ -5,7 +5,7 @@ import { ArrowRight, Building2 } from "lucide-react";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { getPipelineForJournal } from "@/lib/journal-pipelines";
 import { PipelineEditor } from "./pipeline-editor";
 
@@ -20,7 +20,7 @@ export default async function JournalPipelineEditorPage({
   const t = await getTranslations("settingsUi.journalPipelinesCodePage");
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
 
   // Cleaning unification 2026-05-08: для cleaning журнала pipeline

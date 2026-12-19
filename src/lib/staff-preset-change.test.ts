@@ -92,14 +92,23 @@ test("смена «Роли» возвращает новую роль в баз
 });
 
 test("«Администратора» выдаёт только тот, кто может дать роль руководителя", () => {
-  // Шеф с «Администратором» по старой настройке матрицы: роль руководителя он не выдаёт.
+  // Этап 3: выдаёт «Администратор» по «Роли» (`canGrantManagerRole` =
+  // `canAdministerOrganization`) — и шеф со старой ролью в базе, но с «Ролью» «Администратор».
   const chefAdmin = { ...headChef, orgPresetOverrides: null, permissionPreset: "admin" };
-  const refused = decidePresetChange({
+  const granted = decidePresetChange({
     actor: chefAdmin,
     target: { id: "c1", role: "cook", permissionPreset: null, positionCategoryKey: "staff" },
     preset: "admin",
   });
-  assert.equal(!refused.ok && refused.code, "MANAGER_GRANT");
+  assert.equal(granted.ok && granted.nextRole, "manager");
+  // Партнёр «на просмотр» — не «Администратор»: отказ.
+  const viewPartner = { id: "p1", role: "owner", permissionPreset: "admin", partnerAccess: { level: "view" } };
+  const refused = decidePresetChange({
+    actor: viewPartner,
+    target: { id: "c1", role: "cook", permissionPreset: null, positionCategoryKey: "staff" },
+    preset: "admin",
+  });
+  assert.equal(refused.ok, false);
   assert.equal(!refused.ok && refused.status, 403);
   // Руководителя «Администратором» оставить можно — роль не растёт.
   const keep = decidePresetChange({

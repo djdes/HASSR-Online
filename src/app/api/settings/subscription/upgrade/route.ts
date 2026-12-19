@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { planLabel } from "@/lib/plan-limits";
 import { ensurePlanForHeadcount } from "@/lib/plan-limits.server";
 import { BILLING_LIMIT_CODE, BILLING_PAY_HREF } from "@/lib/billing-period";
@@ -20,7 +20,7 @@ export async function POST() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
 
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  if (!canAdministerOrganizationDirectly(auth.session.user)) {
     return NextResponse.json(
       { error: "Только руководитель может менять тариф" },
       { status: 403 }

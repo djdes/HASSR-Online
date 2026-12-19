@@ -7,19 +7,19 @@ import { db } from "@/lib/db";
 import { listAccountCabinetsAccess } from "@/lib/master-cabinet-access";
 import { MASTER_ORG_KIND } from "@/lib/master-directory";
 import { loadOrgMasterCabinets } from "@/lib/org-master-cabinets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Мастер-кабинеты справочников организации (скан 99 от 2026-10-28): какие
  * кабинеты есть, какие точки к ним подключены, операторы; «Добавить точку»
- * и приглашение оператора — прямо здесь. Только полный доступ (как «Общий
- * справочник блюд»); руководителю точки закрыто, как вся «Моя компания».
+ * и приглашение оператора — прямо здесь. Только «Администратору» (этап 3,
+ * AC16); руководителю точки закрыто, как вся «Моя компания».
  */
 export default async function MasterCabinetSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const orgId = getActiveOrgId(session);
 
   const org = await db.organization.findUnique({ where: { id: orgId }, select: { kind: true } });

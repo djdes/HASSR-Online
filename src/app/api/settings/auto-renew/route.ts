@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth, getActiveOrgId, isImpersonating } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { recordAuditLog } from "@/lib/audit-log";
 
 export const runtime = "nodejs";
@@ -10,13 +10,14 @@ export const dynamic = "force-dynamic";
 /**
  * PUT { enabled: boolean } — автопродление с баланса (`Account.autoRenew`).
  *
- * Включает и выключает руководитель своего кабинета; ROOT «под видом» — нет:
+ * Включает и выключает «Администратор» своего кабинета (этап 3: не шеф и
+ * не партнёр); ROOT «под видом» — нет:
  * это деньги клиента, как и оформление оплаты. Включили, а срок уже на
  * исходе и денег хватает — продлеваем сразу, не дожидаясь утренней задачи.
  */
 export async function PUT(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "AUTO_RENEW_FORBIDDEN" }, { status: 403 });
   }
   if (isImpersonating(session)) {

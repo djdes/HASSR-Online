@@ -9,8 +9,7 @@ import { AreaCreateButton, AreaRoomEditButton, AreaRoomEditorProvider } from "@/
 import type { BuildingRoom } from "@/app/(dashboard)/settings/buildings/buildings-client";
 import { ROOM_EDITOR_SELECT } from "@/lib/room-editor-select";
 import { DeleteButton } from "@/components/settings/delete-button";
-import { isManagementRole } from "@/lib/user-roles";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { PageGuide } from "@/components/ui/page-guide";
 import { PlaceFilterResults, PlaceFilterScope } from "@/components/layout/place-filter-scope";
 import { BuildingGroupHeader } from "@/components/settings/building-group-header";
@@ -117,15 +116,10 @@ export default async function AreasSettingsPage({
   // Новый цех — в отмеченную точку, а если объект один — в него (офис не в счёт, 2026-11-24).
   const defaultBuildingId = placePointId ?? soleObjectId(buildings);
 
-  const canManage = isManagementRole(session.user.role);
-  // Раньше: isManagerRole — только role=manager. head_chef видел список,
-  // но кнопка «Удалить» была скрыта, хотя API уже разрешает делете
-  // (после фикса /api/areas/[id] DELETE на hasFullWorkspaceAccess).
-  // Согласовываем UI с API, плюс ROOT-impersonation также проходит.
-  const canDelete = hasFullWorkspaceAccess({
-    role: session.user.role,
-    isRoot: session.user.isRoot === true,
-  });
+  // Создать, править и удалить — руководство, которое меняет кабинет
+  // (этап 3): наблюдатель и партнёр «на просмотр» видят список без кнопок.
+  const canManage = canManageWorkspace(session.user);
+  const canDelete = canManage;
 
   // Помещение цеха (обратное зеркало «помещение ↔ цех по названию»).
   const roomOf = (area: { name: string; buildingId: string | null }) => pickMirrorRoom(rooms, area);

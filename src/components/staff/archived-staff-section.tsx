@@ -25,6 +25,11 @@ export type ArchivedEmployee = {
   name: string;
   position: string | null;
   archivedAt: string;
+  /**
+   * «Вернуть» можно (этап 3, AC17): то же правило, что у DELETE
+   * /api/staff/[id]/archive (`staffTargetPermissions(...).deactivate`).
+   */
+  canRestore: boolean;
 };
 
 export function ArchivedStaffSection({
@@ -33,8 +38,11 @@ export function ArchivedStaffSection({
   payHref,
   payLabel,
   contactSupport: withContact = false,
+  readOnly = false,
 }: {
   employees: ArchivedEmployee[];
+  /** Только смотрит (наблюдатель, контроль-группа, партнёр «на просмотр»): без «Вернуть». */
+  readOnly?: boolean;
   /** Подсказка про места тарифа (null — мест хватает или лимита нет). */
   seatsNote: string | null;
   /** Ссылка на оплату рядом с подсказкой; null — не звать (приложение). */
@@ -52,6 +60,8 @@ export function ArchivedStaffSection({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   if (employees.length === 0) return null;
+  // «Вернуть всех» — только тех, кого можно вернуть.
+  const restorable = readOnly ? [] : employees.filter((e) => e.canRestore);
 
   async function restore(ids: string[]) {
     let restored = 0;
@@ -136,27 +146,29 @@ export function ArchivedStaffSection({
                       .join(" · ")}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void restore([e.id])}
-                  disabled={busyId !== null}
-                  data-testid={`restore-${e.id}`}
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60"
-                >
-                  {busyId === e.id ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <RotateCcw className="size-4 text-[#5566f6]" />
-                  )}
-                  {t("restore")}
-                </button>
+                {!readOnly && e.canRestore ? (
+                  <button
+                    type="button"
+                    onClick={() => void restore([e.id])}
+                    disabled={busyId !== null}
+                    data-testid={`restore-${e.id}`}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60"
+                  >
+                    {busyId === e.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="size-4 text-[#5566f6]" />
+                    )}
+                    {t("restore")}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
-          {employees.length > 1 ? (
+          {restorable.length > 1 ? (
             <button
               type="button"
-              onClick={() => void restore(employees.map((e) => e.id))}
+              onClick={() => void restore(restorable.map((e) => e.id))}
               disabled={busyId !== null}
               className="mt-3 inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors duration-150 hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60"
             >
