@@ -33,11 +33,6 @@ test("loadTelegramStartHome gives staff the next open obligation url and reuses 
         role: "cook",
         isRoot: false,
         organizationId: "org_1",
-        permissionsJson: null,
-        jobPosition: {
-          categoryKey: "staff",
-          permissionsJson: null,
-        },
       }),
       syncDailyJournalObligationsForUser: async (args) => {
         if (!args.now) {
@@ -67,7 +62,6 @@ test("loadTelegramStartHome gives staff the next open obligation url and reuses 
         done: 0,
         employeesWithPending: 0,
       }),
-      getUserPermissions: async () => new Set(["journals.fill", "journals.view"]),
       getManagerScope: async () => null,
       getManagerPointScope: async () => null,
     }
@@ -102,11 +96,6 @@ test("loadTelegramStartHome gives managers a summary and reuses one request time
         role: "manager",
         isRoot: false,
         organizationId: "org_1",
-        permissionsJson: null,
-        jobPosition: {
-          categoryKey: "management",
-          permissionsJson: null,
-        },
       }),
       syncDailyJournalObligationsForUser: async () => [],
       listOpenJournalObligationsForUser: async () => [],
@@ -128,8 +117,6 @@ test("loadTelegramStartHome gives managers a summary and reuses one request time
           employeesWithPending: 2,
         };
       },
-      getUserPermissions: async () =>
-        new Set(["dashboard.view", "staff.manage", "journals.fill"]),
       getManagerScope: async () => null,
       getManagerPointScope: async () => null,
     }
@@ -165,11 +152,6 @@ test("loadTelegramStartHome filters obligations by manager scope assignableJourn
         role: "cook",
         isRoot: false,
         organizationId: "org_1",
-        permissionsJson: null,
-        jobPosition: {
-          categoryKey: "staff",
-          permissionsJson: null,
-        },
       }),
       syncDailyJournalObligationsForUser: async () => [],
       listOpenJournalObligationsForUser: async () => [
@@ -193,7 +175,6 @@ test("loadTelegramStartHome filters obligations by manager scope assignableJourn
         done: 0,
         employeesWithPending: 0,
       }),
-      getUserPermissions: async () => new Set(["journals.fill", "journals.view"]),
       getManagerScope: async () => ({
         id: "scope_1",
         managerId: "user_1",
@@ -211,7 +192,7 @@ test("loadTelegramStartHome filters obligations by manager scope assignableJourn
   assert.equal(home.buttonUrl, "https://wesetup.ru/mini/o/obl_2");
 });
 
-test("loadTelegramStartHome gives readonly mode for users without journals.fill", async () => {
+test("loadTelegramStartHome gives readonly mode to an observer (by «Роль», not «Права доступа»)", async () => {
   const home = await loadTelegramStartHome(
     {
       chatId: "999",
@@ -221,14 +202,10 @@ test("loadTelegramStartHome gives readonly mode for users without journals.fill"
       findLinkedUserByChatId: async () => ({
         id: "user_3",
         name: "Auditor",
-        role: "cook",
+        role: "owner",
         isRoot: false,
         organizationId: "org_1",
-        permissionsJson: ["journals.view"],
-        jobPosition: {
-          categoryKey: "staff",
-          permissionsJson: null,
-        },
+        permissionPreset: "observer",
       }),
       syncDailyJournalObligationsForUser: async () => [],
       listOpenJournalObligationsForUser: async () => [],
@@ -239,7 +216,6 @@ test("loadTelegramStartHome gives readonly mode for users without journals.fill"
         done: 0,
         employeesWithPending: 0,
       }),
-      getUserPermissions: async () => new Set(["journals.view"]),
       getManagerScope: async () => null,
       getManagerPointScope: async () => null,
     }
@@ -263,8 +239,6 @@ test("loadTelegramStartHome: руководитель точки получае�
         role: "manager",
         isRoot: false,
         organizationId: "org_1",
-        permissionsJson: null,
-        jobPosition: { categoryKey: "management", permissionsJson: null },
       }),
       syncDailyJournalObligationsForOrganization: async () => undefined,
       getManagerObligationSummary: async () => {
@@ -275,11 +249,69 @@ test("loadTelegramStartHome: руководитель точки получае�
         scoped.push(scope);
         return { total: 3, pending: 1, done: 2, employeesWithPending: 1 };
       },
-      getUserPermissions: async () => new Set(["dashboard.view", "staff.manage"]),
       getManagerScope: async () => null,
     }
   );
   assert.equal(home.kind, "manager");
   assert.deepEqual(scoped, [{ points: ["A"], orgBuildingIds: ["A", "B"] }]);
   if (home.kind === "manager") assert.equal(home.summary.total, 3);
+});
+
+const noopDeps = {
+  syncDailyJournalObligationsForUser: async () => [],
+  listOpenJournalObligationsForUser: async () => [],
+  syncDailyJournalObligationsForOrganization: async () => undefined,
+  getManagerObligationSummary: async () => ({ total: 0, pending: 0, done: 0, employeesWithPending: 0 }),
+  getManagerScope: async () => null,
+  getManagerPointScope: async () => null,
+};
+
+async function homeFor(user: { role: string; isRoot?: boolean; permissionPreset?: string | null; organization?: { locale?: string | null; presetCapabilitiesJson?: unknown } }) {
+  return loadTelegramStartHome(
+    { chatId: "1", miniAppBaseUrl: "https://wesetup.ru/mini" },
+    {
+      ...noopDeps,
+      findLinkedUserByChatId: async () => ({
+        id: "user_x",
+        name: "X",
+        isRoot: false,
+        organizationId: "org_9",
+        ...user,
+      }),
+    }
+  );
+}
+
+test("loadTelegramStartHome: контроль-группа со старой ролью руководителя — только просмотр (2026-12-18)", async () => {
+  const home = await homeFor({ role: "manager", permissionPreset: "control_group" });
+  assert.equal(home.kind, "readonly");
+  assert.equal((await homeFor({ role: "cook", permissionPreset: "control_group" })).kind, "readonly");
+});
+
+test("loadTelegramStartHome: ROOT — экран руководителя; повар — задачи без «Прав доступа»", async () => {
+  assert.equal((await homeFor({ role: "cook", isRoot: true })).kind, "manager");
+  const cook = await homeFor({ role: "cook" });
+  assert.equal(cook.kind, "staff");
+  // Устаревший пресет «Администратор» при роли повара в базе — не руководство.
+  assert.equal((await homeFor({ role: "cook", permissionPreset: "admin" })).kind, "staff");
+});
+
+test("loadTelegramStartHome: руководитель, суженный «Ролью» до «Сотрудника», видит экран сотрудника", async () => {
+  assert.equal((await homeFor({ role: "manager", permissionPreset: "cook" })).kind, "staff");
+  assert.equal(
+    (await homeFor({ role: "manager", permissionPreset: "cook", organization: { presetCapabilitiesJson: { cook: ["staff.view"] } } })).kind,
+    "manager"
+  );
+});
+
+test("loadTelegramStartHome: actor несёт организацию человека (подпись консультанта в /start)", async () => {
+  const home = await homeFor({ role: "cook" });
+  assert.equal(home.kind === "unlinked" ? null : home.actor.organizationId, "org_9");
+});
+
+test("start-home не читает «Права доступа»", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("src/lib/bot/start-home.ts", "utf8");
+  assert.doesNotMatch(src, /@\/lib\/permissions(-server)?"/);
+  assert.match(src, /botRightsFor\(user\)/);
 });

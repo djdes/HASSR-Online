@@ -83,7 +83,10 @@ export type MenuData = {
   /** Почему нельзя — показывается вместо задач. */
   fillNote?: string | null;
   tasks: BotTask[];
+  /** «Сводка» и «Напомнить» (руководство и контроль-группа). */
   manager: boolean;
+  /** «Подключить сотрудника»; не передано — как `manager`. */
+  canInvite?: boolean;
   multipleOrganizations: boolean;
 };
 
@@ -103,8 +106,11 @@ export function menuView(data: MenuData): MaxView {
     lines.push(data.fillNote ?? "Заполнение журналов вам не назначено.");
   }
   if (data.manager) {
-    lines.push("", "Для руководителя: сводка дня, напоминания сотрудникам и подключение новых сотрудников к боту.");
-    buttons.push([cb("📊 Сводка за сегодня", "sum")], [cb("🔔 Напомнить не заполнившим", "rem")], [cb("👥 Подключить сотрудника", "inv:0")]);
+    // Контроль-группа: сводка и напоминания, без подключения сотрудников.
+    const canInvite = data.canInvite !== false;
+    lines.push("", canInvite ? "Для руководителя: сводка дня, напоминания сотрудникам и подключение новых сотрудников к боту." : "Для руководителя: сводка дня и напоминания сотрудникам.");
+    buttons.push([cb("📊 Сводка за сегодня", "sum")], [cb("🔔 Напомнить не заполнившим", "rem")]);
+    if (canInvite) buttons.push([cb("👥 Подключить сотрудника", "inv:0")]);
   }
   const tail = [cb("❓ Как это работает", "help")];
   if (data.multipleOrganizations) tail.push(cb("🏢 Организация", "orgs:0"));
@@ -148,7 +154,7 @@ export function objectJournalView(data: { name: string; hint: string }): MaxView
   return { text: `🏷 ${data.name}\n\n${data.hint}\n\nНаведите камеру телефона на QR-наклейку объекта — откроется именно он.`, buttons: [[cb("📚 Все журналы", "jr:0")], MENU_ROW] };
 }
 
-export function helpView(manager: boolean): MaxView {
+export function helpView(manager: boolean, canInvite = manager): MaxView {
   const lines = [
     "❓ Как это работает",
     "",
@@ -165,9 +171,9 @@ export function helpView(manager: boolean): MaxView {
       "",
       "Руководителю:",
       "• «Сводка за сегодня» — кто что не заполнил.",
-      "• «Напомнить не заполнившим» — бот напишет каждому подключённому сотруднику.",
-      "• «Подключить сотрудника» — личная ссылка: перешлите её сотруднику, он нажмёт и сразу попадёт в свои журналы."
+      "• «Напомнить не заполнившим» — бот напишет каждому подключённому сотруднику."
     );
+    if (canInvite) lines.push("• «Подключить сотрудника» — личная ссылка: перешлите её сотруднику, он нажмёт и сразу попадёт в свои журналы.");
   }
   lines.push("", "Меню — команда /menu или кнопка ниже.");
   return { text: lines.join("\n"), buttons: [MENU_ROW] };
@@ -176,7 +182,7 @@ export function helpView(manager: boolean): MaxView {
 /** `self` — сам руководитель: в сводке виден, напоминание себе не отправляется. */
 export type SummaryRow = { name: string; journals: string[]; inMax: boolean; self?: boolean };
 
-export function summaryView(data: { organizationName: string; dateLabel: string; total: number; done: number; rows: SummaryRow[] }): MaxView {
+export function summaryView(data: { organizationName: string; dateLabel: string; total: number; done: number; rows: SummaryRow[]; canInvite?: boolean }): MaxView {
   const lines = [`📊 Сводка за ${data.dateLabel}`, data.organizationName, ""];
   if (data.total === 0) {
     lines.push("На сегодня обязательных записей нет.");
@@ -193,12 +199,12 @@ export function summaryView(data: { organizationName: string; dateLabel: string;
   const buttons: MaxButton[][] = [];
   const reachable = data.rows.filter((row) => row.inMax && !row.self).length;
   if (reachable > 0) buttons.push([cb(`🔔 Напомнить (${reachable} в MAX)`, "rem")]);
-  if (data.rows.some((row) => !row.inMax)) buttons.push([cb("👥 Подключить сотрудника", "inv:0")]);
+  if (data.canInvite !== false && data.rows.some((row) => !row.inMax)) buttons.push([cb("👥 Подключить сотрудника", "inv:0")]);
   buttons.push([cb("🔄 Обновить", "sum")], MENU_ROW);
   return { text: lines.join("\n"), buttons };
 }
 
-export function remindConfirmView(data: { reachable: number; notInMax: number; waitMinutes: number | null }): MaxView {
+export function remindConfirmView(data: { reachable: number; notInMax: number; waitMinutes: number | null; canInvite?: boolean }): MaxView {
   if (data.waitMinutes !== null) {
     return { text: `🔔 Напоминание уже отправляли недавно. Следующее — через ${data.waitMinutes} мин.`, buttons: [[cb("📊 Сводка за сегодня", "sum")], MENU_ROW] };
   }
@@ -206,7 +212,7 @@ export function remindConfirmView(data: { reachable: number; notInMax: number; w
     const text = data.notInMax > 0
       ? `🔔 Некому отправить: ${staff(data.notInMax, "сотрудник", "сотрудника", "сотрудников")} с незаполненными журналами ещё не в MAX. Подключите их — тогда бот сможет напоминать.`
       : "🔔 Напоминать некому — все сотрудники заполнили журналы ✅";
-    return { text, buttons: [...(data.notInMax > 0 ? [[cb("👥 Подключить сотрудника", "inv:0")]] : []), MENU_ROW] };
+    return { text, buttons: [...(data.notInMax > 0 && data.canInvite !== false ? [[cb("👥 Подключить сотрудника", "inv:0")]] : []), MENU_ROW] };
   }
   const lines = [`🔔 Отправить напоминание ${staff(data.reachable, "сотруднику", "сотрудникам", "сотрудникам")} в MAX?`, "Каждый получит список своих незаполненных журналов и кнопку «Заполнить»."];
   if (data.notInMax > 0) lines.push("", `Ещё ${staff(data.notInMax, "сотрудник", "сотрудника", "сотрудников")} не в MAX — им напомните лично.`);

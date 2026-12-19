@@ -16,8 +16,6 @@ import {
   OBSERVER_PRESET,
   type PermissionPreset,
 } from "@/lib/permission-presets";
-import { actorHasPermission, type PermissionActor } from "@/lib/permissions";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isManagementRole } from "@/lib/user-roles";
 
 export type SectionVisibility = "visible" | "hidden" | "depends";
@@ -39,21 +37,19 @@ function roleOfPreset(preset: PermissionPreset): string {
 /**
  * Личные факты меню у роли «вообще»: наименьшие и наибольшие. Журнал
  * чек-листов руководство и контроль-группа читают всегда, сотрудникам — по
- * личному доступу; право `settings.permissions` бывает только у руководства.
+ * личному доступу. «Иерархия» идёт за «Ролью» «Администратор» (AC15), а не
+ * за фактом.
  */
 function factRange(preset: PermissionPreset): [NavFacts, NavFacts] {
   const subject = { role: roleOfPreset(preset), isRoot: false, permissionPreset: preset };
   const readsAllJournals = isControlGroupMember(subject) || isManagementRole(subject.role);
-  return [
-    { checklists: readsAllJournals, settingsPermissions: false },
-    { checklists: true, settingsPermissions: hasFullWorkspaceAccess(subject) },
-  ];
+  return [{ checklists: readsAllJournals }, { checklists: true }];
 }
 
 /**
  * Какие разделы откроет роль. «depends» — раздел зависит не от роли, а от
- * личного доступа (к журналу чек-листов, права из «Прав доступа»): у одного
- * человека он есть, у другого — нет.
+ * личного доступа (к журналу чек-листов): у одного человека он есть, у
+ * другого — нет.
  */
 export function presetSections(
   preset: PermissionPreset,
@@ -87,8 +83,6 @@ export type AccessPerson = {
     migrated: boolean;
     row: { templateCode: string; canRead: boolean; canWrite: boolean; canFinalize: boolean } | undefined;
   };
-  /** Для права `settings.permissions` (см. `src/lib/permissions.ts`). */
-  permissionActor: PermissionActor;
   /** Руководитель точки: общие разделы компании ему закрыты (lib/point-scope.ts). */
   pointScope?: readonly string[] | null;
   /** «Наблюдатель»: его действующие разделы (свои или роли). */
@@ -100,9 +94,7 @@ export function personNavFacts(person: AccessPerson): NavFacts {
   const subject = { role: person.role, isRoot: person.isRoot === true, permissionPreset: person.permissionPreset };
   const bypassesAcl = subject.isRoot || isControlGroupMember(subject) || isManagementRole(subject.role);
   const checklists = decideJournalAcl(subject, "read", bypassesAcl ? null : person.checklistAcl);
-  const settingsPermissions =
-    hasFullWorkspaceAccess(subject) && actorHasPermission(person.permissionActor, "settings.permissions");
-  return { checklists, settingsPermissions };
+  return { checklists };
 }
 
 /** Разделы, которые человек откроет сейчас (ключи в порядке меню). */

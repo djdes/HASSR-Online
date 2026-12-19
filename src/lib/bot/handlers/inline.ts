@@ -7,6 +7,7 @@ import { loadManagerPointScope, loadScopeDisabledCodes } from "@/lib/worker-poin
 import { getAllowedJournalCodes } from "@/lib/journal-acl";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import { botJournalActor, botJournalWhere } from "@/lib/bot/journal-visibility";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 
 export function registerInlineQueryHandler(composer: Composer<Context>): void {
   composer.on("inline_query", async (ctx) => {
@@ -17,18 +18,8 @@ export function registerInlineQueryHandler(composer: Composer<Context>): void {
       return;
     }
 
-    // Find linked user
-    const user = await db.user.findFirst({
-      where: { telegramChatId: String(fromId), isActive: true },
-      select: {
-        id: true,
-        organizationId: true,
-        role: true,
-        isRoot: true,
-        canManageSettings: true,
-        permissionPreset: true,
-      },
-    });
+    // Единый поиск бота: действующий и не в архиве.
+    const user = await resolveLinkedTelegramUser(fromId);
 
     if (!user) {
       await ctx.answerInlineQuery([], {

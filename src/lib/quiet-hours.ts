@@ -46,6 +46,17 @@ export function quietUntil(now: Date, timeZone: string, quiet: QuietHours | null
   return new Date(now.getTime() + minutesLeft * 60_000);
 }
 
+/**
+ * Конец тихих часов человека по его `notificationPrefs.quietHours` и поясу
+ * организации; null — сейчас не тихо. Одно правило для Telegram, push и MAX.
+ */
+export function quietUntilFromPrefs(prefs: unknown, timeZone: string | null | undefined, now: Date): Date | null {
+  const raw = prefs && typeof prefs === "object" ? (prefs as { quietHours?: unknown }).quietHours : null;
+  return quietUntil(now, timeZone || "Europe/Moscow", parseQuietHours(raw));
+}
+
+// Срочные виды доставки: тревоги (температура, отклонения, IoT —
+// `temperature.iot-violation`), инциденты и эскалации.
 // login-code: код входа живёт 5 минут — отложенный до утра, он не даёт войти
 // ночью, а утром приходит уже протухшим. login-access: ROOT отправил вход
 // сейчас и ждёт ответа «ушло» — отложенное до утра выглядело бы сбоем.

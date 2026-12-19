@@ -21,7 +21,7 @@
  */
 
 /** Категория должности сторонней бракеражной комиссии (колонка «Комиссия»). */
-import { isReadOnlyMember } from "@/lib/permission-presets";
+import { NOT_READ_ONLY_USER_WHERE, isReadOnlyMember } from "@/lib/permission-presets";
 
 export const COMMISSION_CATEGORY_KEY = "commission";
 
@@ -62,12 +62,19 @@ export const ORG_SIGNER_WHERE = {
 
 /**
  * Кто может писать через QR (формы журналов, наклейки объектов, общий
- * планшет): те же люди, но с включённым «Доступом к QR» в карточке.
+ * планшет): те же люди, но с включённым «Доступом к QR» в карточке и не
+ * «только смотрит» (наблюдатель, контроль-группа; AC14 2026-12-18).
  * Проверяемые в гигиене и допуске к смене берутся из `ORG_ROSTER_WHERE` —
  * их проверяют, даже если сами они через QR не пишут.
+ *
+ * Ростер и «только смотрит» — внутри одного `AND`: `NOT_READ_ONLY_USER_WHERE`
+ * — это `OR`, а у `ORG_ROSTER_WHERE` свой `AND`. Разворачивайте
+ * `...QR_ROSTER_WHERE` только рядом с ключами без `AND`/`OR` — иначе
+ * последний ключ молча затрёт фильтр; при другом `AND`/`OR` вкладывайте:
+ * `{ AND: [{ organizationId }, QR_ROSTER_WHERE, …] }`.
  */
-export const QR_ROSTER_WHERE = { ...ORG_ROSTER_WHERE, qrAccess: true as const };
-export const QR_SIGNER_WHERE = { ...ORG_SIGNER_WHERE, qrAccess: true as const };
+export const QR_ROSTER_WHERE = { qrAccess: true as const, AND: [ORG_ROSTER_WHERE, NOT_READ_ONLY_USER_WHERE] };
+export const QR_SIGNER_WHERE = { qrAccess: true as const, AND: [ORG_SIGNER_WHERE, NOT_READ_ONLY_USER_WHERE] };
 
 export type RosterUser = {
   id: string;

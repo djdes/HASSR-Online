@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { checkCronSecret } from "@/lib/cron-auth";
-import { listOrganizationRecipients, pushToOrganizationRecipients, sendTelegramMessage } from "@/lib/telegram";
+import { deliverAlertToRecipients, listOrganizationRecipients } from "@/lib/telegram";
 import { NOT_DIRECTORY_ORG_WHERE } from "@/lib/master-directory";
 import { buildMiniAppUrl, getMiniAppBaseUrlFromEnv } from "@/lib/journal-obligation-links";
 import {
@@ -119,7 +119,10 @@ async function handle(request: Request) {
         organizations += 1;
         itemsTotal += items.length;
 
-        const recipients = await listOrganizationRecipients(orgId, ["owner", "technologist"], "compliance", plans.buildingId);
+        // Только руководство самой организации: кнопка «✅» отмечает пункт дома, руководителям сети её не шлём.
+        const recipients = (await listOrganizationRecipients(orgId, ["owner", "technologist"], "compliance", plans.buildingId)).filter(
+          (u) => u.via === "home",
+        );
         const withTelegram = recipients.filter((u) => u.telegramChatId);
         recipientsTotal += withTelegram.length;
         if (dryRun) continue;
@@ -135,13 +138,16 @@ async function handle(request: Request) {
         const html = (plans.pointName ? `<b>${escapeHtml(plans.pointName)}</b>\n` : "") + ppkReminderMessage(items);
         const reply_markup = buildPpkReminderKeyboard(items, miniAppUrl ?? null);
         // Каждому — отдельное сообщение: у кнопок «✅» общий смысл, но ответ идёт по chat id.
-        await Promise.allSettled(
-          withTelegram.map((u) =>
-            sendTelegramMessage(u.telegramChatId!, html, { userId: u.id, reply_markup }),
-          ),
-        );
-        // Push в приложение — один на организацию, без кнопок.
-        await pushToOrganizationRecipients(recipients, html, "compliance", miniAppUrl ?? null);
+        // Push в приложение — тому же человеку, без кнопок. «Отложить» и тихие часы —
+        // одно правило для обоих каналов (`decideAlertDelivery`): ночью — утром, не теряется.
+        // Без MAX: напоминание живёт кнопками Telegram.
+        await deliverAlertToRecipients(orgId, recipients, html, {
+          type: "compliance",
+          kind: "ppk.reminder",
+          replyMarkup: reply_markup,
+          url: miniAppUrl ?? null,
+          max: false,
+        });
       } catch (error) {
         console.error(`[cron/ppk-reminders] org ${orgId} point ${plans.buildingId ?? "-"}`, error);
       }

@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
+
+import { NOT_READ_ONLY_USER_WHERE } from "@/lib/permission-presets";
 
 import {
   ORG_ROSTER_WHERE,
@@ -127,7 +131,41 @@ test("порядок списка значим: свои люди точки и�
   assert.equal(pickRosterForUnsetSlot([pointChief, everywhereChief], { kind: "filler", leader: true })?.id, "p-chief");
 });
 
-test("QR-списки: те же живые сотрудники, но только с включённым «Доступом к QR»", () => {
-  assert.deepEqual(QR_ROSTER_WHERE, { ...ORG_ROSTER_WHERE, qrAccess: true });
-  assert.deepEqual(QR_SIGNER_WHERE, { ...ORG_SIGNER_WHERE, qrAccess: true });
+test("QR-списки: те же живые сотрудники, но только с включённым «Доступом к QR» и не «только смотрит»", () => {
+  assert.deepEqual(QR_ROSTER_WHERE, { qrAccess: true, AND: [ORG_ROSTER_WHERE, NOT_READ_ONLY_USER_WHERE] });
+  assert.deepEqual(QR_SIGNER_WHERE, { qrAccess: true, AND: [ORG_SIGNER_WHERE, NOT_READ_ONLY_USER_WHERE] });
+  // Фильтр «только смотрит» — внутри AND, а не рядом: OR сверху затёр бы другие OR.
+  assert.equal("OR" in QR_ROSTER_WHERE, false);
+  assert.equal("OR" in QR_SIGNER_WHERE, false);
+});
+
+/** Все .ts/.tsx под src без тестов. */
+function sourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) out.push(...sourceFiles(path));
+    else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(path);
+  }
+  return out;
+}
+
+test("QR-списки разворачивают только рядом с ключами без AND/OR — иначе фильтр молча затирается", () => {
+  const offenders: string[] = [];
+  let spreads = 0;
+  for (const file of sourceFiles("src")) {
+    // Комментарии не считаем: в них разворот упоминается словами.
+    const text = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    // Объектный литерал в одну строку с `...QR_ROSTER_WHERE` / `...QR_SIGNER_WHERE`.
+    for (const match of text.matchAll(/\{[^{}\n]*\.\.\.QR_(?:ROSTER|SIGNER)_WHERE[^{}\n]*\}/g)) {
+      spreads += 1;
+      if (/\b(AND|OR)\s*:|\.\.\.(?!QR_)/.test(match[0].replace(/\.\.\.QR_(?:ROSTER|SIGNER)_WHERE/, ""))) offenders.push(`${file}: ${match[0]}`);
+    }
+    // Разворот, который не уложился в однострочный литерал, проверять глазами.
+    const all = [...text.matchAll(/\.\.\.QR_(?:ROSTER|SIGNER)_WHERE\b/g)].length;
+    const inline = [...text.matchAll(/\{[^{}\n]*\.\.\.QR_(?:ROSTER|SIGNER)_WHERE[^{}\n]*\}/g)].length;
+    if (all !== inline) offenders.push(`${file}: разворот QR-фильтра не в однострочном литерале`);
+  }
+  assert.ok(spreads > 0, "разворот QR-фильтров найден");
+  assert.deepEqual(offenders, []);
 });

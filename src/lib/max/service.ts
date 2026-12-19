@@ -1,8 +1,8 @@
 import { Prisma } from "@prisma/client";
-import { isObserverMember } from "@/lib/permission-presets";
 import { db } from "@/lib/db";
-import { listAccessibleOrganizations, assertOrgMembership } from "@/lib/organization-access";
-import { userHasPermission } from "@/lib/permissions-server";
+import { channelWorkspaceRefusal } from "@/lib/effective-actor";
+import { loadEffectiveActor } from "@/lib/effective-actor.server";
+import { listAccessibleOrganizations } from "@/lib/organization-access";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { canConfirmMaxRequest, maxMenuPolicy } from "./policy";
 import { hashMaxToken, maxToken, MAX_LINK_TTL_MS } from "./security";
@@ -16,13 +16,17 @@ export async function maxAccount(userId:string) {
   if (!user || !user.isActive || user.archivedAt) throw new MaxError("Аккаунт недоступен. Обратитесь к руководителю.",403);
   return user;
 }
+/**
+ * Настройки MAX организации — только «Администратор» (ROOT или «Роль»
+ * «Администратор» без режима «только смотрит»). Членство — по одному
+ * правилу (`decideOrgMembership`), мастер-кабинет MAX не обслуживает.
+ * Галка «Разрешение менять настройки» и «Права доступа» больше не решают.
+ */
 export async function canManageMaxOrganization(userId:string,organizationId:string) {
   const user=await maxAccount(userId);
   if(user.isRoot) return true;
-  if(!await assertOrgMembership(userId,organizationId)) return false;
-  if(user.canManageSettings) return true;
-  const membership=await db.organizationMember.findUnique({where:{userId_organizationId:{userId,organizationId}}});
-  return (membership?.role==="owner" || membership?.role==="manager" || maxMenuPolicy(user).settings) && await userHasPermission(userId,"integrations.manage");
+  const loaded=await loadEffectiveActor({userId,organizationId,onRefused:"refuse",refuseDirectory:true});
+  return loaded.ok && maxMenuPolicy(loaded.actor).settings;
 }
 export async function requireMaxOrganizationManager(userId:string,organizationId:string) {
   if(!await canManageMaxOrganization(userId,organizationId)) throw new MaxError("Настройки MAX доступны руководителю организации.",403);
@@ -123,21 +127,23 @@ export async function confirmMaxLink(userId:string,requestId:string,activeOrgId:
 export async function maxOrganizations(userId:string) {
   const user=await maxAccount(userId);
   if(user.isRoot) return db.organization.findMany({select:{id:true,name:true},orderBy:{name:"asc"},take:200});
-  return listAccessibleOrganizations(userId);
+  // Членство — по одному правилу (`listAccessibleOrganizations`); мастер-кабинет
+  // справочников MAX не предлагает (`channelWorkspaceRefusal`), домашнюю — всегда.
+  return (await listAccessibleOrganizations(userId)).filter(org=>org.isHome || channelWorkspaceRefusal(org.kind)===null);
 }
 export async function maxContext(identityId:string,organizationOverride?:string) {
   const identity=await db.maxIdentity.findUnique({where:{id:identityId}});
   if(!identity) throw new MaxError("Привязка MAX отключена. Подключите аккаунт на сайте.",401);
-  const user=await maxAccount(identity.userId);
-  let organizationId=organizationOverride ?? identity.activeOrganizationId ?? user.organizationId;
-  if(!user.isRoot && !await assertOrgMembership(user.id,organizationId)) organizationId=user.organizationId;
-  const organization=await db.organization.findUnique({where:{id:organizationId},select:{id:true,name:true,disabledJournalCodes:true,presetCapabilitiesJson:true}});
+  // Кто действует — как в каждом канале (`loadEffectiveActor`): членство не в
+  // силе или мастер-кабинет — работаем дома; в рабочей организации сети —
+  // домашняя «Роль», «Наблюдатель» и контроль-группа остаются собой.
+  const loaded=await loadEffectiveActor({userId:identity.userId,organizationId:organizationOverride ?? identity.activeOrganizationId ?? null,onRefused:"home",refuseDirectory:true});
+  if(!loaded.ok) throw new MaxError(loaded.reason==="no_user"?"Аккаунт недоступен. Обратитесь к руководителю.":"Организация недоступна.",403);
+  const {actor,user}=loaded;
+  const organizationId=actor.organizationId;
+  const organization=await db.organization.findUnique({where:{id:organizationId},select:{id:true,name:true,disabledJournalCodes:true}});
   if(!organization) throw new MaxError("Организация недоступна.",403);
   const settings=await db.maxOrganizationIntegration.findUnique({where:{organizationId}});
   if(settings?.enabled===false) throw new MaxError("Организация отключила доступ через MAX. Используйте сайт или обратитесь к руководителю.",403);
-  const member=organizationId===user.organizationId?null:await db.organizationMember.findUnique({where:{userId_organizationId:{userId:user.id,organizationId}}});
-  const orgPresetOverrides=organization.presetCapabilitiesJson && typeof organization.presetCapabilitiesJson==="object" && !Array.isArray(organization.presetCapabilitiesJson)?organization.presetCapabilitiesJson as Record<string,string[]>:null;
-  // «Наблюдатель» остаётся наблюдателем и в сети организаций (как на сайте).
-  const actor={...user,orgPresetOverrides,...(member?{role:member.role,permissionPreset:isObserverMember(user)?user.permissionPreset:"admin"}:{})};
   return {identity,user,actor,organization,organizationId,policy:maxMenuPolicy(actor)};
 }

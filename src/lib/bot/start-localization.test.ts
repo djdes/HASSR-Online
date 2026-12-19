@@ -18,10 +18,10 @@ function linkedUser(input: { locale?: string | null; organizationLocale?: string
     role: "cook",
     isRoot: false,
     organizationId: "org-1",
+    // Только просмотр — по «Роли» (2026-12-18), не по «Правам доступа».
+    permissionPreset: "observer",
     locale: input.locale,
     organization: { locale: input.organizationLocale },
-    permissionsJson: null,
-    jobPosition: { categoryKey: "staff", permissionsJson: null },
   };
 }
 
@@ -30,7 +30,6 @@ async function readOnlyHome(input: { locale?: string | null; organizationLocale?
     { chatId: "1001", miniAppBaseUrl: "https://example.test/mini" },
     {
       findLinkedUserByChatId: async () => linkedUser(input),
-      getUserPermissions: async () => new Set(["journals.view"]),
     }
   );
 }

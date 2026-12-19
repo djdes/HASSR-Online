@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { navSectionPath, visibleNav, type NavActor, type NavFacts } from "./app-nav";
 
-const facts: NavFacts = { checklists: true, settingsPermissions: true };
+const facts: NavFacts = { checklists: true };
 const owner: NavActor = { role: "owner", permissionPreset: "admin" };
 const headChef: NavActor = { role: "head_chef", permissionPreset: "head_chef" };
 

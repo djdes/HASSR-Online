@@ -34,7 +34,9 @@ function source(rel: string): string {
 
 test("bot inline search filters journals by ACL and disabled codes (AC3)", () => {
   const src = source("src/lib/bot/handlers/inline.ts");
-  assert.match(src, /canManageSettings: true,\s*permissionPreset: true,/);
+  // Человек — из единого поиска бота; его select несёт поля ACL-actor'а.
+  assert.match(src, /await resolveLinkedTelegramUser\(fromId\)/);
+  assert.match(source("src/lib/bot/linked-user.ts"), /canManageSettings: true,\s*permissionPreset: true,/);
   assert.match(src, /await getAllowedJournalCodes\(botJournalActor\(user\)\)/);
   assert.doesNotMatch(src, /aclActorFromSession/);
   assert.match(src, /loadScopeDisabledCodes\(user\.organizationId, scope\)\) \?\?/);
@@ -44,7 +46,7 @@ test("bot inline search filters journals by ACL and disabled codes (AC3)", () =>
 test("bot journal list uses the same filter and the same actor as the site (2026-12-17)", () => {
   const src = source("src/lib/bot/handlers/edit.ts");
   assert.match(src, /\.\.\.botJournalWhere\(allowed, disabled\)/);
-  assert.match(src, /canManageSettings: true,\s*permissionPreset: true,/);
+  assert.match(src, /resolveLinkedTelegramUser\(fromId\)/);
   assert.match(src, /getAllowedJournalCodes\(botJournalActor\(user\)\)/);
   assert.match(src, /hasJournalAccess\(botJournalActor\(user\), template\.code\)/);
   assert.doesNotMatch(src, /aclActorFromSession/);

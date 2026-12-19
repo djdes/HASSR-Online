@@ -16,12 +16,17 @@ The implementation uses the official [bot API](https://dev.max.ru/docs/chatbots/
 
 Fridges, warehouses and UV lamps stay sticker-only (decision 33d8559b): the bot explains how to scan the object's QR.
 
-**Manager** (management role, `canManageSettings` or ROOT in the active organization) additionally gets:
+**Manager** additionally gets the screens below. Who acts is the same effective actor as in every channel (`decideEffectiveActor`, owner decision 5, 2026-12-18): membership by `decideOrgMembership`, and in a network member organization the person keeps their home «Роль» (no forced «Администратор»). The menu and the server refusals follow one policy (`maxMenuPolicy` in `src/lib/max/policy.ts`):
+- «Сводка» and «Напомнить» — management that runs the cabinet (`isWorkspaceManager`) and the control group; never the observer. People below «Администратор» see and remind only the people of their «Иерархия» (ManagerScope), as on the site and in Telegram;
+- «Подключить сотрудника» — only management that runs the cabinet (not the control group);
+- organization MAX settings (site) — only «Администратор» (`canAdministerOrganization`) or ROOT.
+
+Manager screens:
 - «📊 Сводка за сегодня» — filled/total and who has not filled what (marks people not in MAX);
 - «🔔 Напомнить не заполнившим» — confirmation, then a personal message with their journals and a «Заполнить» button to each connected employee; at most once per 30 minutes per organization (`MaxOrganizationIntegration.lastReminderAt`);
-- «👥 Подключить сотрудника» — staff without MAX → a personal one-time link `https://max.ru/<bot>?start=inv_…` (7 days) sent as a separate message to forward. The employee taps it and is linked immediately; the manager is notified. If the deep link does not trigger the bot, the employee can send the `inv_…` code as a message.
+- «👥 Подключить сотрудника» — staff without MAX whom the manager may change in «Сотрудники» (`decideStaffTargetAction`, rank by the home role: a head chef does not connect a manager or the account owner) → a personal one-time link `https://max.ru/<bot>?start=inv_…` (7 days) sent as a separate message to forward. The employee taps it and is linked immediately; the manager is notified. If the deep link does not trigger the bot, the employee can send the `inv_…` code as a message.
 
-Filling is possible in the user's home organization (the write core records staff of that organization). In other organizations a manager sees the summary, reminders and invites.
+Filling is possible in the user's home organization (the write core records staff of that organization) and not for read-only people (observer, control group). In other organizations a manager sees the summary, reminders and invites. A membership that is no longer valid (demoted at home) and master cabinets (`kind = directory`, `channelWorkspaceRefusal`) are not offered: the bot works in the home organization.
 
 ## Configuration
 
@@ -50,8 +55,8 @@ The API documents `platform-api2.max.ru` and requires the Ministry of Digital De
 ## Access and security
 
 - Site linking: a signed-in person creates a 10-minute token; the webhook only nominates a MAX identity, the original site session confirms it.
-- Employee invites (`src/lib/max/invite.ts`): 24 random bytes, only the SHA-256 hash is stored, single use (atomic `usedAt`), 7 days, a new invite replaces the previous one. Only an active, non-archived employee of the issuing organization; issued only by a manager of that organization. A MAX account linked to someone else, or an employee with a different MAX, is refused — nothing is relinked silently.
-- Every press re-checks the link, the account (active, not archived), organization membership and whether MAX is enabled for it, the journal ACL (`canWriteJournal`), the `journals.fill` permission and disabled journals.
+- Employee invites (`src/lib/max/invite.ts`): 24 random bytes, only the SHA-256 hash is stored, single use (atomic `usedAt`), 7 days, a new invite replaces the previous one. Only an active, non-archived employee of the issuing organization; issued only by a manager of that organization who may change this employee (`maxInviteRefusal`). Opening the link checks the issuer again (`maxInviteStillValid`): an issuer who left, was demoted or is outranked by the employee makes the link answer 410. A MAX account linked to someone else, or an employee with a different MAX, is refused — nothing is relinked silently.
+- Every press re-checks the link, the account (active, not archived), organization membership and whether MAX is enabled for it, the journal ACL (`canWriteJournal`, again at «Сохранить»), the «Роль» (read-only people do not fill) and disabled journals. «Права доступа» (`integrations.manage`, `journals.fill`) and the old «Разрешение менять настройки» flag no longer decide anything in MAX.
 - Writes go through `submitJournalFill` (same core as QR forms) with `messenger: { channel: "max" }`: the employee is the linked person (no PIN or site session needed, own name only), the rate limit is per MAX user, the audit log records `channel: "max"`.
 - Dialog state lives in `MaxIdentity.botState` with `botStateAt`, expires after 2 hours. Buttons carry the wizard id and a sequence number: presses from older messages never write. «Сохранить» clears the state with a compare-and-swap before writing, so a double tap cannot create two entries.
 - Webhooks fail closed without their secret and use a persisted lease for parallel deliveries and crash retries. Delivery failures return 503 so MAX retries. No upstream payloads, tokens or Prisma errors are logged.

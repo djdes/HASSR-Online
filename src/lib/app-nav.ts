@@ -76,8 +76,6 @@ function observerAllowsHref(actor: NavActor, href: string): boolean {
 /** То, что нельзя вывести из роли: ACL журнала чек-листов и т.п. */
 export type NavFacts = {
   checklists: boolean;
-  /** Право `settings.permissions` из БД (роль/категория должности). */
-  settingsPermissions: boolean;
   /**
    * «Журналы» в режиме точки (`journalsPointMode`, 2026-10-28): в шапке
    * выбран объект или человек — руководитель точки. Не задано —
@@ -270,8 +268,6 @@ const fullAccessOr = (...capabilities: Capability[]): NavAccess => ({
   capabilities,
 });
 const ADMIN = anyOf("admin.full");
-// Страницы прав и иерархии пускают по праву `settings.permissions` из БД.
-const PERMISSIONS_FACT: NavAccess = { kind: "fact", fact: "settingsPermissions" };
 const CHECKLISTS_FACT: NavAccess = { kind: "fact", fact: "checklists" };
 // «Сеть» — владельцу аккаунта с двумя организациями и больше (страница — `forbidden()` остальным).
 const NETWORK_FACT: NavAccess = { kind: "fact", fact: "accountNetwork" };
@@ -353,10 +349,10 @@ const COMPANY_MENU: NavMenuGroup[] = [
 /**
  * Прежние страницы прав — подробные редакторы пункта «Права и доступ»: он
  * одна страница со сводкой, а они открываются из её блоков (с теми же
- * правами, что у страниц) и подсвечивают пункт.
+ * правами, что у страниц) и подсвечивают пункт. «Права доступа»
+ * (`/settings/permissions`) сняты (AC15): права задаёт «Роль».
  */
 const ACCESS_EDITORS = [
-  "/settings/permissions",
   "/settings/role-presets",
   "/settings/journal-access",
   "/settings/journals-by-position",
@@ -399,7 +395,8 @@ const STAFF_MENU: NavMenuGroup[] = [
       { id: "schedule", icon: "CalendarDays", href: "/settings/schedule", access: FULL_ACCESS },
       { id: "health", icon: "HeartPulse", href: "/settings/staff-health", access: FULL_ACCESS },
       { id: "responsibles", icon: "UserCheck", href: "/settings/journal-responsibles", access: ADMIN },
-      { id: "hierarchy", icon: "Network", href: "/settings/staff-hierarchy", access: PERMISSIONS_FACT },
+      // «Иерархию» настраивает «Администратор» (AC15), как и её API.
+      { id: "hierarchy", icon: "Network", href: "/settings/staff-hierarchy", access: ADMIN },
       { id: "visibility", icon: "Eye", href: "/settings/position-staff-visibility", access: FULL_ACCESS },
       { id: "phone", icon: "Phone", href: "/settings/phone", access: STAFF_PATH },
     ],
@@ -596,6 +593,9 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: "BriefcaseBusiness",
     parent: "company",
     companyOnly: true,
+    // `/settings/permissions` — снятые «Права доступа» (AC15): адрес ведёт
+    // на «Права и доступ».
+    hiddenMatch: ["/settings/permissions"],
     tabs: [
       { id: "office", label: "office", href: "/settings/organization/office", access: ADMIN },
       { id: "access", label: "access", href: "/settings/access", access: FULL_ACCESS },

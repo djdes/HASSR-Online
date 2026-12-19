@@ -1,0 +1,28 @@
+u-manager [manager/auto] orgs=org-roles,org-roles-net | bot: home=manager manages=true readOnly=false fill=true
+   → org-roles: membership ok(home) | key ok canManage=true | actor: role=manager preset=auto manages=true admin=true readOnly=false | MAX settings=true manager=true invite=true fill=true | mini kind=manager mode=manager
+   → org-roles-net: membership ok(member) | key ok canManage=true | actor: role=owner preset=admin manages=true admin=true readOnly=false | MAX settings=true manager=true invite=true fill=true | mini kind=manager mode=manager
+   → org-roles-dir-probe: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+u-head_chef [head_chef/auto] orgs=org-roles,org-roles-net | bot: home=manager manages=true readOnly=false fill=true
+   → org-roles: membership ok(home) | key ok canManage=true | actor: role=head_chef preset=auto manages=true admin=false readOnly=false | MAX settings=false manager=true invite=true fill=true | mini kind=supervisor mode=manager
+   → org-roles-net: membership ok(member) | key ok canManage=true | actor: role=owner preset=head_chef manages=true admin=false readOnly=false | MAX settings=false manager=true invite=true fill=true | mini kind=supervisor mode=manager
+   → org-roles-dir-probe: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+u-cook_auto [cook/auto] orgs=org-roles,org-roles-dir-probe | bot: home=staff manages=false readOnly=false fill=true
+   → org-roles: membership ok(home) | key ok canManage=false | actor: role=cook preset=auto manages=false admin=false readOnly=false | MAX settings=false manager=false invite=false fill=true | mini kind=staff mode=staff
+   → org-roles-net: membership refused(demoted) | key 403 not_member | actor: refused(demoted)
+   → org-roles-dir-probe: membership ok(member,directory) | key 403 directory | actor: refused(directory)
+u-control_group [cook/control_group] orgs=org-roles | bot: home=readonly manages=false readOnly=true fill=false
+   → org-roles: membership ok(home) | key ok canManage=false | actor: role=cook preset=control_group manages=false admin=false readOnly=true | MAX settings=false manager=true invite=false fill=false | mini kind=supervisor mode=readonly
+   → org-roles-net: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+   → org-roles-dir-probe: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+u-observer_manager [cook/observer] orgs=org-roles | bot: home=readonly manages=false readOnly=true fill=false
+   → org-roles: membership ok(home) | key ok canManage=false | actor: role=cook preset=observer manages=false admin=false readOnly=true | MAX settings=false manager=false invite=false fill=false | mini kind=readonly mode=readonly
+   → org-roles-net: membership refused(demoted) | key 403 not_member | actor: refused(demoted)
+   → org-roles-dir-probe: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+u-settings_cook [manager/admin] orgs=org-roles | bot: home=manager manages=true readOnly=false fill=true
+   → org-roles: membership ok(home) | key ok canManage=true | actor: role=manager preset=admin manages=true admin=true readOnly=false | MAX settings=true manager=true invite=true fill=true | mini kind=manager mode=manager
+   → org-roles-net: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+   → org-roles-dir-probe: membership refused(not_member) | key 403 not_member | actor: refused(not_member)
+u-root [owner/auto] orgs=platform | bot: home=manager manages=true readOnly=false fill=true
+   → platform: membership ok(home) | key n/a (ROOT) | actor: role=owner preset=auto manages=true admin=true readOnly=false | MAX settings=true manager=true invite=true fill=true | mini kind=manager mode=manager
+   → org-roles-net: membership refused(not_member) | key n/a (ROOT) | actor: role=owner preset=auto manages=true admin=true readOnly=false | MAX settings=true manager=true invite=true fill=true | mini kind=manager mode=manager
+   → org-roles-dir-probe: membership refused(not_member) | key n/a (ROOT) | actor: role=owner preset=auto manages=true admin=true readOnly=false | MAX settings=true manager=true invite=true fill=true | mini kind=manager mode=manager

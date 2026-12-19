@@ -6,7 +6,32 @@ import {
   STAFF_TARGET_ERRORS,
   decideStaffTargetAction,
   type StaffTargetActionKind,
+  type StaffTargetFacts,
 } from "@/lib/staff-target-guard";
+
+/**
+ * Факты о сотруднике для `decideStaffTargetAction`: роль, ROOT, галка
+ * настроек и владелец ли аккаунта. Сотрудника нет в организации — null.
+ * Общие для карточки сотрудника на сайте и приглашений в MAX.
+ */
+export async function loadStaffTargetFacts(
+  organizationId: string,
+  targetId: string
+): Promise<StaffTargetFacts | null> {
+  const target = await db.user.findFirst({
+    where: { id: targetId, organizationId },
+    select: { id: true, role: true, isRoot: true, canManageSettings: true },
+  });
+  if (!target) return null;
+  const owned = await db.account.findUnique({ where: { ownerUserId: target.id }, select: { id: true } });
+  return {
+    id: target.id,
+    role: target.role,
+    isRoot: target.isRoot === true,
+    canManageSettings: target.canManageSettings === true,
+    isAccountOwner: owned !== null,
+  };
+}
 
 /**
  * Ответ 403, если действующему нельзя так поступать с сотрудником
@@ -18,23 +43,9 @@ export async function staffTargetRefusal(
   targetId: string,
   kind: StaffTargetActionKind
 ): Promise<NextResponse | null> {
-  const target = await db.user.findFirst({
-    where: { id: targetId, organizationId: getActiveOrgId(session) },
-    select: { id: true, role: true, isRoot: true, canManageSettings: true },
-  });
-  if (!target) return null;
-  const owned = await db.account.findUnique({ where: { ownerUserId: target.id }, select: { id: true } });
-  const refusal = decideStaffTargetAction(
-    session.user,
-    {
-      id: target.id,
-      role: target.role,
-      isRoot: target.isRoot === true,
-      canManageSettings: target.canManageSettings === true,
-      isAccountOwner: owned !== null,
-    },
-    kind
-  );
+  const facts = await loadStaffTargetFacts(getActiveOrgId(session), targetId);
+  if (!facts) return null;
+  const refusal = decideStaffTargetAction(session.user, facts, kind);
   if (!refusal) return null;
   return NextResponse.json({ error: STAFF_TARGET_ERRORS[refusal], code: `staff_target_${refusal}` }, { status: 403 });
 }

@@ -22,7 +22,7 @@ const ERROR_CODES = new Set<ErrorCode>([
   "unsupportedJournal", "adminEditOnly", "fieldInvalid", "ccpCorrectiveActionRequired", "unknownField", "templateNotFound",
   "noEventsDisabled", "reasonRequired", "reasonNotAllowed", "alreadyClosed", "multipartRequired",
   "photoFieldsMissing", "photoType", "photoSize", "photoSave", "employeeUnknown", "notClosed",
-  "invalidDecision", "rejectionReason", "notVerifierTask", "itemNotFound",
+  "invalidDecision", "rejectionReason", "notVerifierTask", "itemNotFound", "employeeUnavailable",
 ]);
 
 /** API legacy text remains available to old clients; this UI uses stable codes. */

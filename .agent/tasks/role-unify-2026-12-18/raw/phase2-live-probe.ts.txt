@@ -1,0 +1,54 @@
+import { db } from "@/lib/db";
+import { listAccessibleOrganizations, resolveOrgMembership } from "@/lib/organization-access";
+import { loadEffectiveActor } from "@/lib/effective-actor.server";
+import { decideApiKeyOwner } from "@/lib/public-api/key-owner";
+import { botRightsFor } from "@/lib/bot/manager-command-access";
+import { maxMenuPolicy } from "@/lib/max/policy";
+import { resolveMiniRole } from "@/lib/mini-role";
+import { memberPresetFor } from "@/lib/effective-actor";
+
+const PEOPLE = ["u-manager", "u-head_chef", "u-cook_auto", "u-control_group", "u-observer_manager", "u-settings_cook", "u-root"];
+const NET = "org-roles-net";
+const DIR = "org-roles-dir-probe";
+
+async function main() {
+  await db.organization.upsert({ where: { id: DIR }, update: {}, create: { id: DIR, name: "Мастер-кабинет (проба)", kind: "directory", type: "restaurant" } });
+  for (const id of ["u-head_chef", "u-cook_auto", "u-observer_manager", "u-manager"]) {
+    await db.organizationMember.upsert({ where: { userId_organizationId: { userId: id, organizationId: NET } }, update: {}, create: { userId: id, organizationId: NET, role: "owner" } });
+  }
+  await db.organizationMember.upsert({ where: { userId_organizationId: { userId: "u-cook_auto", organizationId: DIR } }, update: {}, create: { userId: "u-cook_auto", organizationId: DIR, role: "owner" } });
+  const lines: string[] = [];
+  try {
+    for (const id of PEOPLE) {
+      const u = await db.user.findUnique({ where: { id }, select: { id: true, organizationId: true, role: true, permissionPreset: true, isActive: true, archivedAt: true, isRoot: true, organization: { select: { presetCapabilitiesJson: true } } } });
+      if (!u) continue;
+      const orgs = (await listAccessibleOrganizations(id)).map((o) => o.id).join(",");
+      const bot = botRightsFor({ ...u, organization: u.organization });
+      lines.push(`${id} [${u.role}/${u.permissionPreset ?? "auto"}] orgs=${orgs} | bot: home=${bot.home} manages=${bot.managesWorkspace} readOnly=${bot.readOnly} fill=${bot.canFill}`);
+      for (const target of [u.organizationId, NET, DIR]) {
+        const membership = await resolveOrgMembership(id, target);
+        const loaded = await loadEffectiveActor({ userId: id, organizationId: target, onRefused: "refuse", refuseDirectory: true });
+        const org = await db.organization.findUnique({ where: { id: target }, select: { id: true, kind: true, staffAiKeys: true, presetCapabilitiesJson: true } });
+        const member = target === u.organizationId ? null : await db.organizationMember.findUnique({ where: { userId_organizationId: { userId: id, organizationId: target } } });
+        const key = u.isRoot ? null : decideApiKeyOwner({ user: { ...u, permissionPreset: u.permissionPreset ?? null }, organization: { id: org!.id, kind: org!.kind, staffAiKeys: org!.staffAiKeys, presetCapabilitiesJson: org!.presetCapabilitiesJson }, hasMemberRow: Boolean(member) });
+        const m = membership?.ok ? `ok(${membership.via}${membership.via === "member" && membership.directory ? ",directory" : ""})` : `refused(${membership && !membership.ok ? membership.reason : "?"})`;
+        let ch = "";
+        if (loaded.ok) {
+          const a = loaded.actor;
+          const p = maxMenuPolicy(a);
+          const sessionPreset = a.via === "member" ? memberPresetFor({ permissionPreset: u.permissionPreset, homeRole: u.role }) : u.permissionPreset;
+          const mini = resolveMiniRole({ role: a.role, isRoot: a.isRoot, permissionPreset: sessionPreset });
+          ch = `actor: role=${a.role} preset=${a.permissionPreset ?? "auto"} manages=${a.managesWorkspace} admin=${a.admin} readOnly=${a.readOnly} | MAX settings=${p.settings} manager=${p.manager} invite=${p.invite} fill=${p.fill} | mini kind=${mini.kind} mode=${mini.mode}`;
+        } else ch = `actor: refused(${loaded.reason})`;
+        const k = key ? (key.ok ? `key ok canManage=${key.canManage}` : `key 403 ${key.reason}`) : "key n/a (ROOT)";
+        lines.push(`   → ${target}: membership ${m} | ${k} | ${ch}`);
+      }
+    }
+  } finally {
+    await db.organizationMember.deleteMany({ where: { OR: [{ organizationId: DIR }, { organizationId: NET, userId: { in: ["u-head_chef", "u-cook_auto", "u-observer_manager", "u-manager"] } }] } });
+    await db.organization.delete({ where: { id: DIR } }).catch(() => {});
+  }
+  console.log(lines.join("\n"));
+  await db.$disconnect();
+}
+main().catch((e) => { console.error(e); process.exit(1); });

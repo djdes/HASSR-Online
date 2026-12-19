@@ -81,3 +81,33 @@ export function pickPointSigner<T extends { role?: string | null; buildingIds?: 
   // Запись датчика без автора сохранить нельзя — здесь «первый» допустим.
   return pickPrimaryManager(local.length > 0 ? local : writable, { fallbackToFirst: true });
 }
+
+/**
+ * Подписант записи датчика (AC14, 2026-12-18): ответственный документа —
+ * только если он среди живых сотрудников организации и может писать
+ * (активный, не в архиве, не ROOT, не «только смотрит»). Иначе — как
+ * `pickPointSigner`: человек точки документа.
+ */
+export function pickSensorSigner<
+  T extends {
+    id: string;
+    role?: string | null;
+    buildingIds?: string[] | null;
+    permissionPreset?: string | null;
+    isRoot?: boolean | null;
+    isActive?: boolean | null;
+    archivedAt?: Date | null;
+  },
+>(users: readonly T[], args: { responsibleUserId?: string | null; buildingId: string | null }): T | null {
+  const responsible = args.responsibleUserId ? users.find((user) => user.id === args.responsibleUserId) : undefined;
+  if (
+    responsible &&
+    responsible.isActive !== false &&
+    !responsible.archivedAt &&
+    responsible.isRoot !== true &&
+    !isReadOnlyMember(responsible)
+  ) {
+    return responsible;
+  }
+  return pickPointSigner(users, args.buildingId);
+}

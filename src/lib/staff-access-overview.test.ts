@@ -4,6 +4,7 @@ import test from "node:test";
 import { NAV_SECTIONS } from "@/lib/app-nav";
 import {
   ACCESS_SECTIONS,
+  personNavFacts,
   personPreset,
   personSections,
   presetHolders,
@@ -62,7 +63,6 @@ function person(over: Partial<AccessPerson>): AccessPerson {
     role: "cook",
     permissionPreset: null,
     checklistAcl: { migrated: true, row: undefined },
-    permissionActor: { fallbackCategoryKey: "staff" },
     ...over,
   };
 }
@@ -84,13 +84,20 @@ test("разделы человека: чек-листы — по его дос�
   // Не перешёл на ACL — видит все журналы, в том числе чек-листы.
   assert.deepEqual(personSections(person({ checklistAcl: { migrated: false, row: undefined } }), null), ["checklists", "news"]);
   assert.deepEqual(
-    personSections(person({ role: "manager", permissionActor: { positionCategoryKey: "management" } }), null),
+    personSections(person({ role: "manager" }), null),
     NAV_SECTIONS.map((section) => section.key)
   );
   // Управляющая с набором «Повар» — по роли всё равно руководство, но без «Моей компании».
   const managerCook = personSections(person({ role: "manager", permissionPreset: "cook" }), null);
   assert.ok(!managerCook.includes("company"));
   assert.ok(managerCook.includes("points"));
+});
+
+test("факты меню человека — только чек-листы: права из «Прав доступа» сняты (AC15)", () => {
+  assert.deepEqual(personNavFacts(person({ role: "manager" })), { checklists: true });
+  assert.deepEqual(personNavFacts(person({})), { checklists: false });
+  // У заведующей ни один раздел не зависит от права из БД.
+  assert.deepEqual(visibleKeys(presetSections("head_chef", null), "depends"), []);
 });
 
 test("набор человека: по должности или вручную", () => {

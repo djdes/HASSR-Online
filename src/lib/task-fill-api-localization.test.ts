@@ -11,7 +11,7 @@ type Handler = (request: Request, ctx: { params: Promise<{ taskId: string }> }) 
 const modules = ["", "checklist", "close-no-events", "photo", "reopen", "status", "step", "verify", "yesterday-prefill"];
 const ctx = (taskId = "51") => ({ params: Promise.resolve({ taskId }) });
 
-function fixture(route: string, options: { kind?: string; candidates?: boolean; adminOnly?: boolean } = {}) {
+function fixture(route: string, options: { kind?: string; candidates?: boolean; adminOnly?: boolean; employee?: Record<string, unknown> } = {}) {
   const require = createRequire(import.meta.url);
   const calls: Array<{ name: string; input: unknown }> = [];
   const source = ts.transpileModule(readFileSync(`src/app/api/task-fill/[taskId]/${route ? route + "/" : ""}route.ts`, "utf8"), {
@@ -31,7 +31,7 @@ function fixture(route: string, options: { kind?: string; candidates?: boolean; 
         journalDocument: { update: record("document.update") }, journalDocumentEntry: { updateMany: record("entries.update") },
         journalTemplate: { findFirst: async () => ({ id: "template", taskScope: "personal" }) },
         organization: { findUnique: async () => ({ requireAdminForJournalEdit: options.adminOnly }) },
-        user: { findUnique: async () => ({ id: "user-id", role: "cook" }) },
+        user: { findUnique: async () => ({ id: "user-id", role: "cook", organizationId: "org-1", isActive: true, archivedAt: null, isRoot: false, permissionPreset: null, ...options.employee }) },
         $transaction: async (queries: Promise<unknown>[]) => Promise.all(queries),
       } };
       if (id === "@/lib/audit-log") return { recordAuditLog: record("audit") };
@@ -104,4 +104,29 @@ test("actual completion handler keeps admin edit restriction and field-key valid
   assert.equal(data.errorParams.field, "amount");
   assert.ok(data.error.includes("Customer amount"));
   assert.deepEqual(invalid.calls, []);
+});
+
+test("row employee archived, deactivated or view-only cannot write through any task-fill write handler", async () => {
+  const token = mintTaskFillToken(51, "correct-secret");
+  for (const employee of [{ archivedAt: new Date("2026-12-01") }, { isActive: false }, { permissionPreset: "observer" }, { permissionPreset: "control_group" }, { isRoot: true }, { organizationId: "org-0" }]) {
+    const { handlers, calls } = fixture("", { employee });
+    const response = await handlers.POST(request({ token, values: { amount: 12 } }), ctx());
+    assert.equal(response.status, 403, JSON.stringify(employee));
+    const data = await response.json();
+    assert.equal(data.errorCode, "employeeUnavailable");
+    assert.equal(typeof data.error, "string");
+    assert.deepEqual(calls, []);
+  }
+  const bodies: Record<string, Record<string, unknown>> = {
+    "close-no-events": { token, kind: "no-events", reason: "Customer reason" },
+    reopen: { token },
+    step: { token, stepId: "s1", stepIndex: 0, stepTitle: "Customer step", totalSteps: 1 },
+  };
+  for (const [route, body] of Object.entries(bodies)) {
+    const { handlers, calls } = fixture(route, { kind: "filler", employee: { archivedAt: new Date("2026-12-01") } });
+    const response = await handlers.POST(request(body), ctx());
+    assert.equal(response.status, 403, route);
+    assert.equal((await response.json()).errorCode, "employeeUnavailable", route);
+    assert.deepEqual(calls, [], route);
+  }
 });

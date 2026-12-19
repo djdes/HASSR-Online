@@ -7,6 +7,7 @@ import {
   buildMiniAppUrl,
 } from "@/lib/journal-obligation-links";
 import {
+  canWriteJournal,
   getAllowedJournalCodes,
   hasJournalAccess,
 } from "@/lib/journal-acl";
@@ -16,6 +17,8 @@ import { getOrgCustomNames } from "@/lib/org-custom-names";
 import { sortJournalsByName } from "@/lib/journal-sort";
 import { getDisabledJournalCodes } from "@/lib/disabled-journals";
 import { botJournalActor, botJournalWhere } from "@/lib/bot/journal-visibility";
+import { botRightsFor } from "@/lib/bot/manager-command-access";
+import { resolveLinkedTelegramUser, type LinkedTelegramUser } from "@/lib/bot/linked-user";
 import { documentWorkerScopeWhere, loadManagerPointScope, loadScopeDisabledCodes } from "@/lib/worker-point-scope";
 
 /**
@@ -46,30 +49,12 @@ const BACK_BUTTON_LABEL = "‹ Назад к журналам";
 
 type InlineKeyboard = { inline_keyboard: InlineKeyboardButton[][] };
 
-type BotUser = {
-  id: string;
-  role: string;
-  isRoot: boolean;
-  organizationId: string;
-  canManageSettings: boolean;
-  permissionPreset: string | null;
-};
+type BotUser = LinkedTelegramUser;
 
+// Единый поиск бота: действующий и не в архиве (раньше архив не проверялся).
 async function resolveBotUser(fromId: number | undefined): Promise<BotUser | null> {
   if (!fromId) return null;
-  const row = await db.user.findFirst({
-    where: { telegramChatId: String(fromId), isActive: true },
-    select: {
-      id: true,
-      role: true,
-      isRoot: true,
-      organizationId: true,
-      canManageSettings: true,
-      permissionPreset: true,
-    },
-  });
-  if (!row) return null;
-  return row as BotUser;
+  return resolveLinkedTelegramUser(fromId);
 }
 
 async function buildTemplateListView(
@@ -211,7 +196,11 @@ async function buildTemplateDocumentsView(
     `/mini/journals/${template.code}`
   );
 
-  if (newUrl) {
+  // «Новая запись» — только тому, кто может писать в этот журнал: не тем,
+  // кто только смотрит, и по ACL журнала (2026-12-18).
+  const canWrite =
+    !botRightsFor(user).readOnly && (await canWriteJournal(botJournalActor(user), template.code));
+  if (newUrl && canWrite) {
     rows.push([
       {
         text: `${EMOJI_NEW} Новая запись`,
@@ -243,7 +232,7 @@ async function buildTemplateDocumentsView(
     ? `Активных документов: ${documents.length}${
         documents.length >= MAX_DOCS_PER_TEMPLATE ? "+" : ""
       }.`
-    : "Пока нет активных документов — нажмите «Новая запись».";
+    : `Пока нет активных документов${canWrite ? " — нажмите «Новая запись»" : ""}.`;
 
   const journalName = journalDisplayName(
     await getOrgCustomNames(user.organizationId),

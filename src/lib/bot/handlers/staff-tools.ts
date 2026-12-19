@@ -8,7 +8,8 @@ import {
 } from "@/lib/journal-obligation-links";
 import { buildTelegramWebAppKeyboard } from "@/lib/telegram-web-app";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
-import { isObserverMember } from "@/lib/permission-presets";
+import { botRightsFor, type BotRights } from "@/lib/bot/manager-command-access";
+import { resolveLinkedTelegramUser, type LinkedTelegramUser } from "@/lib/bot/linked-user";
 import { updateNotificationPrefs } from "@/lib/notification-prefs";
 import { listOpenJournalObligationsForUser } from "@/lib/journal-obligations";
 import { buildStaffObligationDigest } from "@/lib/telegram-obligation-digests";
@@ -28,17 +29,8 @@ import { createTranslator } from "use-intl/core";
  * Callback-кнопки start/end обновляют WorkShift.status (working/ended).
  */
 
-export type LinkedUser = {
-  id: string;
-  name: string | null;
-  organizationId: string;
-  role: string;
-  isRoot: boolean;
-  /// Роль (набор прав): «Наблюдатель» в боте ничего не отмечает (2026-12-16).
-  permissionPreset?: string | null;
-  locale?: string | null;
-  organization?: { locale?: string | null } | null;
-};
+/** Человек из привязанного чата — единый поиск бота (`linked-user.ts`). */
+export type LinkedUser = LinkedTelegramUser;
 
 function roleLabelFor(messages: Messages, locale: Locale, role: string): string {
   const t = createTranslator({ locale, messages, namespace: "staffManagement.roleLabels" });
@@ -54,28 +46,7 @@ function roleLabelFor(messages: Messages, locale: Locale, role: string): string 
   }
 }
 
-export async function resolveLinkedUser(
-  chatId: number | string | undefined
-): Promise<LinkedUser | null> {
-  if (chatId === undefined || chatId === null) return null;
-  return db.user.findFirst({
-    where: {
-      telegramChatId: String(chatId),
-      isActive: true,
-      archivedAt: null,
-    },
-    select: {
-      id: true,
-      name: true,
-      organizationId: true,
-      role: true,
-      isRoot: true,
-      permissionPreset: true,
-      locale: true,
-      organization: { select: { locale: true } },
-    },
-  });
-}
+export const resolveLinkedUser = resolveLinkedTelegramUser;
 
 async function workdayCopy(user: LinkedUser | null) {
   const locale = resolveLocale({
@@ -143,15 +114,30 @@ export function shiftStatusActions(status: string): Array<"start" | "end"> {
   return ["start"];
 }
 
-function buildShiftKeyboard(args: {
+/**
+ * Почему человек в боте только смотрит (2026-12-18): ключ короткой надписи
+ * `telegramWorkday.common.*` вместо кнопок, которые ему не положены.
+ */
+export function readOnlyNoticeKey(
+  rights: Pick<BotRights, "readOnly" | "observer">
+): "observerReadOnly" | "controlGroupReadOnly" | null {
+  if (!rights.readOnly) return null;
+  return rights.observer ? "observerReadOnly" : "controlGroupReadOnly";
+}
+
+export function buildShiftKeyboard(args: {
   shiftStatus: string;
   miniAppBaseUrl: string | null;
   messages: Messages;
   locale: Locale;
+  /** «Наблюдатель» и «Контроль-группа» смен не открывают и не закрывают. */
+  readOnly: boolean;
 }): { inline_keyboard: InlineKeyboardButton[][] } | undefined {
   const t = createTranslator({ locale: args.locale, messages: args.messages, namespace: "telegramWorkday.shift.button" });
   const rows: InlineKeyboardButton[][] = [];
-  if (args.shiftStatus === "working") {
+  if (args.readOnly) {
+    // Только просмотр: вместо кнопок — надпись в тексте (buildShiftReply).
+  } else if (args.shiftStatus === "working") {
     rows.push([
       { text: t("end"), callback_data: "shift-tg:end" },
     ]);
@@ -217,6 +203,12 @@ async function buildShiftReply(user: LinkedUser): Promise<{
   if (shift?.jobPosition?.name) {
     lines.push(t.markup("shift.positionLine", { position: esc(shift.jobPosition.name), b: (chunks: string) => `<b>${chunks}</b>` }));
   }
+  const rights = botRightsFor(user);
+  const notice = readOnlyNoticeKey(rights);
+  if (notice) {
+    const commonT = createTranslator({ locale, messages, namespace: "telegramWorkday.common" });
+    lines.push("", esc(commonT(notice)));
+  }
   const text = lines.join("\n");
   const miniAppBaseUrl = getMiniAppBaseUrlFromEnv();
   return {
@@ -226,6 +218,7 @@ async function buildShiftReply(user: LinkedUser): Promise<{
       miniAppBaseUrl,
       messages,
       locale,
+      readOnly: rights.readOnly,
     }),
   };
 }
@@ -581,9 +574,12 @@ export function registerStaffToolsHandlers(composer: Composer<Context>): void {
       });
       return;
     }
-    if (isObserverMember(user)) {
+    // Только просмотр (2026-12-18): «Наблюдатель» и «Контроль-группа»
+    // смен не отмечают — как на сайте.
+    const notice = readOnlyNoticeKey(botRightsFor(user));
+    if (notice) {
       await ctx.answerCallbackQuery({
-        text: commonT("observerReadOnly"),
+        text: commonT(notice),
         show_alert: true,
       });
       return;

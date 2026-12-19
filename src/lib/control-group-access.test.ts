@@ -197,6 +197,23 @@ test("иерархию контроль-группа не меняет (POST и 
   assert.doesNotMatch(getHandler, /controlGroupForbidden/);
 });
 
+test("иерархию меняет только «Администратор» (POST и DELETE /api/manager-scope, AC15)", () => {
+  const route = read("src/app/api/manager-scope/route.ts");
+  const post = route.slice(route.indexOf("export async function POST"), route.indexOf("export async function DELETE"));
+  const del = route.slice(route.indexOf("export async function DELETE"));
+  for (const handler of [post, del]) {
+    assert.match(handler, /if \(!hasCapability\(session\.user, "admin\.full"\)\) \{\s*return NextResponse\.json\(\{ error: ADMIN_ONLY_ERROR \}, \{ status: 403 \}\);/);
+  }
+  // Читать список может руководство — как раньше.
+  const getHandler = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
+  assert.doesNotMatch(getHandler, /admin\.full/);
+  // Страница «Контроль-группы»: ссылка «сузить в Иерархии» — тому же Администратору.
+  const page = read("src/app/(dashboard)/settings/control-group/page.tsx");
+  assert.match(page, /canNarrow=\{canManage\}/);
+  assert.match(page, /const canManage = hasCapability\(session\.user, "admin\.full"\)/);
+  assert.doesNotMatch(page, /sessionHasPermission/);
+});
+
 // --------------------------------------------------------- смена пресета
 
 const boss = { id: "boss", role: "manager", permissionPreset: null };
@@ -263,7 +280,7 @@ test("описание иерархии участника контроль-гр
 
 // ------------------------------------------------------------ меню
 
-const noFacts = { checklists: false, settingsPermissions: false };
+const noFacts = { checklists: false };
 const sections = (actor: Parameters<typeof visibleNav>[0]) =>
   Object.fromEntries(visibleNav(actor, noFacts).map((section) => [section.key, section.tabs.map((tab) => tab.id)]));
 

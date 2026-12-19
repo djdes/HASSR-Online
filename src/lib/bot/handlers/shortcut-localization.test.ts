@@ -14,11 +14,12 @@ function fixture() {
   const require = createRequire(import.meta.url);
   const handlers = new Map<string, Handler>();
   const reads: unknown[] = [];
-  const state: { user: { locale: string | null; organization: { locale: string | null } } | null; base: string | null } = {user:null,base:"https://fixture.invalid/mini"};
+  const state: { user: { role: string; isRoot: boolean; permissionPreset?: string | null; locale: string | null; organization: { locale: string | null } } | null; base: string | null } = {user:null,base:"https://fixture.invalid/mini"};
   const compiled = {exports:{}};
   const source = ts.transpileModule(readFileSync(new URL("./shortcut.ts", import.meta.url), "utf8"), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
   const mocks: Record<string, unknown> = {
-    "@/lib/db": {db:{user:{findFirst:async (query:unknown) => {reads.push(query);return state.user;}}}},
+    // Единый поиск бота по чату (linked-user.ts).
+    "@/lib/bot/linked-user": {resolveLinkedTelegramUser:async (chatId:unknown) => {reads.push(chatId);return state.user;}},
     "@/lib/journal-obligation-links": {...require("@/lib/journal-obligation-links"),getMiniAppBaseUrlFromEnv:()=>state.base},
   };
   vm.runInNewContext(source,{module:compiled,exports:compiled.exports,require:(id:string)=>Object.hasOwn(mocks,id)?mocks[id]:require(id)});
@@ -36,7 +37,7 @@ for (const command of ["journals","reports"] as const) {
   test(`${command}: actual registered command resolves each recipient and preserves URLs/protocol`,async()=>{
     const f=fixture();
     for(const [personal,organization,locale] of [["en","uz","en"],["uz","en","uz"],[null,"en","en"],["invalid","uz","uz"],[null,null,"ru"]] as const) {
-      f.state.user={locale:personal,organization:{locale:organization}};
+      f.state.user={role:"manager",isRoot:false,locale:personal,organization:{locale:organization}};
       const messages=(await loadMessages(locale as Locale)).telegramShortcuts;
       const result=await f.invoke(command);
       assert.equal(result.text,`${messages[command].heading}\n${messages[command].description}`);
@@ -46,18 +47,40 @@ for (const command of ["journals","reports"] as const) {
         [{text:messages.journals.openInMiniApp,web_app:{url:"https://fixture.invalid/mini/journals"}}],
         [{text:messages.journals.chooseDocument,callback_data:"edit:home"}],
       ] : [[{text:messages.reports.button,web_app:{url:"https://fixture.invalid/mini/reports"}}]]);
-      assert.deepEqual(JSON.parse(JSON.stringify(f.reads.at(-1))),{where:{telegramChatId:"77",isActive:true,archivedAt:null},select:{locale:true,organization:{select:{locale:true}}}});
+      assert.equal(String(f.reads.at(-1)),"77");
     }
     f.state.user=null;
-    const ru=(await loadMessages("ru")).telegramShortcuts;
-    assert.equal((await f.invoke(command)).text,`${ru[command].heading}\n${ru[command].description}`);
+    const ruAll=await loadMessages("ru");
+    const ru=ruAll.telegramShortcuts;
+    // Отчёты без привязки — отказ, а не кнопка, которая перекинет обратно.
+    const unlinkedText=command === "journals" ? `${ru[command].heading}\n${ru[command].description}` : ruAll.telegramManagerSummary.common.notAuthorized;
+    assert.equal((await f.invoke(command)).text,unlinkedText);
     const reads=f.reads.length;
-    assert.equal((await f.invoke(command,null)).text,`${ru[command].heading}\n${ru[command].description}`);
+    assert.equal((await f.invoke(command,null)).text,unlinkedText);
     assert.equal(f.reads.length,reads,"Missing sender must not query another recipient");
   });
   test(`${command}: missing Mini App base retains the original callback-only/no-button behavior`,async()=>{
-    const f=fixture();f.state.base=null;f.state.user={locale:"uz",organization:{locale:"ru"}};
+    const f=fixture();f.state.base=null;f.state.user={role:"manager",isRoot:false,locale:"uz",organization:{locale:"ru"}};
     const result=await f.invoke(command),messages=(await loadMessages("uz")).telegramShortcuts;
     assert.deepEqual(result.options.reply_markup,command === "journals" ? {inline_keyboard:[[{text:messages.journals.chooseDocument,callback_data:"edit:home"}]]} : undefined);
   });
 }
+
+test("reports: only management that runs the workspace gets the link; staff and read-only people get the refusal (2026-12-18)",async()=>{
+  const f=fixture();
+  const messages=await loadMessages("en");
+  for (const user of [
+    {role:"cook",isRoot:false,locale:"en",organization:{locale:"ru"}},
+    {role:"owner",isRoot:false,permissionPreset:"observer",locale:"en",organization:{locale:"ru"}},
+    {role:"manager",isRoot:false,permissionPreset:"control_group",locale:"en",organization:{locale:"ru"}},
+  ]) {
+    f.state.user=user;
+    const result=await f.invoke("reports");
+    assert.equal(result.text,messages.telegramManagerSummary.common.notAuthorized,JSON.stringify(user));
+    assert.equal(result.options.reply_markup,undefined,JSON.stringify(user));
+    assert.equal(JSON.stringify(result).includes("/mini/reports"),false);
+  }
+  f.state.user={role:"head_chef",isRoot:false,locale:"en",organization:{locale:"ru"}};
+  const chef=await f.invoke("reports");
+  assert.deepEqual(chef.options.reply_markup?.inline_keyboard,[[{text:messages.telegramShortcuts.reports.button,web_app:{url:"https://fixture.invalid/mini/reports"}}]]);
+});

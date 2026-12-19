@@ -3,9 +3,14 @@ import test from "node:test";
 
 import {
   TELEGRAM_COMMANDS,
+  TELEGRAM_COMMAND_NAMES,
   buildTelegramLinkedStartReply,
   buildTelegramUnlinkedStartReply,
+  localizedTelegramCommands,
+  setLocalizedTelegramChatCommands,
+  telegramCommandNamesFor,
 } from "@/lib/bot/start-response";
+import { loadMessages } from "@/i18n/messages";
 
 /**
  * Сообщения уходят с parse_mode: "HTML", поэтому проверяем разметку,
@@ -174,4 +179,51 @@ test("команды бота — только латиница, цифры и _
     assert.match(item.command, /^[a-z0-9_]{1,32}$/, item.command);
     assert.ok(item.description.length >= 1 && item.description.length <= 256, item.command);
   }
+});
+
+const MANAGER_COMMANDS = ["today", "missing", "staff", "capa", "batches", "losses", "stats", "who_late", "health", "reports"];
+
+test("меню чата по «Роли»: руководству — все команды, сотруднику — без команд руководства (2026-12-18)", () => {
+  assert.deepEqual(telegramCommandNamesFor("manager"), TELEGRAM_COMMAND_NAMES);
+  const staff = telegramCommandNamesFor("staff");
+  assert.deepEqual(staff, ["start", "shift", "tasks", "my_digest", "journals", "edit", "me", "help", "stop"]);
+  for (const name of MANAGER_COMMANDS) assert.equal(staff.includes(name as never), false, name);
+});
+
+test("меню чата: кто только смотрит — без смен и правки; без привязки — только старт и справка", () => {
+  const readonly = telegramCommandNamesFor("readonly");
+  assert.deepEqual(readonly, ["start", "journals", "me", "help", "stop"]);
+  assert.deepEqual(telegramCommandNamesFor("unlinked"), ["start", "help"]);
+  for (const kind of ["manager", "staff", "readonly", "unlinked"] as const) {
+    for (const name of telegramCommandNamesFor(kind)) {
+      assert.ok((TELEGRAM_COMMAND_NAMES as readonly string[]).includes(name), `${kind}:${name}`);
+    }
+  }
+});
+
+test("меню чата ставится выбранным набором с переводом описаний", async () => {
+  const messages = await loadMessages("ru");
+  const two = localizedTelegramCommands(messages, ["start", "help"]);
+  assert.deepEqual(two, [
+    { command: "start", description: messages.telegram.bot.commands.start },
+    { command: "help", description: messages.telegram.bot.commands.help },
+  ]);
+  let call: { commands: Array<{ command: string }>; options: unknown } | undefined;
+  await setLocalizedTelegramChatCommands(
+    { setMyCommands: async (commands, options) => { call = { commands, options }; } },
+    "42",
+    messages,
+    undefined,
+    telegramCommandNamesFor("staff")
+  );
+  assert.deepEqual(call?.options, { scope: { type: "chat", chat_id: "42" } });
+  assert.deepEqual(call?.commands.map(({ command }) => command), telegramCommandNamesFor("staff"));
+});
+
+test("/start ставит меню чата по главному экрану", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("src/lib/bot/handlers/start.ts", "utf8");
+  assert.match(src, /await setChatCommands\(ctx, fromId, messages, home\.kind\);/);
+  assert.match(src, /telegramCommandNamesFor\(kind\)/);
+  assert.match(src, /telegramConsultantFooter\(home\.actor\.organizationId\)/);
 });

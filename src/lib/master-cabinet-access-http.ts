@@ -19,7 +19,7 @@ import { resolveLocale } from "@/i18n/locales";
 import { translatorFor } from "@/i18n/translator";
 
 /**
- * Обработчики доступа к мастер-кабинетам — общие для «Права доступа →
+ * Обработчики доступа к мастер-кабинетам — общие для «Права и доступ →
  * Мастер-кабинеты» (`/api/settings/master-cabinets/access`) и кнопки
  * «Доступ» в самом кабинете (`/api/master/access`, там кабинет — активная
  * организация сессии: `cabinetId` из тела не берётся).

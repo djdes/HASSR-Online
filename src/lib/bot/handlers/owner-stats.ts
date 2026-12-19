@@ -1,7 +1,8 @@
 import type { Composer, Context } from "grammy";
 import type { ReactNode } from "react";
 import { db } from "@/lib/db";
-import { botManagerSeesAllPeople, mayUseBotManagerCommands } from "@/lib/bot/manager-command-access";
+import { botRightsFor } from "@/lib/bot/manager-command-access";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 import { getManagerScope, managerScopeUserWhere } from "@/lib/manager-scope";
 import { scopedManagerObligationSummary } from "@/lib/bot/scoped-obligation-summary";
 import { escapeTelegramHtml as esc } from "@/lib/telegram";
@@ -72,43 +73,22 @@ async function resolveManagerCommandContext(
   chatId: number | string | undefined
 ): Promise<ManagerCommandContext> {
   if (chatId === undefined || chatId === null) return { user: null, locale: "ru", scope: null, people: null };
-  const candidate = await db.user.findFirst({
-    where: {
-      telegramChatId: String(chatId),
-      isActive: true,
-      archivedAt: null,
-    },
-    select: {
-      id: true,
-      name: true,
-      organizationId: true,
-      role: true,
-      isRoot: true,
-      canManageSettings: true,
-      permissionPreset: true,
-      locale: true,
-      organization: { select: { locale: true, presetCapabilitiesJson: true } },
-    },
-  });
+  // Один поиск по чату для всего бота: действующий, не в архиве.
+  const candidate = await resolveLinkedTelegramUser(chatId);
   const locale = resolveLocale({
     authenticated: Boolean(candidate),
     userLocale: candidate?.locale,
     organizationLocale: candidate?.organization.locale,
   });
   if (!candidate) return { user: null, locale, scope: null, people: null };
-  // Руководство с правом видеть сотрудников (2026-12-16): руководитель,
-  // суженный ролью до «Сотрудника» или «Наблюдателя», сводок не получает.
-  const access = {
-    role: candidate.role,
-    isRoot: candidate.isRoot,
-    canManageSettings: candidate.canManageSettings,
-    permissionPreset: candidate.permissionPreset,
-    presetCapabilitiesJson: candidate.organization.presetCapabilitiesJson,
-  };
-  if (!mayUseBotManagerCommands(access)) return { user: null, locale, scope: null, people: null };
+  // Права по «Роли» (2026-12-18): руководство, которое ведёт кабинет и
+  // видит сотрудников. «Наблюдатель», «Контроль-группа» и руководитель,
+  // суженный до «Сотрудника», сводок не получают.
+  const rights = botRightsFor(candidate);
+  if (!rights.managerCommands) return { user: null, locale, scope: null, people: null };
   return {
     scope: await loadManagerPointScope(candidate.organizationId, candidate.id),
-    people: botManagerSeesAllPeople(access)
+    people: rights.seesAllPeople
       ? null
       : managerScopeUserWhere(await getManagerScope(candidate.id, candidate.organizationId), candidate.id),
     user: {

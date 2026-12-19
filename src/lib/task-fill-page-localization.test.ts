@@ -13,7 +13,7 @@ import { loadMessages } from "@/i18n/messages";
 import { mintTaskFillToken } from "@/lib/task-fill-token";
 import type { Locale } from "@/i18n/locales";
 
-async function pageFixture(input: { kind?: string; cookie?: string; personal?: string | null; authenticated?: boolean; validToken?: boolean }) {
+async function pageFixture(input: { kind?: string; cookie?: string; personal?: string | null; authenticated?: boolean; validToken?: boolean; employee?: Record<string, unknown> }) {
   const require = createRequire(import.meta.url);
   const calls: Array<{ type: string; id: string }> = [];
   const source = ts.transpileModule(readFileSync("src/app/task-fill/[taskId]/page.tsx", "utf8"), {
@@ -40,7 +40,7 @@ async function pageFixture(input: { kind?: string; cookie?: string; personal?: s
         organization: { findUnique: async ({where}:{where:{id:string}}) => {calls.push({type:"organization",id:where.id});return {locale:"uz",requireAdminForJournalEdit:false};} },
         journalDocument: { findUnique: async ({where}:{where:{id:string}}) => {calls.push({type:"document",id:where.id});return {id:where.id,title:"Customer document O‘tkir",verifierUserId:null,verificationStatus:null,verificationRejectReason:null,template:{code:"custom",name:"Custom journal",fields:[{key:"custom-key",label:"Customer field"}]}};} },
         journalDocumentEntry: { findMany: async () => [{id:"entry",date:new Date("2026-10-15T23:30:00Z"),data:{"custom-key":"Customer value O‘tkir"},employee:{name:"Customer employee"},verificationStatus:null}] },
-        user: { findUnique: async () => ({id:"user",name:"Customer employee",role:"cook",positionTitle:null}) },
+        user: { findUnique: async () => ({id:"user",name:"Customer employee",role:"cook",positionTitle:null,organizationId:"org-1",isActive:true,archivedAt:null,isRoot:false,permissionPreset:null,...input.employee}) },
         journalTemplate: { findFirst: async () => ({id:"template",name:"Custom journal",taskScope:"personal",noEventsReasons:["Custom reason"],allowNoEvents:true,allowFreeTextReason:true}) },
       } };
       if (id.startsWith("./")) return require(`@/app/task-fill/[taskId]/${id.slice(2)}`);
@@ -74,4 +74,14 @@ test("invalid token error uses guest locale without reading a candidate organiza
   assert.ok(result.html.includes(messages.taskFill.page.damagedLink));
   assert.ok(result.html.includes(messages.taskFill.actions.return));
   assert.deepEqual(result.calls,[]);
+});
+
+test("row employee archived or view-only: the page shows an error instead of the form (AC14)", async () => {
+  for (const employee of [{ archivedAt: new Date("2026-12-01") }, { isActive: false }, { permissionPreset: "observer" }, { permissionPreset: "control_group" }, { organizationId: "org-0" }]) {
+    const result = await pageFixture({ kind: "filler", cookie: "en", employee });
+    const messages = await loadMessages("en");
+    assert.ok(result.html.includes(messages.taskFill.page.invalidLink), JSON.stringify(employee));
+    assert.ok(!result.html.includes(messages.taskFill.form.completed), JSON.stringify(employee));
+    assert.ok(!result.html.includes("Customer field"), JSON.stringify(employee));
+  }
 });

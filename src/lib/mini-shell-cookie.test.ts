@@ -7,6 +7,7 @@ import {
   hasMiniShellCookie,
   isMiniPath,
   miniShellSignInHref,
+  reloadWhenLoaded,
   shouldDropMiniShell,
   shouldSetMiniShell,
 } from "./mini-shell-cookie";
@@ -130,4 +131,53 @@ test("фоновые подгрузки Next (prefetch, RSC) — не перех
   assert.equal(isBackgroundNextRequest(h({ "next-router-prefetch": "1" }), ""), true);
   assert.equal(isBackgroundNextRequest(h({}), "?src=app"), false);
   assert.equal(isBackgroundNextRequest(h({}), ""), false);
+});
+
+function fakeWindow() {
+  const listeners: Array<() => void> = [];
+  let reloads = 0;
+  const win = {
+    location: { reload: () => { reloads += 1; } },
+    addEventListener: (_type: "load", listener: () => void) => { listeners.push(listener); },
+    removeEventListener: (_type: "load", listener: () => void) => {
+      const at = listeners.indexOf(listener);
+      if (at >= 0) listeners.splice(at, 1);
+    },
+  };
+  return { win, listeners, reloads: () => reloads, fireLoad: () => [...listeners].forEach((listener) => listener()) };
+}
+
+test("перезагрузка оболочки сразу, если документ уже загружен (P2-K)", () => {
+  const w = fakeWindow();
+  reloadWhenLoaded({ readyState: "complete" }, w.win);
+  assert.equal(w.reloads(), 1);
+  assert.equal(w.listeners.length, 0);
+});
+
+test("пока документ грузится, перезагрузка ждёт load — один раз (React #419 на /reports)", () => {
+  for (const readyState of ["loading", "interactive"]) {
+    const w = fakeWindow();
+    reloadWhenLoaded({ readyState }, w.win);
+    assert.equal(w.reloads(), 0, readyState);
+    assert.equal(w.listeners.length, 1, readyState);
+    w.fireLoad();
+    w.fireLoad();
+    assert.equal(w.reloads(), 1, readyState);
+  }
+});
+
+test("ожидание перезагрузки можно отменить", () => {
+  const w = fakeWindow();
+  const cancel = reloadWhenLoaded({ readyState: "loading" }, w.win);
+  cancel();
+  assert.equal(w.listeners.length, 0);
+  w.fireLoad();
+  assert.equal(w.reloads(), 0);
+});
+
+test("оболочка снимает куку и перезагружает только через reloadWhenLoaded", async () => {
+  const { readFileSync } = await import("node:fs");
+  const shell = readFileSync("src/app/mini/_components/mini-shell.tsx", "utf8");
+  assert.match(shell, /reloadWhenLoaded\(document, window\)/);
+  assert.doesNotMatch(shell, /window\.location\.reload\(\)/);
 });

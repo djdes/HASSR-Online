@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * «Настройки → Права доступа → Мастер-кабинеты» (только владелец аккаунта).
+ * «Права и доступ → Мастер-кабинеты» (только владелец аккаунта).
  *   GET                                                             — кабинеты, люди, кого добавить, организации;
  *   POST { action: "grant", cabinetId, userId }                      — дать доступ сотруднику объекта;
  *   POST { action: "invite", cabinetId, organizationId, name, email } — пригласить по почте сотрудником организации;

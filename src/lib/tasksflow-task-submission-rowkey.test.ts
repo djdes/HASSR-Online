@@ -60,6 +60,8 @@ function taskFillRoute(journalCode: string, taskScope: string) {
         tasksFlowTaskLink: { findMany: async () => [link(journalCode)], update: async () => ({}) },
         journalTemplate: { findFirst: async () => ({ id: "template-1", taskScope }) },
         organization: { findUnique: async () => ({ requireAdminForJournalEdit: false }) },
+        // Сотрудник строки живой (AC14: ручка проверяет его до записи).
+        user: { findUnique: async () => ({ organizationId: "org-1", isActive: true, archivedAt: null, isRoot: false, permissionPreset: null }) },
         formFillTiming: { create: async () => ({}) },
       },
     },

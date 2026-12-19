@@ -397,6 +397,8 @@ export const authOptions: NextAuthOptions = {
         }
 
         let observerSource: { userSections: unknown; orgSections: unknown } | null = null;
+        // Рабочая организация сети (не мастер-кабинет): «Роль» там — домашняя.
+        let viaRegularMember = false;
         // Live-refresh organizationName + permissionPreset из БД. JWT
         // кэширует на момент login и больше не обновляется, поэтому
         // переименование org или смена preset'а админом «прилипает» к
@@ -417,7 +419,8 @@ export const authOptions: NextAuthOptions = {
             // 2026-12-17). Роль в токене свежая — смена роли завершает сессии
             // (bumpSessionVersion). Мастер-кабинет справочников — не то:
             // доступ туда владелец даёт любому сотруднику объекта.
-            const { isManagementRole: isHomeManagement } = await import("@/lib/user-roles");
+            // Одно правило для всех каналов (`lib/org-membership.ts`).
+            const { decideOrgMembership } = await import("@/lib/org-membership");
             const member = await db.organizationMember.findUnique({
               where: {
                 userId_organizationId: {
@@ -425,15 +428,15 @@ export const authOptions: NextAuthOptions = {
                   organizationId: session.user.activeOrganizationId,
                 },
               },
-              select: { role: true, organization: { select: { kind: true } } },
+              select: { organization: { select: { kind: true } } },
             });
-            const membership =
-              member &&
-              (member.organization.kind === "directory" ||
-                isHomeManagement(typeof token.role === "string" ? token.role : null))
-                ? member
-                : null;
-            if (!membership) {
+            const decision = decideOrgMembership({
+              homeOrganizationId: session.user.organizationId,
+              organizationId: session.user.activeOrganizationId,
+              homeRole: typeof token.role === "string" ? token.role : null,
+              membership: member ? { organizationKind: member.organization.kind } : null,
+            });
+            if (!decision.ok) {
               // Не член — возможно, это партнёр, открывший кабинет
               // клиента. Привязку и уровень перечитываем из БД на каждый
               // запрос: клиент мог отвязать консультанта минуту назад.
@@ -461,6 +464,7 @@ export const authOptions: NextAuthOptions = {
               // роль руководителя называется "owner"
               // (см. getPermissionRole в lib/user-roles.ts).
               session.user.role = "owner";
+              viaRegularMember = decision.via === "member" && !decision.directory;
             }
           }
           const activeOrgId =
@@ -505,7 +509,18 @@ export const authOptions: NextAuthOptions = {
             });
             if (freshUser) {
               session.user.locale = freshUser.locale;
-              session.user.permissionPreset = freshUser.permissionPreset ?? null;
+              // В рабочей организации сети «Роль» — домашняя (явная или по
+              // домашней роли), а не «По должности» от роли `owner`:
+              // заведующий там не становится «Администратором» (2026-12-18).
+              if (viaRegularMember) {
+                const { memberPresetFor } = await import("@/lib/effective-actor");
+                session.user.permissionPreset = memberPresetFor({
+                  permissionPreset: freshUser.permissionPreset,
+                  homeRole: typeof token.role === "string" ? token.role : null,
+                });
+              } else {
+                session.user.permissionPreset = freshUser.permissionPreset ?? null;
+              }
               // Руководитель точки (фаза 2 «Офис и точки») — свежо на каждый
               // запрос: страницы и меню не ждут перевыпуска токена. Proxy
               // читает те же точки из токена (выдаются при входе).
@@ -633,13 +648,9 @@ async function resolveActiveOrganizationId(
     });
     const last = user?.lastActiveOrganizationId;
     if (!last || last === homeOrganizationId) return homeOrganizationId;
-    const member = await db.organizationMember.findUnique({
-      where: {
-        userId_organizationId: { userId, organizationId: last },
-      },
-      select: { id: true },
-    });
-    return member ? last : homeOrganizationId;
+    // То же правило членства, что и на каждом запросе сессии.
+    const { assertOrgMembership } = await import("@/lib/organization-access");
+    return (await assertOrgMembership(userId, last)) ? last : homeOrganizationId;
   } catch {
     return homeOrganizationId;
   }

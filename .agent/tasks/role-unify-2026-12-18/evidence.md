@@ -223,3 +223,109 @@ plus 4 regressions; all are fixed (`problems.md`), the sections below describe t
 ## Noted for Phase 3
 - The «Заведующий / Шеф» description says journals are hidden, but the section table shows the
   head-chef menu with journals (role head_chef is management). To be settled with AC16.
+
+---
+
+# Evidence — Phase 2 «Мессенджеры и ключи» (AC10–AC15, AC18)
+
+Branch `claude/gracious-pascal-cw70jw` from `origin/master` 05c93d09b. Readings P2-A … P2-K and
+all three verification rounds (fixes P2-R1-1/2, P2-R2-1/2; round 3 clean) are in `problems.md`. Design: workflow `phase2-design` (4 planners + critic);
+implementation: bounded workers (keys, MAX, bot + Mini App, sessionless, alerts, retire) after the
+spec freeze; integration, i18n and fixes by the builder.
+
+Shared pieces (one rule for every channel):
+- `src/lib/org-membership.ts` `decideOrgMembership` — membership in another organization.
+- `src/lib/effective-actor.ts` `decideEffectiveActor` (+ `effective-actor.server.ts`
+  `loadEffectiveActor`) — «who acts and what may they do»; `memberPresetFor` keeps the home «Роль».
+- `src/lib/role-access.ts` `isWorkspaceManager`, `canAdministerOrganization` («Администратор»).
+- `src/lib/channel-parity.test.ts` — one person, one answer in the web session, API key, MAX, bot,
+  Mini App and alert recipients (13 people × channels + recipients).
+
+## AC10 — One membership rule — PASS
+`decideOrgMembership` (home → ok; member row and (master cabinet or home management) → ok, role
+«owner»; else `not_member` / `demoted`). Used by the session callback (`auth.ts`, plus
+`memberPresetFor` for regular member organizations — P2-A), login (`resolveActiveOrganizationId` →
+`assertOrgMembership`), `listAccessibleOrganizations` (switcher, `/api/organizations`, tablet setup,
+network pages, MAX list), `assertOrgMembership` / `resolveOrgMembership`, `loadEffectiveActor`, API
+keys and alert recipients. Account roles: `hasAccountFullAccess` needs home management; network
+manager candidates skip demoted members.
+Tests: `org-membership.test.ts`, `org-membership-wiring.test.ts`, `effective-actor.test.ts`,
+`account-roles.test.ts`, `channel-parity.test.ts`. Live probe: `raw/phase2-live-probe.txt` (head chef
+member → `owner` with «Роль» head_chef, not admin; demoted cook → refused everywhere).
+
+## AC11 — REST / MCP keys — PASS
+`decideApiKeyOwner` (`public-api/key-owner.ts`): disabled owner → 403; membership refused → 403;
+master cabinet → 403 (P2-D); actor from `decideEffectiveActor` (home «Роль», never ROOT);
+`canManage` = `isWorkspaceManager`; `ctx.actor` carries `permissionPreset`, `homeRole`, `readOnly`,
+`managesWorkspace`, `admin`. `add_employee` refuses read-only and ranks by home role (P2-C); journal
+writes pass the preset to the ACL. Tests: `key-owner.test.ts`, `registry.test.ts`, `run-tool.test.ts`,
+`handle-message.test.ts`, DB tests `auth.db.test.ts` + `tools.db.test.ts` (30/30 with
+`WESETUP_DB_TESTS=1`).
+
+## AC12 — MAX — PASS
+`maxContext` → `loadEffectiveActor(onRefused: "home", refuseDirectory)`: no forced `admin`, home
+«Роль» kept. Menu (`maxMenuPolicy`): manager = manages workspace or control group, never observer;
+invite = manages workspace; settings = «Администратор» (`canManageMaxOrganization`, no flag, no
+«Права доступа»); fill = not read-only, re-checked with `canWriteJournal` at save. Non-admin reach
+limited by «Иерархия». Invites: `maxInviteRefusal` (= `decideStaffTargetAction` by home role) at issue
+and `maxInviteStillValid` at claim (410). Tests: `max/policy.test.ts` and the MAX suite (114/114),
+`staff-target-guard.test.ts`, `observer-write-channels.test.ts`; live probe `raw/phase2-max-probe.txt`.
+
+## AC13 — Telegram bot and Mini App — PASS
+One lookup `resolveLinkedTelegramUser` (active, not archived; guard test scans `src/lib/bot`).
+`botRightsFor` (on `decideEffectiveActor`) decides the /start home, manager commands, /reports, ППК,
+shift buttons and the per-chat command menu; no «Права доступа», raw role or flag. Mini App mode only
+from `resolveMiniRole` (head chef: supervisor / manager mode; control group: supervisor / readonly;
+observer: readonly); quick actions only to pages the guard allows. P2-K: `reloadWhenLoaded`.
+Tests: bot suite, `mini-role.test.ts`, `mini-shell-cookie.test.ts`, `nav-items.test.ts`.
+
+## AC14 — Channels without a session — PASS (round 2)
+QR / journal-fill / qr-fill / room-fill / equipment-fill / offline / kiosk refuse read-only
+(`QR_READ_ONLY_CODE`, QR roster `qrAccess` + `AND:[roster, NOT_READ_ONLY]`); task-fill checks the row
+employee on the page and the six write routes, including rooms-mode cleaners (P2-R1-2,
+`taskFillRowEmployeeId`, also in the admin-edit gate — P2-R2-2); external token default/explicit employee active, not archived, not ROOT,
+not read-only; sensor signer the same in the external sensors API and the Tuya cron; Telegram
+management recipients exclude archived people. Tests: `qr-fill-actor`, `journal-roster`, `kiosk-*`,
+`task-fill-employee`, `dispatch-employee`, `sensor-point`, `telegram-recipients`.
+
+## AC15 — «Права доступа» retires — PASS
+Hierarchy page and `/api/manager-scope` writes, control group narrowing, access overview and nav →
+«Администратор»; `GET`/`PUT /api/organizations/permissions` → 410; `/settings/permissions` →
+redirect to `/settings/access`, which now holds the master-cabinet access card; editor, card, nav
+entry, `permissions.ts`, `permissions-server.ts` deleted; `permissions-retired.test.ts` guards it;
+`scripts/test-changed.mjs` and `AGENTS.md` updated.
+
+## AC18 — Alerts reach management in every channel — PASS (round 2)
+Recipients: home management by role (active, not archived, not read-only) plus members by
+`decideOrgMembership`, all through the place filter and `notificationPrefs`. Channels Telegram, app
+push, MAX (`MaxIdentity.privateChatId`, integration on). One `decideAlertDelivery` for Telegram, push
+(incl. the bell push and ППК) and MAX: «Отложить» → skip, quiet hours → deferred rows flushed in the
+morning, urgent → now; urgent kinds from `notifyOrganization`, `notifyResponsible`, IoT CAPA and the
+«Выключено / нет показания» bell push (P2-R1-1, `deliveryKind`). Settings open with any channel and close at once after «Отвязать» when no channel is left (P2-R2-1).
+Tests: `management-recipients`, `org-alert-delivery`, `telegram-delivery-policy`, `org-alerts`,
+`notification-channels`, `notification-prefs`.
+
+## Commands (Phase 2)
+- `npm run typecheck` — exit 0 (`raw/phase2-typecheck-r1.log`, again after round-1 fixes).
+- `npm run test:gate` — escalated to the full suite (core `auth.ts`), pass=10092 fail=0
+  (`raw/phase2-test-gate-r1.log`); rerun before merge.
+- eslint on 152 changed files — 0 errors (`raw/phase2-eslint-r1.log`).
+- `node scripts/i18n-types.mjs --check`, `i18n-seed-locales.ts --check` — clean.
+- Live probes on the local smoke DB: `raw/phase2-live-probe.txt`, `raw/phase2-max-probe.txt`.
+
+## Deploy impact
+No schema, env or seed change. Behaviour that changes on deploy:
+- Home head chefs with an auto «Роль» are head chefs (not «Администратор») in network organizations.
+- Demoted network members lose the network organizations everywhere (web, keys, MAX, alerts).
+- Old «Права доступа» customizations (`User/JobPosition.permissionsJson`) stop applying; «Роль» decides.
+- Hierarchy page and its writes, and the master-cabinet card, are «Администратор» only.
+- Archived / read-only managers stop getting alerts; network managers start getting member
+  organizations' alerts (text carries the organization name); MAX receives alerts; non-urgent push
+  and MAX at night arrive in the morning instead of being dropped.
+- Telegram per-chat command menus refresh on each person's next /start.
+
+## Noted for Phase 3
+- Web staff APIs rank a home head chef as «owner» in network organizations (POST /api/staff,
+  PUT /api/users/[id], bulk import, join links) — rank by home role there too (AC17).
+- View-level partner and the hierarchy page (AC16); links to the admin-only hierarchy page for the
+  head chef (AC17).

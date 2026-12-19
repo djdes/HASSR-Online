@@ -5,6 +5,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ORG_ROSTER_WHERE, ORG_SIGNER_WHERE } from "@/lib/journal-roster";
+import { isReadOnlyMember } from "@/lib/permission-presets";
 import { isManagementRole } from "@/lib/user-roles";
 import { decryptSecret, encryptSecret, isIntegrationCryptoConfigured } from "@/lib/integration-crypto";
 import { generateQrPin, validateQrPin } from "@/lib/qr-pin-rules";
@@ -42,6 +43,24 @@ export function qrAccessRefusal(employee: { qrAccess: boolean }, requireQrAccess
   return { ok: false, status: 403, error: QR_ACCESS_OFF_ERROR, errorCode: QR_ACCESS_OFF_CODE };
 }
 
+/**
+ * «Роль» только смотрит (наблюдатель, контроль-группа; спецификация
+ * 2026-12-18, AC14): журналы через QR, наклейки, общий планшет и
+ * офлайн-конверты от такого человека не принимаются — даже если «Доступ к
+ * QR» остался включён. ROOT не отказываем никогда. `allowReadOnly` — только
+ * для того, что не запись журнала: вход по личному QR и своё ознакомление.
+ */
+export const QR_READ_ONLY_ERROR = "У вашей роли только просмотр — заполнять журналы нельзя.";
+export const QR_READ_ONLY_CODE = "equipmentFill.errors.readOnlyRole";
+
+export function qrReadOnlyRefusal(
+  person: { isRoot?: boolean | null; permissionPreset?: string | null },
+  allowReadOnly = false
+): Extract<QrFillActorResult, { ok: false }> | null {
+  if (allowReadOnly || !isReadOnlyMember(person)) return null;
+  return { ok: false, status: 403, error: QR_READ_ONLY_ERROR, errorCode: QR_READ_ONLY_CODE };
+}
+
 export async function resolveQrFillActor(params: {
   mode: QrFillMode;
   organizationId: string;
@@ -61,25 +80,35 @@ export async function resolveQrFillActor(params: {
    * чтобы не тратить его попытки.
    */
   requireQrAccess?: boolean;
+  /**
+   * Не запись журнала (вход по личному QR, своё ознакомление с ППК):
+   * человеку с «Ролью» «только смотрит» не отказываем.
+   */
+  allowReadOnly?: boolean;
 }): Promise<QrFillActorResult> {
   const employee = await db.user.findFirst({
     where: { id: params.employeeId, organizationId: params.organizationId, ...(params.includeCommission ? ORG_SIGNER_WHERE : ORG_ROSTER_WHERE) },
-    select: { id: true, name: true, role: true, qrAccess: true, qrPinHash: true, qrPinFailedCount: true, qrPinLockedUntil: true },
+    select: { id: true, name: true, role: true, isRoot: true, permissionPreset: true, qrAccess: true, qrPinHash: true, qrPinFailedCount: true, qrPinLockedUntil: true },
   });
   if (!employee) return { ok: false, status: 404, error: "Сотрудник не найден", errorCode: "equipmentFill.errors.employeeNotFound" };
+  // Только смотрит — отказ до «Доступа к QR» и до PIN: попытки не тратятся.
+  const readOnly = qrReadOnlyRefusal(employee, params.allowReadOnly === true);
+  if (readOnly) return readOnly;
   const refusal = qrAccessRefusal(employee, params.requireQrAccess === true);
   if (refusal) return refusal;
 
   if (params.mode === "auth") {
     const session = await getServerSession(authOptions);
     if (!session) return { ok: false, status: 401, error: "Нужно войти в кабинет", errorCode: "equipmentFill.errors.loginRequired" };
-    const actor = await db.user.findUnique({ where: { id: session.user.id }, select: { organizationId: true, role: true, canManageSettings: true } });
-    if (!actor || actor.organizationId !== params.organizationId) {
-      return { ok: false, status: 403, error: "Вы вошли под аккаунтом другой организации", errorCode: "equipmentFill.errors.otherOrganization" };
-    }
-    if (session.user.id !== employee.id && !isManagementRole(actor.role) && !actor.canManageSettings && session.user.isRoot !== true) {
-      return { ok: false, status: 403, error: "Записать можно только от своего имени", errorCode: "equipmentFill.errors.ownNameOnly" };
-    }
+    const actor = await db.user.findUnique({ where: { id: session.user.id }, select: { organizationId: true, role: true, permissionPreset: true } });
+    const actorRefusal = qrAuthActorRefusal({
+      actor,
+      sessionUser: { id: session.user.id, isRoot: session.user.isRoot },
+      organizationId: params.organizationId,
+      employeeId: employee.id,
+      allowReadOnly: params.allowReadOnly === true,
+    });
+    if (actorRefusal) return actorRefusal;
     return { ok: true, employee: { id: employee.id, name: employee.name, role: employee.role } };
   }
 
@@ -121,6 +150,33 @@ export async function resolveQrFillActor(params: {
   return { ok: true, employee: { id: employee.id, name: employee.name, role: employee.role } };
 }
 
+/**
+ * Режим `auth`: может ли вошедший записать от имени `employeeId`.
+ *   • аккаунт другой организации — отказ;
+ *   • вошедший только смотрит — отказ и за себя, и за другого, даже если в
+ *     базе у него осталась руководящая роль;
+ *   • за другого — руководство по роли и ROOT; галка «Разрешение менять
+ *     настройки» больше не учитывается (свёрнута в «Администратора»).
+ */
+export function qrAuthActorRefusal(params: {
+  actor: { organizationId: string; role: string | null; permissionPreset?: string | null } | null;
+  sessionUser: { id: string; isRoot?: boolean | null };
+  organizationId: string;
+  employeeId: string;
+  allowReadOnly?: boolean;
+}): Extract<QrFillActorResult, { ok: false }> | null {
+  const { actor, sessionUser } = params;
+  if (!actor || actor.organizationId !== params.organizationId) {
+    return { ok: false, status: 403, error: "Вы вошли под аккаунтом другой организации", errorCode: "equipmentFill.errors.otherOrganization" };
+  }
+  const readOnly = qrReadOnlyRefusal({ permissionPreset: actor.permissionPreset, isRoot: sessionUser.isRoot }, params.allowReadOnly === true);
+  if (readOnly) return readOnly;
+  if (sessionUser.id !== params.employeeId && !isManagementRole(actor.role) && sessionUser.isRoot !== true) {
+    return { ok: false, status: 403, error: "Записать можно только от своего имени", errorCode: "equipmentFill.errors.ownNameOnly" };
+  }
+  return null;
+}
+
 /** Сотрудник сессии для страниц QR в режиме `auth` (null — сессии нет). */
 export async function sessionEmployeeForQr(organizationId: string): Promise<
   | { ok: true; employee: { id: string; name: string; positionTitle: string | null; canPickOthers: boolean; qrAccess: boolean } }
@@ -130,19 +186,30 @@ export async function sessionEmployeeForQr(organizationId: string): Promise<
   if (!session) return { ok: false, reason: "no-session" };
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, positionTitle: true, role: true, organizationId: true, canManageSettings: true, qrAccess: true },
+    select: { id: true, name: true, positionTitle: true, role: true, organizationId: true, permissionPreset: true, qrAccess: true },
   });
   if (!user || user.organizationId !== organizationId) return { ok: false, reason: "other-org" };
+  return { ok: true, employee: qrSessionEmployee(user, session.user.isRoot === true) };
+}
+
+/**
+ * Что разрешено вошедшему на странице QR в режиме `auth`. Только смотрит
+ * («Роль» наблюдатель или контроль-группа) — ни за другого, ни за себя:
+ * `qrAccess: false` показывает готовый экран-объяснение вместо формы.
+ * За другого — руководство по роли и ROOT, без галки настроек.
+ */
+export function qrSessionEmployee(
+  user: { id: string; name: string; positionTitle: string | null; role: string | null; permissionPreset?: string | null; qrAccess: boolean },
+  isRoot: boolean
+): { id: string; name: string; positionTitle: string | null; canPickOthers: boolean; qrAccess: boolean } {
+  const readOnly = isReadOnlyMember({ permissionPreset: user.permissionPreset, isRoot });
   return {
-    ok: true,
-    employee: {
-      id: user.id,
-      name: user.name,
-      positionTitle: user.positionTitle ?? null,
-      canPickOthers: isManagementRole(user.role) || user.canManageSettings || session.user.isRoot === true,
-      // «Доступ к QR» выключен — страница QR покажет объяснение вместо формы.
-      qrAccess: user.qrAccess,
-    },
+    id: user.id,
+    name: user.name,
+    positionTitle: user.positionTitle ?? null,
+    canPickOthers: !readOnly && (isManagementRole(user.role) || isRoot),
+    // «Доступ к QR» выключен — страница QR покажет объяснение вместо формы.
+    qrAccess: !readOnly && user.qrAccess,
   };
 }
 

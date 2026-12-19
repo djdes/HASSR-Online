@@ -42,6 +42,35 @@ export const TELEGRAM_COMMAND_NAMES = [
   "capa", "batches", "losses", "stats", "who_late", "health", "reports", "help", "stop",
 ] as const;
 
+export type TelegramCommandName = (typeof TELEGRAM_COMMAND_NAMES)[number];
+
+/** Команды руководства: в меню — только у главного экрана «manager». */
+const TELEGRAM_MANAGER_COMMAND_NAMES: ReadonlySet<TelegramCommandName> = new Set([
+  "today", "missing", "staff", "capa", "batches", "losses", "stats", "who_late", "health", "reports",
+]);
+
+/** Смены и правка документов — тем, кто заполняет (не «только смотрит»). */
+const TELEGRAM_WRITER_COMMAND_NAMES: ReadonlySet<TelegramCommandName> = new Set([
+  "shift", "tasks", "my_digest", "edit",
+]);
+
+/**
+ * Меню команд чата по главному экрану /start (= «Роль», 2026-12-18): человек
+ * видит только то, что ему ответит. Команды остаются зарегистрированы и
+ * проверяют права сами — меню лишь не показывает лишнего.
+ */
+export function telegramCommandNamesFor(
+  kind: "manager" | "staff" | "readonly" | "unlinked"
+): readonly TelegramCommandName[] {
+  if (kind === "manager") return TELEGRAM_COMMAND_NAMES;
+  if (kind === "unlinked") return ["start", "help"];
+  return TELEGRAM_COMMAND_NAMES.filter(
+    (name) =>
+      !TELEGRAM_MANAGER_COMMAND_NAMES.has(name) &&
+      (kind === "staff" || !TELEGRAM_WRITER_COMMAND_NAMES.has(name))
+  );
+}
+
 /** Global/default command menu keeps Russian copy sourced from the canonical catalog. */
 export const TELEGRAM_COMMANDS = TELEGRAM_COMMAND_NAMES.map((command) => ({
   command,
@@ -133,8 +162,11 @@ export function buildTelegramUnlinkedStartReply(
   };
 }
 
-export function localizedTelegramCommands(messages: Messages) {
-  return TELEGRAM_COMMAND_NAMES.map((command) => ({
+export function localizedTelegramCommands(
+  messages: Messages,
+  names: readonly TelegramCommandName[] = TELEGRAM_COMMAND_NAMES
+) {
+  return names.map((command) => ({
     command,
     description: messages.telegram.bot.commands[command],
   }));
@@ -150,10 +182,12 @@ export async function setLocalizedTelegramChatCommands(
   },
   chatId: string,
   messages: Messages,
-  onError: (error: unknown) => void = () => undefined
+  onError: (error: unknown) => void = () => undefined,
+  /** Набор команд чата (`telegramCommandNamesFor`); по умолчанию — все. */
+  names: readonly TelegramCommandName[] = TELEGRAM_COMMAND_NAMES
 ): Promise<void> {
   try {
-    await api.setMyCommands(localizedTelegramCommands(messages), {
+    await api.setMyCommands(localizedTelegramCommands(messages, names), {
       scope: { type: "chat", chat_id: chatId },
     });
   } catch (error) {

@@ -423,6 +423,8 @@ async function submitJournalFillLocked(input: JournalFillSubmitInput, releases: 
         organizationId: orgId,
         buildingId: document.buildingId,
         kind: "qr-fill-off",
+        // Тревога температуры: push колокольчика уходит и ночью, и при «Отложить» (AC18).
+        deliveryKind: "temperature.qr-fill-off",
         dedupeKey: `qr-fill-off:${documentId}:${todayKey}:${actor.employee.id}`,
         title: `${document.title}: выключено или нет показания — ${actor.employee.name}`,
         linkHref: `/journals/${code}/documents/${documentId}`,

@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  decideAlertDelivery,
   DEFERRED_STATUS,
   flushDeferredDeliveries,
+  MAX_DEFERRED_CHAT_PREFIX,
   PUSH_ONLY_STATUS,
   recordPushOnlyDelivery,
   routeEmployeeDelivery,
@@ -515,4 +517,87 @@ test("утром push не отправился — строка помечае�
   const failing = { ...stand.flushDeps, startPush: () => false };
   assert.deepEqual(await flushDeferredDeliveries(morning, failing), { sent: 0, failed: 1 });
   assert.equal(stand.rows[0].status, "failed");
+});
+
+// AC18: одно правило «Отложить» / тихие часы / срочное для Telegram, push и MAX.
+const snoozed = { snoozedUntil: "2026-09-27T06:00:00.000Z" };
+
+test("decideAlertDelivery: срочное уходит сразу и при «Отложить», и в тихие часы", () => {
+  for (const kind of ["temperature", "deviations", "temperature.iot-violation", "temperature.deviation"]) {
+    assert.deepEqual(decideAlertDelivery({ kind, prefs: snoozed, now: night, quietUntil: morning }), { action: "send" }, kind);
+  }
+});
+
+test("decideAlertDelivery: не срочное — «Отложить» молчит, тихие часы откладывают, иначе сразу", () => {
+  assert.deepEqual(decideAlertDelivery({ kind: "compliance", prefs: snoozed, now: night, quietUntil: morning }), {
+    action: "skip",
+    reason: "snoozed",
+  });
+  assert.deepEqual(decideAlertDelivery({ kind: "compliance", prefs: null, now: night, quietUntil: morning }), {
+    action: "defer",
+    until: morning,
+  });
+  assert.deepEqual(decideAlertDelivery({ kind: null, prefs: null, now: night, quietUntil: null }), { action: "send" });
+  // «Отложить» истекло — снова шлём.
+  assert.deepEqual(
+    decideAlertDelivery({ kind: "compliance", prefs: { snoozedUntil: "2026-09-26T19:00:00.000Z" }, now: night, quietUntil: null }),
+    { action: "send" }
+  );
+});
+
+test("утром отложенная тревога MAX уходит в MAX, Telegram и push — как раньше", async () => {
+  const sentMax: Array<{ chat: string; body: string }> = [];
+  const telegram: string[] = [];
+  const pushes: string[] = [];
+  const marked: Array<[string, string]> = [];
+  const result = await flushDeferredDeliveries(morning, {
+    findDue: async () => [
+      { id: "max_1", chatId: `${MAX_DEFERRED_CHAT_PREFIX}m-123`, body: "Тревога", userId: "u1" },
+      { id: "tg_1", chatId: "555", body: "<b>Тревога</b>", userId: "u1" },
+      { id: "push_1", chatId: "", body: "<b>Тревога</b>", userId: "u1" },
+    ],
+    sendTelegram: async (row) => {
+      telegram.push(row.chatId);
+      return true;
+    },
+    startPush: (userId) => {
+      pushes.push(userId);
+      return true;
+    },
+    markPushed: async (id) => {
+      marked.push([id, "push_only"]);
+    },
+    markFailed: async (id, error) => {
+      marked.push([id, error]);
+    },
+    sendMax: async (row, chat) => {
+      sentMax.push({ chat, body: row.body });
+      return true;
+    },
+  });
+  assert.deepEqual(result, { sent: 3, failed: 0 });
+  assert.deepEqual(sentMax, [{ chat: "m-123", body: "Тревога" }]);
+  assert.deepEqual(telegram, ["555"]);
+  assert.deepEqual(pushes, ["u1"]);
+  assert.deepEqual(marked, [["push_1", "push_only"]]);
+});
+
+test("утром строка MAX без отправителя MAX — сбой, а не Telegram", async () => {
+  const telegram: string[] = [];
+  const marked: Array<[string, string]> = [];
+  const result = await flushDeferredDeliveries(morning, {
+    findDue: async () => [{ id: "max_1", chatId: `${MAX_DEFERRED_CHAT_PREFIX}m-123`, body: "Тревога", userId: "u1" }],
+    sendTelegram: async (row) => {
+      telegram.push(row.chatId);
+      return true;
+    },
+    startPush: () => true,
+    markPushed: async () => {},
+    markFailed: async (id, error) => {
+      marked.push([id, error]);
+    },
+  });
+  assert.deepEqual(result, { sent: 0, failed: 1 });
+  assert.deepEqual(telegram, []);
+  assert.deepEqual(marked, [["max_1", "max not sent"]]);
 });

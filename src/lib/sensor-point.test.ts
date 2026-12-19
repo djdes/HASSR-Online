@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { pickPointSigner, pickSensorDocuments, sensorRowKeys } from "./sensor-point";
+import { readFileSync } from "node:fs";
+
+import { pickPointSigner, pickSensorDocuments, pickSensorSigner, sensorRowKeys } from "./sensor-point";
 
 // Аудит 2026-11-01: показание холодильника точки А уходило в первый
 // попавшийся документ организации (журнал точки Б), подписывал любой
@@ -91,4 +93,34 @@ test("pickPointSigner: наблюдатель и контроль-группа �
   // На точке остались только «смотрящие» — берём пишущего по организации.
   assert.equal(pickPointSigner(users.slice(0, 2).concat(users[3]), "A")?.id, "mgr-b");
   assert.equal(pickPointSigner(users.slice(0, 2), "A"), null);
+});
+
+test("pickSensorSigner: ответственный документа подписывает, если может писать (AC14)", () => {
+  const users = [
+    { id: "chef", role: "manager", buildingIds: ["A"] },
+    { id: "resp", role: "cook", buildingIds: ["A"] },
+  ];
+  assert.equal(pickSensorSigner(users, { responsibleUserId: "resp", buildingId: "A" })?.id, "resp");
+  assert.equal(pickSensorSigner(users, { responsibleUserId: null, buildingId: "A" })?.id, "chef");
+});
+
+test("pickSensorSigner: ответственный «только смотрит», в архиве или не в списке — человек точки", () => {
+  const base = [{ id: "chef", role: "manager", buildingIds: ["A"] }];
+  for (const responsible of [
+    { id: "resp", role: "manager", buildingIds: ["A"], permissionPreset: "observer" },
+    { id: "resp", role: "manager", buildingIds: ["A"], permissionPreset: "control_group" },
+    { id: "resp", role: "cook", buildingIds: ["A"], archivedAt: new Date("2026-12-01") },
+    { id: "resp", role: "cook", buildingIds: ["A"], isActive: false },
+    { id: "resp", role: "cook", buildingIds: ["A"], isRoot: true },
+  ]) {
+    assert.equal(pickSensorSigner([...base, responsible], { responsibleUserId: "resp", buildingId: "A" })?.id, "chef", JSON.stringify(responsible));
+  }
+  // Ответственного нет среди живых сотрудников (выборка без архива) — тоже точка.
+  assert.equal(pickSensorSigner(base, { responsibleUserId: "archived-resp", buildingId: "A" })?.id, "chef");
+});
+
+test("внешний API датчиков: подписант из живых сотрудников через pickSensorSigner", () => {
+  const source = readFileSync("src/app/api/external/sensors/route.ts", "utf8");
+  assert.match(source, /where:\s*\{\s*organizationId:\s*orgId,\s*\.\.\.ORG_SIGNER_WHERE\s*\}/);
+  assert.match(source, /pickSensorSigner\(orgUsers,\s*\{\s*responsibleUserId:\s*doc\.responsibleUserId/);
 });

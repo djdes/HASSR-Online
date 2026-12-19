@@ -81,6 +81,59 @@ test("authenticateApiKey на живой базе", { skip: DB_TEST_SKIP }, asyn
       if (!res.ok) return;
       assert.equal(res.ctx.orgId, second.id);
       assert.notEqual(res.ctx.orgId, org.id);
+      // Как сессия сайта: роль owner, «Роль» и ранг — домашние.
+      assert.equal(res.ctx.actor.role, "owner");
+      assert.equal(res.ctx.actor.homeRole, "manager");
+      assert.equal(res.ctx.actor.permissionPreset, "admin");
+      assert.equal(res.ctx.actor.readOnly, false);
+      assert.equal(res.ctx.canManage, true);
+    });
+
+    await t.test("участник с явной домашней «Ролью» заведующего — та же «Роль» в сети, не «Администратор»", async () => {
+      await fx.db.user.update({ where: { id: member.id }, data: { permissionPreset: "head_chef" } });
+      const res = await authenticateApiKey(bearer(memberKey.secret), { via: "mcp" });
+      assert.equal(res.ok, true);
+      if (!res.ok) return;
+      assert.equal(res.ctx.actor.permissionPreset, "head_chef");
+      assert.equal(res.ctx.actor.admin, false);
+      assert.equal(res.ctx.canManage, true);
+      await fx.db.user.update({ where: { id: member.id }, data: { permissionPreset: null } });
+    });
+
+    await t.test("участника понизили дома до повара → ключ сети 403, домашний ключ — с правами сотрудника", async () => {
+      const homeKey = await fx.makeKey(member.id, org.id);
+      await fx.db.user.update({ where: { id: member.id }, data: { role: "cook" } });
+      const res = await authenticateApiKey(bearer(memberKey.secret), { via: "mcp" });
+      assert.equal(res.ok ? 200 : res.status, 403);
+      assert.match(res.ok ? "" : res.error, /больше не работает в этой организации/);
+      const home = await authenticateApiKey(bearer(homeKey.secret), { via: "mcp" });
+      assert.equal(home.ok, true);
+      assert.equal(home.ok && home.ctx.canManage, false);
+      assert.equal(home.ok && home.ctx.actor.role, "cook");
+      await fx.db.user.update({ where: { id: member.id }, data: { role: "manager" } });
+      assert.equal((await authenticateApiKey(bearer(memberKey.secret), { via: "mcp" })).ok, true);
+    });
+
+    await t.test("ключ мастер-кабинета справочников → 403, даже у руководителя", async () => {
+      const directory = await fx.makeOrg("Мастер-кабинет");
+      await fx.db.organization.update({ where: { id: directory.id }, data: { kind: "directory" } });
+      await fx.db.organizationMember.create({ data: { userId: member.id, organizationId: directory.id, role: "owner" } });
+      const key = await fx.makeKey(member.id, directory.id);
+      const res = await authenticateApiKey(bearer(key.secret), { via: "rest" });
+      assert.equal(res.ok ? 200 : res.status, 403);
+      assert.match(res.ok ? "" : res.error, /мастер-кабинета/);
+    });
+
+    await t.test("наблюдатель: ключ работает только на чтение — canManage = false, actor.readOnly", async () => {
+      const observer = await fx.makeUser(org.id, { role: "cook" });
+      await fx.db.user.update({ where: { id: observer.id }, data: { permissionPreset: "observer" } });
+      const key = await fx.makeKey(observer.id, org.id);
+      const res = await authenticateApiKey(bearer(key.secret), { via: "mcp" });
+      assert.equal(res.ok, true);
+      if (!res.ok) return;
+      assert.equal(res.ctx.canManage, false);
+      assert.equal(res.ctx.actor.readOnly, true);
+      assert.equal(res.ctx.actor.permissionPreset, "observer");
     });
 
     await t.test("участие удалено → 403 «…больше не работает в этой организации.»", async () => {

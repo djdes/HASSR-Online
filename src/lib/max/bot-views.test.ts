@@ -85,6 +85,22 @@ test("manager menu adds summary, reminders and staff connection; no fill without
   assert.deepEqual(callbacks(view), ["sum", "rem", "inv:0", "help", "orgs:0"]);
 });
 
+test("control group menu: summary and reminders, no staff connection", () => {
+  const view = menuView({
+    userName: "Ирина", organizationName: "Кафе", dateLabel: "26.10.2026", canFill: false,
+    fillNote: "Ваша роль только смотрит и проверяет — журналы заполняют сотрудники.", tasks: [], manager: true, canInvite: false, multipleOrganizations: false,
+  });
+  assert.deepEqual(callbacks(view), ["sum", "rem", "help"]);
+  assert.doesNotMatch(view.text, /подключение/);
+  assert.doesNotMatch(helpView(true, false).text, /Подключить сотрудника/);
+  assert.match(helpView(true, false).text, /Сводка за сегодня/);
+  assert.match(helpView(true).text, /Подключить сотрудника/);
+  const summary = summaryView({ organizationName: "К", dateLabel: "d", total: 2, done: 0, rows: [{ name: "Пётр", journals: ["Гигиена"], inMax: false }], canInvite: false });
+  assert.ok(!callbacks(summary).includes("inv:0"));
+  assert.ok(!callbacks(remindConfirmView({ reachable: 0, notInMax: 2, waitMinutes: null, canInvite: false })).includes("inv:0"));
+  assert.ok(callbacks(remindConfirmView({ reachable: 0, notInMax: 2, waitMinutes: null })).includes("inv:0"));
+});
+
 test("all done and no tasks have their own copy", () => {
   const done = menuView({ userName: "А", organizationName: "К", dateLabel: "d", canFill: true, tasks: [{ code: "hygiene", name: "Г", done: true, object: false }], manager: false, multipleOrganizations: false });
   assert.match(done.text, /всё заполнено ✅/);

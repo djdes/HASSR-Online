@@ -1,8 +1,10 @@
 import {
   isMobilePushConfigured,
+  isNotificationSnoozed,
   pushTextFromTelegramHtml,
   sendMobilePushInBackground,
 } from "./mobile-push";
+import { isUrgentKind } from "./quiet-hours";
 
 export type TelegramDeliveryMetadata = {
   organizationId?: string | null;
@@ -354,6 +356,37 @@ export async function routeEmployeeDelivery(
   return { push, telegram: args.telegramChatId ? "send" : "none" };
 }
 
+export type AlertDeliveryDecision =
+  | { action: "send" }
+  | { action: "skip"; reason: "snoozed" }
+  | { action: "defer"; until: Date };
+
+/**
+ * Одно правило доставки тревоги для каждого канала — Telegram, push в
+ * приложение и MAX (AC18): срочное (температура, отклонения, IoT —
+ * `isUrgentKind`) уходит сразу, даже при «Отложить» и в тихие часы;
+ * иначе «Отложить» — не слать, тихие часы — отложить до их конца (не
+ * терять), в остальное время — слать.
+ */
+export function decideAlertDelivery(input: {
+  kind: string | null | undefined;
+  prefs: unknown;
+  now: Date;
+  /** Конец тихих часов человека; null — сейчас не тихо. */
+  quietUntil: Date | null;
+}): AlertDeliveryDecision {
+  if (isUrgentKind(input.kind)) return { action: "send" };
+  if (isNotificationSnoozed(input.prefs, input.now)) return { action: "skip", reason: "snoozed" };
+  if (input.quietUntil) return { action: "defer", until: input.quietUntil };
+  return { action: "send" };
+}
+
+/**
+ * Отложенная строка для MAX: `chatId` = префикс + личный чат MAX. Без
+ * префикса — Telegram, пустой — push в приложение.
+ */
+export const MAX_DEFERRED_CHAT_PREFIX = "max:";
+
 export type DueDeferredRow = { id: string; chatId: string; body: string; userId: string | null };
 
 export type FlushDeferredDeps = {
@@ -363,13 +396,15 @@ export type FlushDeferredDeps = {
   startPush: (userId: string, msg: AppPushMessage) => boolean;
   markPushed: (id: string, at: Date) => Promise<void>;
   markFailed: (id: string, error: string) => Promise<void>;
+  /** Отправить в личный чат MAX и отметить строку; нет — строка MAX помечается сбоем. */
+  sendMax?: (row: DueDeferredRow, maxChatId: string) => Promise<boolean>;
 };
 
 /**
  * Утро после тихих часов: отправить отложенные строки, чьё время пришло.
- * С `chatId` — в Telegram, как раньше. С пустым `chatId` — push в
- * приложение; строка становится `push_only` (её видит проверка повтора)
- * или `failed`, если push не начат.
+ * С `chatId` — в Telegram, как раньше; с префиксом `max:` — в MAX. С
+ * пустым `chatId` — push в приложение; строка становится `push_only`
+ * (её видит проверка повтора) или `failed`, если push не начат.
  */
 export async function flushDeferredDeliveries(
   now: Date,
@@ -379,6 +414,16 @@ export async function flushDeferredDeliveries(
   let sent = 0;
   let failed = 0;
   for (const row of due) {
+    if (row.chatId.startsWith(MAX_DEFERRED_CHAT_PREFIX)) {
+      const maxChatId = row.chatId.slice(MAX_DEFERRED_CHAT_PREFIX.length);
+      if (deps.sendMax && maxChatId && (await deps.sendMax(row, maxChatId))) {
+        sent += 1;
+      } else {
+        if (!deps.sendMax || !maxChatId) await deps.markFailed(row.id, "max not sent");
+        failed += 1;
+      }
+      continue;
+    }
     if (row.chatId) {
       if (await deps.sendTelegram(row)) sent += 1;
       else failed += 1;

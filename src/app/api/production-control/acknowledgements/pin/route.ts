@@ -37,7 +37,8 @@ export async function POST(request: Request) {
   const doc = await ackDocForUser(scope, userId, "ppk");
   if (!doc) return NextResponse.json({ error: "Программа не утверждена или сотрудник не из этого объекта" }, { status: 404 });
 
-  const actor = await resolveQrFillActor({ mode: "pin", organizationId: scope.organizationId, employeeId: userId, pin });
+  // Своё ознакомление — не запись журнала: «только смотрит» тоже подтверждает.
+  const actor = await resolveQrFillActor({ mode: "pin", organizationId: scope.organizationId, employeeId: userId, pin, allowReadOnly: true });
   if (!actor.ok) return NextResponse.json({ error: actor.error }, { status: actor.status });
 
   const mark = await db.ppkAcknowledgement.upsert({

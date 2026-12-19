@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Network } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { sessionHasPermission } from "@/lib/permissions-server";
+import { hasCapability } from "@/lib/permission-presets";
 import { StaffHierarchyClient } from "@/components/settings/staff-hierarchy-client";
 import { PageGuide } from "@/components/ui/page-guide";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -13,8 +13,9 @@ export const dynamic = "force-dynamic";
 export default async function StaffHierarchyPage() {
   const t = await getTranslations("settingsUi.staffHierarchyPage");
   const session = await requireAuth();
-  const hasAccess = await sessionHasPermission(session, "settings.permissions");
-  if (!hasAccess) {
+  // «Иерархию» настраивает «Администратор» (AC15: право `settings.permissions`
+  // снято вместе со страницей «Права доступа»).
+  if (!hasCapability(session.user, "admin.full")) {
     forbidden();
   }
 

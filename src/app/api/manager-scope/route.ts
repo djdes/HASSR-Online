@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getServerSession } from "@/lib/server-session";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { isControlGroupMember } from "@/lib/permission-presets";
+import { hasCapability, isControlGroupMember } from "@/lib/permission-presets";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,8 @@ function controlGroupForbidden(user: { permissionPreset?: string | null; isRoot?
       )
     : null;
 }
+
+const ADMIN_ONLY_ERROR = "Иерархию настраивает администратор";
 
 const VALID_VIEW_MODES = new Set([
   "all",
@@ -76,6 +78,10 @@ export async function POST(req: NextRequest) {
   }
   const controlGroup = controlGroupForbidden(session.user);
   if (controlGroup) return controlGroup;
+  // Меняет «Иерархию» «Администратор» — как и открывает её страницу (AC15).
+  if (!hasCapability(session.user, "admin.full")) {
+    return NextResponse.json({ error: ADMIN_ONLY_ERROR }, { status: 403 });
+  }
 
   const orgId = getActiveOrgId(session);
   const body = (await req.json().catch(() => ({}))) as {
@@ -181,6 +187,10 @@ export async function DELETE(req: NextRequest) {
   }
   const controlGroup = controlGroupForbidden(session.user);
   if (controlGroup) return controlGroup;
+  // Меняет «Иерархию» «Администратор» — как и открывает её страницу (AC15).
+  if (!hasCapability(session.user, "admin.full")) {
+    return NextResponse.json({ error: ADMIN_ONLY_ERROR }, { status: 403 });
+  }
 
   const orgId = getActiveOrgId(session);
   const { searchParams } = new URL(req.url);

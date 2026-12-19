@@ -30,7 +30,6 @@ export const CORE_FULL_SUITE_FILES = new Set([
   "src/lib/db.ts",
   "src/lib/auth.ts",
   "src/lib/auth-helpers.ts",
-  "src/lib/permissions.ts",
   "src/lib/user-roles.ts",
   "src/lib/journal-acl.ts",
 ]);

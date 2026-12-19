@@ -74,3 +74,33 @@ describe("кто пишет notificationPrefs", () => {
     assert.match(bot, /updateNotificationPrefs\(user\.id,/);
   });
 });
+
+describe("настройки уведомлений открыты с любым каналом (AC18)", () => {
+  const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
+
+  it("API отдаёт каналы и canConfigure — не только привязку Telegram", () => {
+    const route = read("src/app/api/notifications/preferences/route.ts");
+    assert.match(route, /connectedNotificationChannels\(/);
+    assert.match(route, /maxIdentity: \{ select: \{ privateChatId: true \} \}/);
+    assert.match(route, /canConfigure: channels\.any/);
+    // Сохранение — по-прежнему только своих настроек, без проверки канала.
+    assert.doesNotMatch(route.slice(route.indexOf("export async function PATCH")), /canConfigure|channels/);
+  });
+
+  it("тумблеры типов закрыты только без каналов, текст — про любой канал", () => {
+    const component = read("src/components/settings/notification-settings.tsx");
+    assert.match(component, /disabled=\{!canConfigure\}/);
+    assert.doesNotMatch(component, /disabled=\{!isLinked\}/);
+    assert.match(component, /t\("typesNoChannel"\)/);
+    assert.doesNotMatch(component, /typesUnlinked/);
+  });
+
+  it("после «Отвязать» тумблеры пересчитываются сразу, без перезагрузки (проверка этапа 2, раунд 2)", () => {
+    const component = read("src/components/settings/notification-settings.tsx");
+    const unlink = component.slice(component.indexOf("async function handleUnlink"));
+    const body = unlink.slice(0, unlink.indexOf("\n  }\n"));
+    assert.match(body, /setIsLinked\(false\)/);
+    assert.match(body, /fetch\("\/api\/notifications\/preferences"\)/);
+    assert.match(body, /setCanConfigure\(/);
+  });
+});

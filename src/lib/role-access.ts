@@ -1,4 +1,4 @@
-import { isObserverMember } from "@/lib/permission-presets";
+import { hasCapability, isObserverMember, isReadOnlyMember } from "@/lib/permission-presets";
 import { isManagementRole } from "@/lib/user-roles";
 
 export type RoleAccessActor = {
@@ -64,6 +64,32 @@ export function hasFullWorkspaceAccess(actor: RoleAccessActor): boolean {
  */
 export function canManageWorkspace(actor: RoleAccessActor & { permissionPreset?: string | null }): boolean {
   return hasFullWorkspaceAccess(actor) && !isObserverMember(actor);
+}
+
+/**
+ * Руководство, которое ведёт кабинет, а не только смотрит: наблюдатель и
+ * контроль-группа — нет (2026-12-18). Одно правило для ключей API, MAX,
+ * бота и Mini App.
+ */
+export function isWorkspaceManager(actor: RoleAccessActor & { permissionPreset?: string | null }): boolean {
+  return hasFullWorkspaceAccess(actor) && !isReadOnlyMember(actor);
+}
+
+/**
+ * «Администратор» организации (определения спецификации 2026-12-18): ROOT
+ * (и ROOT в «Войти»), партнёр с правкой в кабинете клиента или «Роль»
+ * «Администратор» без режима «только смотрит». Партнёр на просмотр — нет.
+ */
+export function canAdministerOrganization(
+  actor: RoleAccessActor & {
+    permissionPreset?: string | null;
+    orgPresetOverrides?: Record<string, string[]> | null;
+    partnerAccess?: { level?: string | null } | null;
+  }
+): boolean {
+  if (actor.isRoot === true) return true;
+  if (actor.partnerAccess) return actor.partnerAccess.level === "edit";
+  return hasCapability(actor, "admin.full") && !isReadOnlyMember(actor);
 }
 
 export function canAccessWebPath(

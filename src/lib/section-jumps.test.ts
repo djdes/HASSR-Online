@@ -39,7 +39,6 @@ test("пустые списки выбора ведут в раздел: общ�
     ["components/settings/position-staff-visibility-client.tsx", "staff"],
     ["components/settings/staff-hierarchy-client.tsx", "staff"],
     ["components/settings/schedule-editor.tsx", "staff"],
-    ["components/settings/permissions-editor.tsx", "positions"],
     ["components/settings/journal-responsibles-client.tsx", "staff"],
     ["app/(dashboard)/settings/journals/journals-settings-client.tsx", "positions"],
     ["app/(dashboard)/settings/integrations/tasksflow/tasksflow-settings-client.tsx", "staff"],

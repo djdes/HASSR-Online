@@ -48,3 +48,38 @@ test("схема fill_journal_cells содержит описание поля d
   assert.ok(schema.properties.documentId.description);
   assert.ok((findTool("fill_journal_cells")!.description ?? "").length > 20);
 });
+
+test("add_employee: наблюдатель и контроль-группа → 403 «только смотрите» до любых запросов к базе", async () => {
+  const { STAFF_TARGET_ERRORS } = await import("@/lib/staff-target-guard");
+  const { addEmployeeTool } = await import("./staff-tools");
+  for (const permissionPreset of ["observer", "control_group"]) {
+    const res = await addEmployeeTool.handler(
+      { fullName: "Иванова Анна", jobPositionId: "position-1" },
+      {
+        keyId: "key1",
+        keyName: "Ассистент",
+        access: "write",
+        via: "mcp",
+        orgId: "org1",
+        orgName: "Кафе",
+        timezone: "Europe/Moscow",
+        // Старая роль руководителя не открывает найм: «Роль» только смотрит.
+        actor: {
+          id: "u1",
+          role: "manager",
+          isRoot: false,
+          name: "Анна",
+          permissionPreset,
+          homeRole: "manager",
+          readOnly: true,
+          managesWorkspace: false,
+          admin: false,
+        },
+        canManage: true,
+        locale: "ru",
+        baseUrl: "https://wesetup.ru",
+      }
+    );
+    assert.deepEqual(res, { ok: false, status: 403, error: STAFF_TARGET_ERRORS.read_only }, permissionPreset);
+  }
+});

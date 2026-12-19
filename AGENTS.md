@@ -142,7 +142,8 @@ Wesetup.ru/
 | `email.ts` | Nodemailer wrappers (verification, invite, welcome, alerts) |
 | `telegram.ts` | Telegram message sending with retry, dedupe, and `TelegramLog` |
 | `pdf.ts` | jsPDF document generation helpers |
-| `permissions.ts` | Permission codes and role-to-permission mapping |
+| `permission-presets.ts` | «Роль» (permission presets), capabilities, read-only rules |
+| `effective-actor.ts` | One «who acts and what may they do» for API keys, MAX, bot, Mini App |
 | `user-roles.ts` | Role normalization helpers |
 | `invite-tokens.ts` | 32-byte base64url invite tokens with SHA-256 hashing |
 | `registration.ts` | 6-digit email verification code logic |
@@ -231,7 +232,7 @@ npm test                 # raw full suite via tsx over src/**/*.test.ts (do NOT 
 - **Unit tests**: Co-located as `*.test.ts` under `src/` (including `.server.ts` / `.client.tsx` sibling mapping to `*.test.ts`). Node.js built-in `node:test` / `assert`, run through `tsx`.
 - **Smart targeted gate (`scripts/test-changed.mjs`, `npm run test:changed` / `npm run test:gate`)**:
   - For normal fixes and features (≤ 25 changed code files and no core files touched), `npm run test:changed` and `npm run test:gate` inspect `git diff`, select changed `*.test.ts`, co-located `*.test.ts` (stripping `.server`/`.client`), and 1-hop reverse-import tests across `src/`, completing in **3–15 seconds** instead of 15 minutes.
-  - **Auto-escalation to full suite (`mode=full`)**: Automatically runs all 904+ test files when `TEST_FULL=1` / `--full` is passed, `[full-tests]` is in the commit message, `> 25` code files changed, or core files are modified (`package-lock.json`, `prisma/schema.prisma`, `tsconfig*.json`, `tests/.legacy-failures.txt`, `src/lib/db.ts`, `src/lib/auth.ts`, `src/lib/auth-helpers.ts`, `src/lib/permissions.ts`, `src/lib/user-roles.ts`, `src/lib/journal-acl.ts`).
+  - **Auto-escalation to full suite (`mode=full`)**: Automatically runs all 904+ test files when `TEST_FULL=1` / `--full` is passed, `[full-tests]` is in the commit message, `> 25` code files changed, or core files are modified (`package-lock.json`, `prisma/schema.prisma`, `tsconfig*.json`, `tests/.legacy-failures.txt`, `src/lib/db.ts`, `src/lib/auth.ts`, `src/lib/auth-helpers.ts`, `src/lib/user-roles.ts`, `src/lib/journal-acl.ts`).
 - **Git hooks**: `pre-commit` runs `scripts/check-secrets.sh` and `scripts/test-related.sh` (`node scripts/test-changed.mjs --staged`, seconds); `pre-push` is a fast no-op (`exit 0`). Do not bypass hooks with `--no-verify`; a failing test must be fixed, not skipped.
 - **Smoke tests**: `scripts/test-bot-wizard.ts` validates the Telegram bot registration wizard end-to-end.
 - **Screenshot capture**: `scripts/capture-screenshots.ts` for visual regression evidence.

@@ -21,6 +21,7 @@ import {
   buildMiniShellCookie,
   hasMiniShellCookie,
   isMiniPath,
+  reloadWhenLoaded,
   shouldDropMiniShell,
   shouldSetMiniShell,
 } from "@/lib/mini-shell-cookie";
@@ -154,8 +155,11 @@ export function MiniTelegramRuntime({ homeHref }: { homeHref: string }) {
       if (!present) return;
       document.cookie = buildMiniShellClearCookie(secure);
       // Хром страницы рисует сервер — без перезагрузки человек остался
-      // бы в мобильной оболочке до следующего полного захода.
-      window.location.reload();
+      // бы в мобильной оболочке до следующего полного захода. Ждём конца
+      // загрузки документа: перезагрузка посреди потока (`/reports`) роняла
+      // React с ошибкой #419 (P2-K). Отмену из эффекта не возвращаем: кука
+      // уже снята, и повторный проход эффекта перезагрузку не поставит.
+      reloadWhenLoaded(document, window);
       return;
     }
     if (shouldSetMiniShell(env) && !present) {

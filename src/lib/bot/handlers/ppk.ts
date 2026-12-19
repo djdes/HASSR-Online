@@ -3,13 +3,12 @@ import { createTranslator } from "use-intl/core";
 import { db } from "@/lib/db";
 import { recordAuditLog } from "@/lib/audit-log";
 import { botCallbackRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { isObserverMember } from "@/lib/permission-presets";
+import { botRightsFor } from "@/lib/bot/manager-command-access";
 import { resolveLocale } from "@/i18n/locales";
 import { loadMessages } from "@/i18n/messages";
 import { markPlanDone, moscowToday, nextDueAfterDone } from "@/lib/ppk/plan-done";
 import { PPK_RECORD_SCHEMAS, type LabPlanItem, type PestPlanItem } from "@/lib/ppk/records";
-import { resolveLinkedUser } from "./staff-tools";
+import { resolveLinkedTelegramUser } from "@/lib/bot/linked-user";
 import { computePointScopeForUserId } from "@/lib/point-scope.server";
 
 /** YYYY-MM-DD → ДД.ММ.ГГГГ. */
@@ -29,7 +28,7 @@ export function registerPpkHandlers(composer: Composer<Context>) {
     if (!fromId) return;
     const recordId = ctx.match[1];
 
-    const user = await resolveLinkedUser(fromId);
+    const user = await resolveLinkedTelegramUser(fromId);
     const locale = resolveLocale({
       authenticated: Boolean(user),
       userLocale: user?.locale,
@@ -48,8 +47,9 @@ export function registerPpkHandlers(composer: Composer<Context>) {
       return;
     }
 
-    // «Наблюдатель» только смотрит (2026-12-16).
-    const found = hasFullWorkspaceAccess(user) && !isObserverMember(user)
+    // По «Роли» (2026-12-18): руководство, которое ведёт кабинет. «Наблюдатель»
+    // и «Контроль-группа» только смотрят; галка настроек прав не даёт.
+    const found = botRightsFor(user).managesWorkspace
       ? await db.ppkRecord.findFirst({
           where: { id: recordId, organizationId: user.organizationId, block: { in: ["lab-plan", "pest-plan"] } },
           select: { id: true, block: true, data: true, buildingId: true },

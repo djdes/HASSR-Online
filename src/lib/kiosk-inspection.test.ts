@@ -10,3 +10,11 @@ test("проверку с планшета открывает руководст
   assert.equal(canOpenInspectionFromKiosk({ role: "cook" }), false);
   assert.equal(canOpenInspectionFromKiosk({ role: "cook", canManageSettings: false }), false);
 });
+
+test("«только смотрит» не открывает проверку с планшета, даже с руководящей ролью в базе (AC14)", () => {
+  assert.equal(canOpenInspectionFromKiosk({ role: "owner", permissionPreset: "observer" }), false);
+  assert.equal(canOpenInspectionFromKiosk({ role: "manager", permissionPreset: "control_group" }), false);
+  assert.equal(canOpenInspectionFromKiosk({ role: "cook", canManageSettings: true, permissionPreset: "observer" }), false);
+  assert.equal(canOpenInspectionFromKiosk({ role: "manager", permissionPreset: "admin" }), true);
+  assert.equal(canOpenInspectionFromKiosk({ role: "cook", isRoot: true, permissionPreset: "observer" }), true);
+});

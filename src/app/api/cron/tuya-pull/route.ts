@@ -9,7 +9,8 @@ import { checkCronSecret } from "@/lib/cron-auth";
 import { getDeviceTemperature } from "@/lib/tuya";
 import { maybeCreateRealtimeCapa } from "@/lib/iot-violation-capa";
 import { buildingWhere } from "@/lib/building-scope";
-import { pickPointSigner, pickSensorDocuments, sensorRowKeys } from "@/lib/sensor-point";
+import { pickSensorDocuments, pickSensorSigner, sensorRowKeys } from "@/lib/sensor-point";
+import { ORG_SIGNER_WHERE } from "@/lib/journal-roster";
 import { hasPlanFeature } from "@/lib/billing.server";
 import { loadOrgJournalOverrides, withOrgJournalOverride, type OrgJournalOverride } from "@/lib/org-journal-settings";
 import { lockedOrganizationIds } from "@/lib/org-trial.server";
@@ -154,17 +155,15 @@ async function handle(request: Request) {
   ): Promise<string | null> => {
     let users = usersByOrg.get(orgId);
     if (!users) {
+      // Только живые сотрудники: активные, не в архиве, не ROOT — как в API датчиков.
       users = await db.user.findMany({
-        where: { organizationId: orgId, isActive: true },
+        where: { organizationId: orgId, ...ORG_SIGNER_WHERE },
         select: { id: true, role: true, name: true, email: true, buildingIds: true, isRoot: true, permissionPreset: true },
       });
       usersByOrg.set(orgId, users);
     }
-    if (responsibleUserId) {
-      const matched = users.find((u) => u.id === responsibleUserId);
-      if (matched) return matched.id;
-    }
-    return pickPointSigner(users, buildingId)?.id ?? null;
+    // Ответственный в архиве или «только смотрит» — подписывает человек точки.
+    return pickSensorSigner(users, { responsibleUserId, buildingId })?.id ?? null;
   };
   // IoT-датчики — возможность «Премиума» (и пробного): без неё не опрашиваем.
   const connectByOrg = new Map<string, boolean>();

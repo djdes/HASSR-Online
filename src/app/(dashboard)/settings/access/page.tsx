@@ -6,7 +6,6 @@ import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { ALL_PRESETS, hasCapability, presetCapabilitiesFor } from "@/lib/permission-presets";
 import { resolveObserverSections } from "@/lib/observer-access";
-import { sessionHasPermission } from "@/lib/permissions-server";
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { positionCategoryOf } from "@/lib/staffing";
 import {
@@ -19,6 +18,8 @@ import {
 import { isManagementRole } from "@/lib/user-roles";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { AccessPageClient } from "@/components/staff/access-page-client";
+import { MasterCabinetAccessCard } from "@/components/settings/master-cabinet-access-card";
+import { listAccountCabinetsAccess } from "@/lib/master-cabinet-access";
 import { pointScopeForUser, scopeBuildingIds } from "@/lib/building-scope";
 
 export const dynamic = "force-dynamic";
@@ -28,8 +29,9 @@ export const dynamic = "force-dynamic";
  * прав и кто их получает, набор у каждого сотрудника, какие разделы меню он
  * видит, сводка по журналам и видимости коллег. Подробные редакторы —
  * прежние страницы (`/settings/journal-access`, `/settings/journals-by-position`,
- * `/settings/role-presets`, `/settings/permissions`): ссылки на них — с теми
- * же правами, что у самих страниц.
+ * `/settings/role-presets`): ссылки на них — с теми же правами, что у самих
+ * страниц. Права задаёт «Роль»; старая страница «Права доступа» снята (AC15),
+ * её блок «Мастер-кабинеты» — здесь.
  */
 export default async function AccessPage() {
   const session = await requireAuth();
@@ -37,8 +39,12 @@ export default async function AccessPage() {
   const organizationId = getActiveOrgId(session);
   // Набор человеку и «Настроить наборы» — администратору (как API и /settings/role-presets).
   const canChangePresets = hasCapability(session.user, "admin.full");
-  // «Права доступа» пускают по праву из БД — блок с ссылкой показываем так же.
-  const showPermissions = await sessionHasPermission(session, "settings.permissions");
+  // «Мастер-кабинеты» — доступом управляет владелец аккаунта, и только
+  // «Администратор» (блок переехал со снятой страницы «Права доступа», AC15).
+  const ownedAccount = canChangePresets
+    ? await db.account.findUnique({ where: { ownerUserId: session.user.id }, select: { id: true } })
+    : null;
+  const cabinetsAccess = ownedAccount ? await listAccountCabinetsAccess(session.user.id).catch(() => null) : null;
 
   const activeCodes = ACTIVE_JOURNAL_CATALOG.map((journal) => journal.code);
   const [organization, positions, users, journalGrants, checklistRows] = await Promise.all([
@@ -75,10 +81,9 @@ export default async function AccessPage() {
         observerSections: true,
         positionTitle: true,
         journalAccessMigrated: true,
-        permissionsJson: true,
         buildingIds: true,
         managedBuildingIds: true,
-        jobPosition: { select: { name: true, categoryKey: true, permissionsJson: true } },
+        jobPosition: { select: { name: true, categoryKey: true } },
       },
     }),
     // Как на «Должность × журнал»: считаются только журналы из каталога.
@@ -131,12 +136,6 @@ export default async function AccessPage() {
           role: user.role,
           permissionPreset: user.permissionPreset,
           checklistAcl: { migrated: user.journalAccessMigrated, row: checklistByUser.get(user.id) },
-          permissionActor: {
-            userPermissionsJson: user.permissionsJson,
-            positionPermissionsJson: user.jobPosition?.permissionsJson ?? null,
-            positionCategoryKey: user.jobPosition?.categoryKey ?? null,
-            fallbackCategoryKey: isManagementRole(user.role) ? "management" : "staff",
-          },
           observerSections: resolveObserverSections(user.observerSections, organization?.observerSections),
           pointScope: pointScopeForUser({
             enabled: organization?.perLocationJournals === true,
@@ -156,37 +155,39 @@ export default async function AccessPage() {
 
   return (
     <DomainMessagesBoundary namespaces={["staffPages", "staffManagement", "productionControl"]}>
-      <AccessPageClient
-        canChangePresets={canChangePresets}
-        showPermissions={showPermissions}
-        sections={[...ACCESS_SECTIONS]}
-        presets={ALL_PRESETS.map((preset) => ({
-          value: preset,
-          capabilities: presetCapabilitiesFor(preset, overrides),
-          holders: holders[preset],
-          sections: presetSections(preset, overrides, resolveObserverSections(null, organization?.observerSections)),
-        }))}
-        people={people}
-        journals={{
-          total: activeCodes.length,
-          // Сотрудники с личным списком журналов (руководство видит все журналы).
-          personal: users.filter((user) => user.journalAccessMigrated && !isManagementRole(user.role)).length,
-          positions: positions.map((position) => ({
-            id: position.id,
-            name: position.name,
-            categoryKey: positionCategoryOf(position.categoryKey),
-            people: position._count.users,
-            journals: grantsByPosition.get(position.id) ?? 0,
-            auto: isPositionJournalsAuto(position.journalsAuto, grantsByPosition.get(position.id) ?? 0),
-          })),
-        }}
-        visibility={{
-          total: positions.length,
-          configured: positions
-            .filter((position) => position.visibleUserIds.length > 0)
-            .map((position) => ({ id: position.id, name: position.name, sees: position.visibleUserIds.length })),
-        }}
-      />
+      <div className="space-y-4">
+        <AccessPageClient
+          canChangePresets={canChangePresets}
+          sections={[...ACCESS_SECTIONS]}
+          presets={ALL_PRESETS.map((preset) => ({
+            value: preset,
+            capabilities: presetCapabilitiesFor(preset, overrides),
+            holders: holders[preset],
+            sections: presetSections(preset, overrides, resolveObserverSections(null, organization?.observerSections)),
+          }))}
+          people={people}
+          journals={{
+            total: activeCodes.length,
+            // Сотрудники с личным списком журналов (руководство видит все журналы).
+            personal: users.filter((user) => user.journalAccessMigrated && !isManagementRole(user.role)).length,
+            positions: positions.map((position) => ({
+              id: position.id,
+              name: position.name,
+              categoryKey: positionCategoryOf(position.categoryKey),
+              people: position._count.users,
+              journals: grantsByPosition.get(position.id) ?? 0,
+              auto: isPositionJournalsAuto(position.journalsAuto, grantsByPosition.get(position.id) ?? 0),
+            })),
+          }}
+          visibility={{
+            total: positions.length,
+            configured: positions
+              .filter((position) => position.visibleUserIds.length > 0)
+              .map((position) => ({ id: position.id, name: position.name, sees: position.visibleUserIds.length })),
+          }}
+        />
+        {cabinetsAccess ? <MasterCabinetAccessCard initial={cabinetsAccess} /> : null}
+      </div>
     </DomainMessagesBoundary>
   );
 }

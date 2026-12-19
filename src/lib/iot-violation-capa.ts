@@ -110,7 +110,11 @@ export async function maybeCreateRealtimeCapa(args: {
     `Длительность ${Math.round(gapMin)} мин.\n` +
     `Тикет: /capa/${ticket.id}`;
   // Тревога точки оборудования — её руководителям и офису (фаза 3 «Офис и точки»).
-  await notifyOrganization(args.organizationId, message, ["owner"], undefined, undefined, { buildingId });
+  // Срочная (AC18): ни «Отложить», ни тихие часы её не держат.
+  await notifyOrganization(args.organizationId, message, ["owner"], undefined, undefined, {
+    buildingId,
+    kind: "temperature.iot-violation",
+  });
 
   return { created: true, ticketId: ticket.id };
 }

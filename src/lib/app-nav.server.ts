@@ -3,8 +3,6 @@ import type { Session } from "next-auth";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { customSectionNameByHref, type CustomNames } from "@/lib/custom-names";
 import { hasJournalAccess } from "@/lib/journal-acl";
-import { sessionHasPermission } from "@/lib/permissions-server";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { loadBuildingContext } from "@/lib/active-building";
 import { journalsPointMode } from "@/lib/building-scope";
@@ -86,17 +84,13 @@ type NavUser = NavActor & { id: string; role: string; isRoot: boolean };
 export async function loadNavFacts(session: Session): Promise<NavFacts> {
   const user = session.user;
   const checklists = await hasJournalAccess(user, CHECKLIST_CODE).catch(() => false);
-  // Лишний запрос в БД — только руководству: остальным карточки прав закрыты.
-  const settingsPermissions = hasFullWorkspaceAccess(user)
-    ? await sessionHasPermission(session, "settings.permissions").catch(() => false)
-    : false;
   // Выбранная в шапке точка: торговая — «Журналы» в режиме точки.
   const journalsPointModeOn = await loadBuildingContext(session)
     .then(journalsPointMode)
     .catch(() => false);
   // «Сеть»: владелец аккаунта с двумя организациями и больше (один запрос, только руководству).
   const accountNetwork = await loadAccountNetworkFact(session).catch(() => false);
-  return { checklists, settingsPermissions, journalsPointMode: journalsPointModeOn, accountNetwork };
+  return { checklists, journalsPointMode: journalsPointModeOn, accountNetwork };
 }
 
 export async function buildNavModel(input: {
