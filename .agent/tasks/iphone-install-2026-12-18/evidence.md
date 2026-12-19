@@ -17,8 +17,8 @@
 | AC7 | PASS | `/download/ios` → 307 `/iphone` (с cookie en → `/en/iphone`, uz → `/uz/iphone`), `no-store`, вне публичного кэша; страж `relative-redirect` без исключений |
 | AC8 | PASS | Новые ключи во всех трёх словарях, в en/uz кириллицы нет, `i18n:types` без изменений после правки, `i18n:check` 109/109 |
 | AC9 | PASS | Один акцент; карточки — заливка на тонированном фоне без рамок, кнопки без свечения (проверено по вычисленным стилям); тёмная тема; 320 px без горизонтальной прокрутки, значки макета «Домой» квадратные, подпись в одну строку (F3) |
-| AC10 | PASS локально / CI — после мерджа в `master` | До замечаний: `npm run typecheck` 0, `npm run test:gate` (полный прогон) 9882/0, целевые 132/132. После правок и слияния с `master`: `npm run typecheck` 0, `npm run test:gate` (полный прогон) 9926/0, целевые 103/103, `i18n:check` 109/109. У PR проверок нет: путь-фильтры pull_request не задевают эти файлы, первый прогон CI — `deploy.yml` на пуш в `master` |
-| AC11 | ждёт выкатки | — |
+| AC10 | PASS | Локально до и после замечаний: `npm run typecheck` 0, `npm run test:gate` (полный прогон) 9926/0, целевые 103/103, `i18n:check` 109/109. CI на пуше в `master` (`bdbfe52aa`, прогон 50411326852): «Type-check & Targeted tests» и «Full Tests 1/4…4/4» — success |
+| AC11 | PASS | Прод отдаёт `bdbfe52aa`; `/iphone`, `/en/iphone`, `/uz/iphone` 200 с тегами установки; QR → `https://wesetup.ru/iphone` (en/uz — свои); `/download/ios` 307; `IPHONE` 404; в sitemap нет; 14 браузерных сценариев и окно QR на лендинге — без замечаний |
 
 ## AC1 — особый адрес
 
@@ -106,4 +106,17 @@
 
 ## AC11 — прод
 
-Ждёт мерджа в `master` и выкатки.
+PR djdes/HASSR-Online#615 влит в `master` сквошем (`bdbfe52aa`); выкатка — прогон `deploy.yml` 50411326852, все задания success (`raw/prod/extra-checks.md`). `https://wesetup.ru/api/build-info` → `fullBuildId` `bdbfe52aa27b6ada258a1226b9c586dfbb02e1de`.
+
+Проверено 2026-12-19 на `https://wesetup.ru` теми же скриптами, что и на dev (через curl с повторами: прокси сессии рвёт соединения):
+
+- **HTTP** — `python3 raw/web/http-check.py https://wesetup.ru raw/prod/http` → `problems: []` (`raw/prod/http/http-results.json`):
+  - `/iphone`, `/en/iphone`, `/uz/iphone` → 200, `lang` ru/en/uz, `noindex, follow`, `public, max-age=0, s-maxage=60`, манифест на языке страницы, `apple-mobile-web-app-capable=yes`, заголовок «WeSetup», `black-translucent`, `apple-touch-icon`, 13 заставок, скрипт первым в корне;
+  - `/api/app-qr/iphone?locale=ru|en|uz` → SVG 200, декодируется в `https://wesetup.ru/iphone`, `https://wesetup.ru/en/iphone`, `https://wesetup.ru/uz/iphone`; `/api/app-qr/IPHONE` → 404;
+  - `/download/ios` → 307 `/iphone` (cookie en → `/en/iphone`, uz → `/uz/iphone`), `no-store`;
+  - `sitemap.xml` без `iphone`.
+- **Браузер** — `VIA_CURL=1 node raw/web/iphone-browser.js https://wesetup.ru raw/prod/browser` → `problems: []` (`raw/prod/browser/results.json`): Safari 18 и 26, iPad, Chrome iOS и Telegram (плашка «Откройте в Safari»), Android, компьютер (QR), тёмная тема, 320 px, en, uz; запуск с экрана «Домой» → `/mini?src=pwa`, приложение WeSetup → `/mini`; на лендинге ссылка «iPhone» и вкладка «iPhone» в окне QR (адрес `wesetup.ru/iphone`, строка «Как приложение»), на вкладке APK строка про автообновление на месте. Через прокси дважды не дошли `/apple-icon.png` и предзагрузка `/privacy` — сам значок проверен отдельно: 200, PNG 180×180 без прозрачности (`raw/prod/extra-checks.md`).
+- **QR в окне на лендинге** — код со снимка прода распознан `jsqr`: `https://wesetup.ru/iphone` (`raw/prod/extra-checks.md`).
+- **F3 на проде** — `VIA_CURL=1 node raw/web/f3-measure.js https://wesetup.ru` (`raw/prod/f3-measure.json`): 320 px — значок и слоты 47,1×47,1, подпись в одну строку, прокрутки нет; 360/390 px — 52×52.
+
+Правки проверочных скриптов при проверке прода: `http-check.py` пропускает строку прокси `HTTP/1.1 200 Connection Established` перед ответом сайта (без этого 307 читался как 200, а обрыв — как ответ); `f3-measure.js` получил режим `VIA_CURL` и ждёт применения CSS страницы (первый замер без него попал на недогруженный файл стилей и показал чужую раскладку).
