@@ -352,6 +352,10 @@ function TimesheetImportDialog({ organizationId, onClose,direct,scoped }: {scope
           const target = rowTarget(monthIndex, rowIndex);
           if (!selected(row,target.userId)|| !validDays(row,state).length || (!target.userId && !target.create)) return [];
           const days = Object.fromEntries(validDays(row, state).map((day) => [day, row.days[day]]));
+          // Приход явки — для «Журналов по явкам iiko» (отметка с временем).
+          const starts = row.starts
+            ? Object.fromEntries(Object.entries(row.starts).filter(([day]) => day in days))
+            : undefined;
           return [
             {
               name: row.name,
@@ -360,6 +364,7 @@ function TimesheetImportDialog({ organizationId, onClose,direct,scoped }: {scope
               userId: target.userId,
               create: target.create,
               days,
+              ...(starts && Object.keys(starts).length > 0 ? { starts } : {}),
             },
           ];
         }),

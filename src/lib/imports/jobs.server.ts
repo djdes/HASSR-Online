@@ -8,6 +8,7 @@ import { assertPublicServerUrl } from "@/lib/supply/safe-url";
 import { createIikoClient } from "@/lib/supply/iiko";
 import type { IikoStoredCredentials } from "@/lib/supply/connections";
 import { automaticPeople } from "./automatic.server";
+import { fillStaffJournalsFromAttendance } from "@/lib/attendance-journal-fill.server";
 import { withDirectory } from "./directory";
 import { recordImport } from "./history.server";
 import { type Channel, type Filters, channels, disabled, due, filters, range } from "./options";
@@ -125,6 +126,13 @@ export async function launch(
             automaticPeople(withDirectory(s, organizationId, c.credentialsEnc), c, feed, period.from, today),
           );
           task.phase = "saved";
+          // «Журналы по явкам iiko»: открывшие явку сразу отмечены в гигиене и
+          // журнале здоровья. Сбой заполнения не делает загрузку неудачной.
+          if (feed === "attendance") {
+            await fillStaffJournalsFromAttendance(organizationId).catch((error) =>
+              console.error("[imports] attendance journals", error instanceof Error ? error.name : "error"),
+            );
+          }
         } else {
           const options = filter ?? filters.parse({ ...period, feed });
           const plan = !client
@@ -169,6 +177,22 @@ export async function launch(
     }
     return task.phase === "saved";
   };
+}
+
+/**
+ * «Журналы по явкам iiko» в спецрежиме: явки должны приходить в течение
+ * дня. Если iiko подключена, а автозагрузка явок выключена — включаем её
+ * каждые 30 минут (чаще расписание не бывает). Нет iiko — false.
+ */
+export async function ensureAttendanceSchedule(organizationId: string): Promise<boolean> {
+  const c = await currentConnection(organizationId);
+  if (!c) return false;
+  const config = await configuration(c);
+  if (config.minutes.attendance > 0) return true;
+  const key = scheduleKey(c);
+  const value = JSON.stringify({ ...config, minutes: { ...config.minutes, attendance: 30 } });
+  await db.platformSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  return true;
 }
 
 let running = false;

@@ -1,0 +1,1 @@
+{"task":"iiko-attendance-journal","verdict":"PASS","checks":{"typecheck":"pass","targeted_tests":"pass (attendance-journal*, journal-controls, special-mode-past-days, imports, hygiene-v2, inspection-pages)","full_suite":"10114 pass; unrelated CRLF noise failures"}}

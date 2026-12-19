@@ -552,7 +552,8 @@ export function normalizeHygieneEntryData(data: unknown): HygieneEntryData {
 }
 
 /** Поля отметки по QR и допуска, которые переживают правку таблицы. */
-const HYGIENE_QR_KEYS = ["confirmations", "confirmedAt", "source", "verification", "editedById", "editedByName"] as const;
+// `positions` — должности явки iiko дня («Журналы по явкам», 2026-12-19).
+const HYGIENE_QR_KEYS = ["confirmations", "confirmedAt", "source", "verification", "editedById", "editedByName", "positions"] as const;
 
 type HygieneRowPattern = Array<{
   from: number;

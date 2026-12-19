@@ -60,6 +60,7 @@ import { AcceptanceDocumentClient } from "@/components/journals/acceptance-docum
 import { SanitationDayDocumentClient } from "@/components/journals/sanitation-day-document-client";
 import { HealthDocumentClient } from "@/components/journals/health-document-client";
 import { HygieneDocumentClient } from "@/components/journals/hygiene-document-client";
+import { withAttendancePositions } from "@/lib/attendance-journal";
 import { JournalOrderScansPanel } from "@/components/journals/journal-order-scans-panel";
 import { supportsOrderScans } from "@/lib/journal-order-scans";
 import { canManageOrderScans, listOrderScans } from "@/lib/journal-order-scans-db";
@@ -601,6 +602,10 @@ async function JournalDocumentBody({
         new Set(staffRowsTargets.filter((id): id is string => Boolean(id))),
       )
     : document.entries;
+  // «Журналы по явкам iiko»: должность строки — должности явок периода
+  // (обе, если сотрудник открывал смены на двух), иначе карточка.
+  const staffJournalEmployees = withAttendancePositions(enrichedEmployees, staffEntries);
+  const staffJournalInactive = withAttendancePositions(inactiveEmployees, staffEntries);
   /** Ростер + уволенные: только для рендера ФИО и должностей. */
   const displayEmployees = [
     ...rosterEmployees,
@@ -702,9 +707,9 @@ async function JournalDocumentBody({
           responsibleName={null}
           status={document.status}
           autoFill={document.autoFill}
-          employees={enrichedEmployees}
+          employees={staffJournalEmployees}
           addableEmployees={addableEmployees}
-          inactiveEmployees={inactiveEmployees}
+          inactiveEmployees={staffJournalInactive}
           initialEntries={staffEntries.map((entry) => ({
             employeeId: entry.employeeId,
             date: toDateKey(entry.date),
@@ -739,9 +744,9 @@ async function JournalDocumentBody({
         responsibleUserId={document.responsibleUserId}
         status={document.status}
         autoFill={document.autoFill}
-        employees={enrichedEmployees}
+        employees={staffJournalEmployees}
         addableEmployees={addableEmployees}
-        inactiveEmployees={inactiveEmployees}
+        inactiveEmployees={staffJournalInactive}
         printEmptyRows={
           document.config &&
           typeof document.config === "object" &&

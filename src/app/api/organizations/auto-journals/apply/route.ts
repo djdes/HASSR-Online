@@ -1,5 +1,5 @@
 import { getJournalControls, rejectJournalAutomation } from "@/lib/journal-controls.server";
-import { automationOn } from "@/lib/journal-controls";
+import { attendanceFillOn, automationOn } from "@/lib/journal-controls";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getServerSession } from "@/lib/server-session";
@@ -129,6 +129,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const todayStart = resolveDayStart(org?.timezone ?? null, now);
   const todayKey = toDateKey(todayStart);
+  const attendanceMode = attendanceFillOn(await getJournalControls(organizationId));
 
   const documents = await db.journalDocument.findMany({
     where: {
@@ -204,6 +205,7 @@ export async function POST(request: Request) {
       dateKeys,
       employeeIds,
       users,
+      attendance: attendanceMode ? { todayKey, buildingId: document.buildingId } : undefined,
     });
     created += result.created;
     updated += result.updated;

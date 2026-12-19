@@ -2044,6 +2044,12 @@ model StaffShift {
   /// Часы из табеля (если были).
   hours          Float?
   source         String    @default("timesheet")
+  /// Должности, на которые в этот день открыты явки (iiko / выгрузка
+  /// «Явки»), по порядку. Журналы по явкам пишут их в отметку дня
+  /// (2026-12-19). Пусто — табель без должностей.
+  positions      String[]  @default([])
+  /// «ЧЧ:ММ» самой ранней явки дня — время сервера iiko, без поясов.
+  startTime      String?
   createdAt      DateTime  @default(now())
 
   @@unique([userId, buildingId, date])

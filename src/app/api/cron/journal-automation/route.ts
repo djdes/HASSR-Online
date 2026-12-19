@@ -1,5 +1,5 @@
 import { getJournalControls } from "@/lib/journal-controls.server";
-import { automationOn } from "@/lib/journal-controls";
+import { attendanceFillOn, automationOn } from "@/lib/journal-controls";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { documentBuildingTargets } from "@/lib/active-building";
@@ -243,6 +243,9 @@ async function runForOrganization(
         employeeIds: staffIds,
         // Подписант по умолчанию — из людей точки документа, не чужой точки.
         users: employees.filter((employee) => worksAtBuilding(employee, document.buildingId)),
+        // «Журналы по явкам iiko»: утром на сегодня кадровые журналы ждут
+        // явок, а не отмечают всех по графику.
+        attendance: attendanceFillOn(controls) ? { todayKey, buildingId: document.buildingId } : undefined,
       });
       result.entriesCreated += filled.created;
       result.entriesUpdated += filled.updated;

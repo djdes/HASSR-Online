@@ -2182,6 +2182,10 @@
         "pastDays": {
           "title": "Editing past days",
           "hint": "Employees can add and correct their own entries for past days; managers can also edit days filled by automation. Without this tick past days are closed; future days are always closed."
+        },
+        "attendanceFill": {
+          "title": "Journals from iiko attendance",
+          "hint": "The hygiene and health journals are filled from attendance opened in iiko: whoever opens a shift is marked healthy in the attendance position, a past day without attendance is a day off. Works together with “Journal autofill”; attendance is loaded every 30 minutes."
         }
       },
       "dialogTitle": "What to turn on in journals",

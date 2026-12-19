@@ -8,6 +8,7 @@ import type { IikoSession } from "@/lib/supply/iiko";
 import { readIikoStorePoints } from "@/lib/supply/supply-points";
 import { decisions } from "./matching.server";
 import { replaceSelected, shiftKey } from "./history.server";
+import { mergeAttendanceShift } from "@/lib/attendance-journal";
 
 export async function automaticPeople(
   session: IikoSession,
@@ -100,22 +101,27 @@ export async function automaticPeople(
           continue;
         }
         for (const [day, hours] of Object.entries(row.days)) {
-          if (!hours || hours > 24 || !month.year || !month.month) {
+          // Открытая явка (ещё без ухода, часов нет) — тоже смена: по ней
+          // «Журналы по явкам» отмечают вышедшего на смену (2026-12-19).
+          if ((hours !== null && (hours <= 0 || hours > 24)) || !month.year || !month.month) {
             review++;
             continue;
           }
           const date = new Date(Date.UTC(month.year, month.month - 1, Number(day)));
-          const shift = {
+          const base = {
             organizationId,
             userId: user.id,
             buildingId: site?.id ?? null,
             date,
-            hours,
             source: "iiko-auto",
           };
-          const key = shiftKey(shift);
-          shift.hours += shifts.get(key)?.hours ?? 0;
-          shifts.set(key, shift);
+          const key = shiftKey({ ...base, hours });
+          const previous = shifts.get(key);
+          const merged = mergeAttendanceShift(
+            previous ? { hours: previous.hours, positions: previous.positions ?? [], startTime: previous.startTime ?? null } : null,
+            { hours, position: row.position, startTime: row.starts?.[day] ?? null },
+          );
+          shifts.set(key, { ...base, hours: merged.hours, positions: merged.positions, startTime: merged.startTime });
         }
       }
   }

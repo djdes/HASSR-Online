@@ -1,3 +1,4 @@
+import { withAttendancePositions } from "@/lib/attendance-journal";
 import { blankCoverParams, blankJournalCover, drawJournalCover, type BlankCoverInput } from "@/lib/journal-cover-pdf";
 import { personnelPdfCopy, personnelPdfTitle, personnelMedColumn, personnelMedComparisons, personnelExamReferences, personnelVaccineReferences, personnelMonth, personnelApprovalDate, personnelRole, personnelInjectedRole, personnelPlanTopic, personnelPlanPosition, personnelPpeRecipient } from "@/lib/personnel-maintenance-pdf-presentation";
 import { hygieneHealthPdfCopy, hygieneHealthPdfTitle, hygieneHealthPdfMonth, hygieneHealthPdfWeekday, hygieneHealthPdfStatus, hygieneHealthPdfPosition } from "@/lib/hygiene-health-pdf-presentation";
@@ -7413,7 +7414,7 @@ export async function loadJournalDocumentPdfInput(params: {
     },
     orderBy: [{ role: "asc" }, { name: "asc" }],
   });
-  const users = dbUsers.map((user) => {
+  const roster = dbUsers.map((user) => {
     const positionTitle = getUserDisplayTitle(user);
     return {
       id: user.id,
@@ -7426,6 +7427,12 @@ export async function loadJournalDocumentPdfInput(params: {
       positionTitle,
     };
   });
+  // «Журналы по явкам iiko»: в гигиене и журнале здоровья должность строки —
+  // должности явок периода, как на экране документа.
+  const users =
+    document.template.code === "hygiene" || document.template.code === "health_check"
+      ? withAttendancePositions(roster, document.entries)
+      : roster;
   const equipment = await db.equipment.findMany({
     where: {
       area: {
