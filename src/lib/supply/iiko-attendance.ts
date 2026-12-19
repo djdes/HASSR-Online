@@ -34,8 +34,11 @@ export function iikoAttendanceToTimesheet(input: {
     const name = employeeName.get(attendance.employeeId);
     const start = localStamp(attendance.dateFrom);
     if (!name || !start) continue;
+    // iiko can return older open shifts overlapping the requested interval.
+    const day = start.slice(0, 10);
+    if (day < input.from || day > input.to) continue;
     grid.push([
-      start.slice(0, 10),
+      day,
       name,
       (attendance.roleId && roleName.get(attendance.roleId)) ?? "",
       attendance.departmentName ?? (attendance.departmentId && departmentName.get(attendance.departmentId)) ?? "",
