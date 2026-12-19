@@ -23,3 +23,16 @@ test("пилюля «Все объекты» — нейтральная, без 
   assert.ok(pill.length > 0);
   assert.doesNotMatch(pill, /#fff8eb|#a16d32/);
 });
+
+test("без права правки пилюля — не кнопка, но `data-staff-place` остаётся в обеих ветках (этап 3)", () => {
+  const source = readFileSync("src/components/staff/staff-page-client.tsx", "utf8");
+  assert.equal(source.match(/data-staff-place=\{e\.id\}/g)?.length, 2, "span без права правки и кнопка с ним");
+  const branch = source.slice(source.indexOf("if (!e.allowed.edit) {"), source.indexOf("<button", source.indexOf("if (!e.allowed.edit) {")));
+  assert.match(branch, /<span\s+data-staff-place=\{e\.id\}/);
+  assert.doesNotMatch(branch, /onClick=/, "у пилюли без права правки нет действия");
+  // Обе ветки — нейтральные, без янтарного предупреждения.
+  for (const start of [...source.matchAll(/data-staff-place=\{e\.id\}/g)].map((m) => m.index ?? 0)) {
+    const pill = source.slice(start, source.indexOf("<MapPin", start));
+    assert.doesNotMatch(pill, /#fff8eb|#a16d32/);
+  }
+});

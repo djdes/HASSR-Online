@@ -11,6 +11,20 @@ import { formatWeeklyDaysOff, parseWeeklyDaysOff } from "@/lib/staff-bulk-parse"
 
 export const STAFF_SHEET_NAME = "Сотрудники";
 
+/**
+ * Какое действие над сотрудником — обновление строкой файла (этап 3,
+ * AC17), как у маршрутов карточки: смена телефона (телефон входа) —
+ * «deactivate», замена журналов — «access», остальное — «edit».
+ */
+export function importUpdateTargetKind(change: {
+  phoneChanges: boolean;
+  journalsChange: boolean;
+}): "edit" | "access" | "deactivate" {
+  if (change.phoneChanges) return "deactivate";
+  if (change.journalsChange) return "access";
+  return "edit";
+}
+
 /** Логин синтетический, если он не адрес человека, а заглушка. */
 export function isSyntheticLogin(email: string | null | undefined): boolean {
   return Boolean(email && email.endsWith(".local.haccp"));

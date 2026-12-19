@@ -3,7 +3,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FlaskConical } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { ExperimentalClient } from "./experimental-client";
 
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function ExperimentalPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
   const orgId = getActiveOrgId(session);

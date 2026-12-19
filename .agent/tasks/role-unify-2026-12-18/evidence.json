@@ -263,5 +263,49 @@
     "deviations": [
       "Phase 2 readings P2-A … P2-K (problems.md): home «Роль» in member organizations, master cabinet is not a channel workspace, canManageSettings ignored, control group / observer channel rules."
     ]
+  },
+  "phase3": {
+    "phase": "3 — «Шеф в настройках и лишние кнопки»",
+    "branch": "claude/gracious-pascal-cw70jw",
+    "base": "origin/master c6e4b93f5",
+    "verification_rounds": [
+      {
+        "round": 1,
+        "run": "wf_223d4a48-a91",
+        "result": "AC16 PASS, AC17 FAIL (7 confirmed)",
+        "fixes": "problems.md P3-R1-1..7"
+      },
+      {
+        "round": 2,
+        "run": "wf_83a90f45-7a1",
+        "result": "all 7 fixes PASS, no regressions",
+        "fixes": "none needed"
+      }
+    ],
+    "criteria": {
+      "AC16": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/role-access.ts",
+          "src/lib/app-nav.ts",
+          "src/lib/settings-cards.ts",
+          "app-nav / settings-cards / settings-tiers-guards / org-admin-tier tests"
+        ]
+      },
+      "AC17": {
+        "status": "PASS",
+        "evidence": [
+          "src/lib/staff-target-guard.ts staffTargetPermissions",
+          "src/app/(dashboard)/settings/users/page.tsx",
+          "staff-allowed-buttons / staff-targets / role-unify-cabinet / settings-refused-controls tests"
+        ]
+      }
+    },
+    "commands": {
+      "typecheck": "exit 0 (raw/phase3-typecheck.log)",
+      "test_gate_r1": "pass=10214 fail=0 (raw/phase3-test-gate-r1.log)",
+      "eslint_changed": "4 errors, all pre-existing on master; none added (raw/phase3-eslint.log)",
+      "i18n": "i18n:locales, i18n:types, --check clean"
+    }
   }
 }

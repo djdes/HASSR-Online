@@ -6,7 +6,8 @@ import { getServerSession } from "@/lib/server-session";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
-import { hasCapability, OBSERVER_PRESET } from "@/lib/permission-presets";
+import { OBSERVER_PRESET } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { decidePresetChange, shouldEndSessionAfterRoleChange } from "@/lib/staff-preset-change";
 import { recordAuditLog } from "@/lib/audit-log";
 import { staffOutOfScopeResponse } from "@/lib/point-scope.server";
@@ -35,7 +36,7 @@ export const dynamic = "force-dynamic";
  * них — включается.
  *
  * `preset: null` — «по должности (автоматически)».
- * Менять может только администратор (`admin.full`); себе нельзя
+ * Менять может только администратор (`canAdministerOrganization`); себе нельзя
  * поставить роль без «Администратора» (защита от самоблокировки,
  * src/lib/staff-preset-change.ts). Сменилась роль в базе — старые сессии
  * человека закрываются (proxy читает роль из токена). После смены
@@ -54,7 +55,7 @@ export async function POST(
   if (!session) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (!hasCapability(session.user, "admin.full")) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Роль меняет администратор" }, { status: 403 });
   }
 

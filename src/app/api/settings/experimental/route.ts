@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { recordAuditLog } from "@/lib/audit-log";
 
 /**
@@ -17,7 +17,7 @@ export async function PATCH(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 

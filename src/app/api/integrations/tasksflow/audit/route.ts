@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { tasksflowClientFor } from "@/lib/tasksflow-client";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * Phase 2.10 спека 2026-05-09 (П-17): прокси к TasksFlow GET /api/audit.
  * Возвращает audit-events задач организации.
  *
- * Auth: management-роль в Wesetup. Multi-tenant filter (П-18) обеспечивает
+ * Auth: «Администратор» в Wesetup (этап 3: журнал действий — его раздел). Multi-tenant filter (П-18) обеспечивает
  * сам TF — он скоупит ответ по companyId из API key. Caller не может
  * передать другую company.
  */
@@ -24,12 +24,7 @@ export async function GET(request: Request) {
   if (!session) {
     return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
   }
-  if (
-    !hasFullWorkspaceAccess({
-      role: session.user.role,
-      isRoot: session.user.isRoot,
-    })
-  ) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);

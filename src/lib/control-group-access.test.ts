@@ -202,15 +202,15 @@ test("иерархию меняет только «Администратор» 
   const post = route.slice(route.indexOf("export async function POST"), route.indexOf("export async function DELETE"));
   const del = route.slice(route.indexOf("export async function DELETE"));
   for (const handler of [post, del]) {
-    assert.match(handler, /if \(!hasCapability\(session\.user, "admin\.full"\)\) \{\s*return NextResponse\.json\(\{ error: ADMIN_ONLY_ERROR \}, \{ status: 403 \}\);/);
+    assert.match(handler, /if \(!canAdministerOrganization\(session\.user\)\) \{\s*return NextResponse\.json\(\{ error: ADMIN_ONLY_ERROR \}, \{ status: 403 \}\);/);
   }
   // Читать список может руководство — как раньше.
   const getHandler = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
-  assert.doesNotMatch(getHandler, /admin\.full/);
+  assert.doesNotMatch(getHandler, /admin\.full|canAdministerOrganization/);
   // Страница «Контроль-группы»: ссылка «сузить в Иерархии» — тому же Администратору.
   const page = read("src/app/(dashboard)/settings/control-group/page.tsx");
   assert.match(page, /canNarrow=\{canManage\}/);
-  assert.match(page, /const canManage = hasCapability\(session\.user, "admin\.full"\)/);
+  assert.match(page, /const canManage = canAdministerOrganization\(session\.user\)/);
   assert.doesNotMatch(page, /sessionHasPermission/);
 });
 

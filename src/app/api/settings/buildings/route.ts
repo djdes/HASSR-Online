@@ -3,7 +3,7 @@ import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { checkPointsForCreation, limitResponse } from "@/lib/billing.server";
 import { COMPANY_ONLY_API_ERROR, buildingInScope, isPointScoped } from "@/lib/point-scope";
 import { closePointManagerSessions } from "@/lib/point-scope.server";
@@ -59,7 +59,9 @@ const CreateSchema = z.object({
 export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  // Создать точку — «Администратор» (этап 3, AC16): шеф ведёт точки, но не
+  // заводит новые. То же правило у кнопок «Добавить точку».
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(auth.session);
@@ -145,7 +147,9 @@ const FlagSchema = z.object({
 export async function PATCH(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasFullWorkspaceAccess(auth.session.user)) {
+  // Журналы по точкам меняют все журналы компании — решение «Администратора»
+  // (этап 3), как создание и удаление точек.
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const orgId = getActiveOrgId(auth.session);

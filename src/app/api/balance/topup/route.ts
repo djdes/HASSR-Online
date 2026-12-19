@@ -7,9 +7,8 @@ import { createTopupCardOrder, topupReceiptItems } from "@/lib/balance/topup";
 import { db } from "@/lib/db";
 import { createTopupInvoiceOrder, deliverInvoice } from "@/lib/invoices/service";
 import { refuseMobileAppPayment } from "@/lib/mobile-app-payments";
-import { hasCapability } from "@/lib/permission-presets";
 import { createRateLimiter } from "@/lib/rate-limit";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import {
   buildPaymentParams,
   buildPaymentUrl,
@@ -45,11 +44,9 @@ export async function POST(request: Request) {
     return appRefusal;
   }
   const session = await requireAuth();
-  if (
-    !hasFullWorkspaceAccess(session.user) ||
-    !hasCapability(session.user, "admin.full") ||
-    isImpersonating(session)
-  ) {
+  // Деньги организации — «Администратор» без партнёра (этап 3), не ROOT
+  // «под видом»; то же правило у кнопки «Пополнить» на странице баланса.
+  if (!canAdministerOrganizationDirectly(session.user) || isImpersonating(session)) {
     console.info(`[balance] topup refused: no access user=${session.user.id}`);
     return NextResponse.json(
       { error: "Пополнить баланс может руководитель организации" },

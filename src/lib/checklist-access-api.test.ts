@@ -11,6 +11,9 @@ import * as pointScope from "./point-scope";
 import * as observerAccess from "./observer-access";
 import * as positionJournals from "./position-journals";
 import * as staffPresetChange from "./staff-preset-change";
+import * as roleAccess from "./role-access";
+import * as staffAccessView from "./staff-access-view";
+import { STAFF_TARGET_ERRORS, decideStaffTargetAction } from "./staff-target-guard";
 
 function accessHandler(role = "owner", fixture: { worker?: Record<string, unknown>; disabled?: string[]; positionRows?: string[] } = {}) {
   const writes: {templateCode:string;canFinalize:boolean}[]=[];
@@ -41,6 +44,17 @@ function accessHandler(role = "owner", fixture: { worker?: Record<string, unknow
     if(name==="@/lib/position-journals")return positionJournals;
     // Чистый модуль: «По должности» — роль из рубрики должности (2026-12-18).
     if(name==="@/lib/staff-preset-change")return staffPresetChange;
+    // Этап 3 (AC17): кто меняет кабинет и что можно с человеком — чистые модули;
+    // факты о человеке — из той же фикстуры, что и db (без владельца аккаунта).
+    if(name==="@/lib/role-access")return roleAccess;
+    if(name==="@/lib/staff-access-view")return staffAccessView;
+    if(name==="@/lib/staff-target-guard.server"){
+      const factsOf=async(organizationId:string,targetId:string)=>{const target=users[targetId as keyof typeof users];if(!target||target.organizationId!==organizationId)return null;return {id:target.id,role:target.role,isRoot:false,canManageSettings:false,isAccountOwner:false};};
+      return {
+        loadStaffTargetFacts:factsOf,
+        staffTargetRefusal:async(actor:{user:typeof session.user},targetId:string,kind:"edit"|"access"|"deactivate")=>{const facts=await factsOf("qa-org",targetId);if(!facts)return null;const refusal=decideStaffTargetAction(actor.user,facts,kind);return refusal?Response.json({error:STAFF_TARGET_ERRORS[refusal]},{status:403}):null;},
+      };
+    }
     throw Error(`Unexpected access API dependency: ${name}`);
   }});
   return {...fakeModule.exports as {GET:(request:Request,ctx:{params:Promise<{id:string}>})=>Promise<Response>;PUT:(request:Request,ctx:{params:Promise<{id:string}>})=>Promise<Response>},writes};

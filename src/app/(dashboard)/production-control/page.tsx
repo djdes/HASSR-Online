@@ -5,8 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Sparkles, Stamp } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import {
   PRODUCTION_DOC_KINDS,
   productionDocServiceKey,
@@ -62,7 +61,7 @@ export default async function ProductionControlPage() {
   const organizationId = getActiveOrgId(session);
   // ППК на точку (2026-11-01): ППК точки из шапки или организации.
   const scope = await ppkPageScope(session);
-  const canManage = hasCapability(session.user, "admin.full");
+  const canManage = canAdministerOrganization(session.user);
   const forcedClassic = ppkOverviewClassic(null, process.env.PPK_OVERVIEW_CLASSIC);
   const classic = forcedClassic || ppkOverviewClassic((await cookies()).get(PPK_OVERVIEW_COOKIE)?.value, null);
 

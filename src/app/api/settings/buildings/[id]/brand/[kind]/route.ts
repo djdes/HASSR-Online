@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { LOGO_MAX_BYTES } from "@/lib/partners/validation";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * Own logo (`/brand/logo`) or square QR icon (`/brand/icon`) of an object (2026-12-13).
  *   POST multipart/form-data: file=<png|jpg|svg> → { logoUrl } | { qrIconUrl } — saved at once.
  *   DELETE — remove the file: the object shows the organization's again.
- * Checks — as the organization's logo (500 KB, SVG cleaned). Rights — `admin.full`, not a point manager.
+ * Checks — as the organization's logo (500 KB, SVG cleaned). Rights — the «Администратор» tier (`canAdministerOrganization`), not a point manager.
  */
 
 type Ctx = { params: Promise<{ id: string; kind: string }> };
@@ -23,7 +23,7 @@ type Ctx = { params: Promise<{ id: string; kind: string }> };
 async function authorize(ctx: Ctx) {
   const auth = await requireApiAuth();
   if (!auth.ok) return { response: auth.response } as const;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canAdministerOrganization(auth.session.user)) {
     return { response: NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 }) } as const;
   }
   // As «Фирменный стиль» of the organization: company-wide, not a point manager's —

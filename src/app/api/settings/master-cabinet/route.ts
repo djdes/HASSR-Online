@@ -18,7 +18,7 @@ import { inviteMasterCabinetEmployee } from "@/lib/master-cabinet-staff";
 import { loadOrgMasterCabinets } from "@/lib/org-master-cabinets";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { getServerSession } from "@/lib/server-session";
 import { db } from "@/lib/db";
 import { resolveLocale } from "@/i18n/locales";
@@ -50,7 +50,8 @@ const inviteSchema = z.object({
 async function guard() {
   const session = await getServerSession(authOptions);
   if (!session) return { error: NextResponse.json({ error: "Не авторизован" }, { status: 401 }) } as const;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Мастер-кабинет — настройка организации: «Администратор» (этап 3).
+  if (!canAdministerOrganization(session.user)) {
     return { error: NextResponse.json({ error: "Это настройка руководителя" }, { status: 403 }) } as const;
   }
   // Мастер-кабинет подключает точки всей компании (аудит 2026-11-01):

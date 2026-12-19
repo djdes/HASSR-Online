@@ -2,7 +2,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/auth-helpers";
 import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isPointScoped } from "@/lib/point-scope";
 import { InspectionSpecialModeCard } from "@/components/inspection/inspection-special-mode-card";
 import { InspectionHowItWorks } from "@/components/inspection/inspection-how-it-works";
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  * страница, руководителю), карточка внизу «К вам пришла проверка» и карточка
  * в «Информации об организации». Страницу видят руководство и «проверка
  * задач» (им — тихая ссылка «Настройки раздела» с «К вам пришла проверка»);
- * переключает только `admin.full` не руководитель точки (как в API),
+ * переключает только «Администратор» не руководитель точки (как в API),
  * остальным — «попросите руководителя».
  */
 export default async function InspectionSpecialModePage() {
@@ -26,8 +26,8 @@ export default async function InspectionSpecialModePage() {
   if (!hasFullWorkspaceAccess(session.user) && !hasCapability(session.user, "tasks.verify")) forbidden();
 
   const t = await getTranslations("inspectionDay.pages.special");
-  // Заголовок — «Спецрежим» у всех: у кого нет пункта меню (руководство без
-  // admin.full, «проверка задач»), иначе стоял бы заголовок раздела.
+  // Заголовок — «Спецрежим» у всех: у кого нет пункта меню (руководство не
+  // «Администратор», «проверка задач»), иначе стоял бы заголовок раздела.
   const tRoutes = await getTranslations("navigation.routes");
 
   return (
@@ -41,7 +41,7 @@ export default async function InspectionSpecialModePage() {
       />
 
       {/* Спецрежим — на всю компанию: руководитель точки только смотрит. */}
-      <InspectionSpecialModeCard canManage={hasCapability(session.user, "admin.full") && !isPointScoped(session.user)} />
+      <InspectionSpecialModeCard canManage={canAdministerOrganization(session.user) && !isPointScoped(session.user)} />
 
       <InspectionHowItWorks id="when" title={t("whenTitle")} steps={[t("when1"), t("when2"), t("when3")]} />
     </div>

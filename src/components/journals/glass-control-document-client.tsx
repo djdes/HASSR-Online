@@ -58,6 +58,7 @@ import { localDayKey } from "@/lib/entry-defaults";
 import { NO_ROW_EMPLOYEE_MESSAGE, useRosterViewerId } from "@/components/journals/use-roster-viewer";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { isBlankEntryData } from "@/lib/journal-entry-blank";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = {
   id: string;
   name: string;
@@ -736,7 +737,11 @@ export function GlassControlDocumentClient(props: Props) {
     () => getGlassControlResponsibleOptions(props.users),
     [props.users]
   );
-  const isClosed = props.status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = props.status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const selectedCount = selectedRowIds.length;
   const allSelected = rows.length > 0 && selectedCount === rows.length && !isClosed;
   const { mobileView, switchMobileView } = useMobileView("glass_control");
@@ -1011,7 +1016,7 @@ export function GlassControlDocumentClient(props: Props) {
         documentId={props.documentId}
         backHref="/journals/glass_control"
         onSettings={isClosed ? undefined : () => setSettingsOpen(true)}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={g("closedHint")}
         menuItems={
           !isClosed
@@ -1043,7 +1048,7 @@ export function GlassControlDocumentClient(props: Props) {
             orgName={props.organizationName}
             title={GLASS_CONTROL_PAGE_TITLE.toUpperCase()}
             startedAt={props.dateFrom}
-            finishedAt={isClosed ? props.dateTo : null}
+            finishedAt={documentClosed ? props.dateTo : null}
             controlPeriodicity={config.controlFrequency}
           />
         }

@@ -113,6 +113,9 @@ type Props = {
   journals: Journal[];
   /// Ответственные по точкам (2026-10-31): выбран объект — правим её.
   point?: { id: string; name: string } | null;
+  /// «Удалить все документы» — только «Администратору» (этап 3, AC16), как
+  /// и его API; остальное на странице — рабочая настройка руководства.
+  canAdminister?: boolean;
 };
 
 type Selection = {
@@ -643,6 +646,7 @@ export function JournalResponsiblesClient({
   users,
   journals,
   point = null,
+  canAdminister = false,
 }: Props) {
   const t = useTranslations("settingsUi.journalResponsiblesClient");
   const locale = useLocale();
@@ -1662,6 +1666,7 @@ export function JournalResponsiblesClient({
           {t("recreateButton")}
         </button>
 
+        {canAdminister ? (
         <button
           type="button"
           onClick={requestDeleteAllDocuments}
@@ -1676,6 +1681,7 @@ export function JournalResponsiblesClient({
           )}
           {t("deleteButton")}
         </button>
+        ) : null}
         </>
         )}
 

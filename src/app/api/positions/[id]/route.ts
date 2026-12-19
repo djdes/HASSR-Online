@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isManagementRole } from "@/lib/user-roles";
 import { plannedHeadcountSchema } from "@/lib/staffing";
 import { invalidateJournalAcl } from "@/lib/journal-acl";
 import { POSITION_JOURNAL_CODES } from "@/lib/journal-access-catalog";
@@ -17,6 +16,7 @@ import {
   loadPositionJournalCodes,
   type PositionJournalsAction,
 } from "@/lib/position-journals.server";
+import { canManageWorkspace } from "@/lib/role-access";
 
 
 const patchSchema = z.object({
@@ -61,7 +61,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await requireAuth();
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return forbidden();
   }
   const { id } = await params;
@@ -153,7 +153,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await requireAuth();
-  if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+  if (!canManageWorkspace(session.user)) {
     return forbidden();
   }
   const { id } = await params;

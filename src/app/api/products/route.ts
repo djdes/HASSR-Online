@@ -3,10 +3,10 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isManagementRole } from "@/lib/user-roles";
 import { DEFAULT_PRODUCT_KIND, isProductKind, isServingTemp, shelfLifeFields } from "@/lib/product-kinds";
 import { trashProducts } from "@/lib/directory-trash.server";
 import { rememberNames } from "@/lib/name-suggestions-db";
+import { canManageWorkspace } from "@/lib/role-access";
 
 /** Поставщик карточки продукта — в общую память поставщиков (подсказки журналов). */
 function rememberSupplier(organizationId: string, supplier: unknown) {
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     // "cook"/"waiter"/"cleaner" могли создавать/править продукты,
     // хотя UI /settings/products видят только management. Согласовываем
     // с DELETE-эндпоинтом: только management.
-    if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+    if (!canManageWorkspace(session.user)) {
       return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "PRODUCT_MANAGEMENT_REQUIRED" }, { status: 403 });
     }
 
@@ -156,7 +156,7 @@ export async function PUT(request: Request) {
     // "cook"/"waiter"/"cleaner" могли создавать/править продукты,
     // хотя UI /settings/products видят только management. Согласовываем
     // с DELETE-эндпоинтом: только management.
-    if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+    if (!canManageWorkspace(session.user)) {
       return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "PRODUCT_MANAGEMENT_REQUIRED" }, { status: 403 });
     }
 
@@ -212,7 +212,7 @@ export async function DELETE(request: Request) {
     // удалять/чистить product-каталог наравне с manager'ом. Раньше:
     // только manager → head_chef получал 403. Также добавляем isRoot
     // bypass для согласованности с POST/PUT в этом файле.
-    if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+    if (!canManageWorkspace(session.user)) {
       return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "PRODUCT_MANAGEMENT_REQUIRED" }, { status: 403 });
     }
 

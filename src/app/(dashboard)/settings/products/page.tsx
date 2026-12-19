@@ -4,7 +4,7 @@ import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { ProductImportDialog } from "@/components/settings/product-import-dialog";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
-import { isManagementRole } from "@/lib/user-roles";
+import { hasFullWorkspaceAccess, isReadOnlyViewer } from "@/lib/role-access";
 import { ProductDialog } from "@/components/settings/product-dialog";
 import {
   DirectoryTrashTable,
@@ -30,7 +30,10 @@ export default async function ProductsSettingsPage({
 }) {
   const session = await requireAuth();
   const orgId = getActiveOrgId(session);
-  const canManage = isManagementRole(session.user.role) || session.user.isRoot === true;
+  // Пункт меню — руководству (`hasFullWorkspaceAccess`), страница открыта всем.
+  // Правка — как `/api/products*` и корзина справочника (`canManageWorkspace`):
+  // наблюдателю, контроль-группе и партнёру «на просмотр» — без кнопок.
+  const canManage = hasFullWorkspaceAccess(session.user) && !isReadOnlyViewer(session.user);
   const { kind: kindParam, view: viewParam } = await searchParams;
   const activeKind: ProductKind | null = isProductKind(kindParam) ? kindParam : null;
   // Корзина — только руководству: оно же удаляет и возвращает.

@@ -2,7 +2,7 @@ import type { ChecklistAssignment } from "@prisma/client";
 import { db } from "@/lib/db";
 import { CHECKLIST_CODE } from "@/lib/custom-checklists";
 import { decideJournalAcl } from "@/lib/journal-acl";
-import { effectivePreset, hasCapability } from "@/lib/permission-presets";
+import { effectivePreset } from "@/lib/permission-presets";
 import {
   assignmentRecipients,
   localClock,
@@ -16,6 +16,7 @@ import {
 } from "@/lib/checklist-assignments";
 import { assignmentInArea, checklistPointArea } from "@/lib/checklist-point-scope";
 import { CHECKLIST_KIND } from "@/lib/own-journals";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 /**
  * Назначения чек-листов — работа с базой: люди организации и их доступ,
@@ -296,7 +297,13 @@ export async function assignmentForStart(input: {
   organizationId: string;
   assignmentId: string;
   templateId: string;
-  user: { id: string; role?: string | null; isRoot?: boolean | null; permissionPreset?: string | null };
+  user: {
+    id: string;
+    role?: string | null;
+    isRoot?: boolean | null;
+    permissionPreset?: string | null;
+    partnerAccess?: { level?: string | null } | null;
+  };
   now: Date;
   /** Точки области человека (`visibleObjectBuildingIds`); null — вся организация. */
   points?: readonly string[] | null;
@@ -311,7 +318,7 @@ export async function assignmentForStart(input: {
   if (!assignment.active) return { ok: false, status: 409, error: "Назначение на паузе" };
   const ctx = await loadAssignmentContext(input.organizationId);
   const isRecipient = recipientsOf(assignment, ctx).some((person) => person.id === input.user.id);
-  if (!isRecipient && !hasCapability(input.user, "admin.full")) {
+  if (!isRecipient && !canAdministerOrganization(input.user)) {
     return { ok: false, status: 403, error: "Это назначение не для вас" };
   }
   // Точка (2026-11-01, «точка видит только своё»): руководитель, который не

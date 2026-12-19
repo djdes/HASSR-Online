@@ -1,18 +1,26 @@
-import { normalizeUserRole, type UserRole } from "@/lib/user-roles";
+import { canAdministerOrganization } from "@/lib/role-access";
+import type { UserRole } from "@/lib/user-roles";
 
-/**
- * Who may give someone the «manager» role («Роль» «Администратор»): ROOT
- * and manager-level people (session role manager/owner — partners and
- * network membership resolve to "owner"). A head chef cannot lift anyone
- * above their own role.
- */
-export function canGrantManagerRole(actor: {
+/** Кто выдаёт роль: роль, ROOT, «Роль» и (на сайте) партнёрский доступ. */
+export type ManagerGrantActor = {
   role?: string | null;
   isRoot?: boolean | null;
-}): boolean {
-  if (actor.isRoot === true) return true;
-  if (!actor.role) return false;
-  return normalizeUserRole(actor.role) === "manager";
+  permissionPreset?: string | null;
+  orgPresetOverrides?: Record<string, string[]> | null;
+  partnerAccess?: { level?: string | null } | null;
+};
+
+/**
+ * Who may give someone the «manager» role («Роль» «Администратор»): only an
+ * «Администратор» (`canAdministerOrganization`, этап 3, 2026-12-19) — ROOT,
+ * an edit-level partner, or «Роль» «Администратор» that is not read-only.
+ * A role-only actor keeps the old answer (manager/owner → «Администратор»
+ * by `defaultPresetFromRole`). A head chef — also a network member whose
+ * session role is "owner" but whose home «Роль» is head chef — an observer
+ * and a view-level partner cannot lift anyone to manager.
+ */
+export function canGrantManagerRole(actor: ManagerGrantActor): boolean {
+  return canAdministerOrganization(actor);
 }
 
 /**
@@ -20,10 +28,7 @@ export function canGrantManagerRole(actor: {
  * where the role is derived (a «Руководство» position): a head chef's choice
  * of «manager» becomes «head_chef».
  */
-export function clampGrantedRole(
-  actor: { role?: string | null; isRoot?: boolean | null },
-  role: UserRole
-): UserRole {
+export function clampGrantedRole(actor: ManagerGrantActor, role: UserRole): UserRole {
   if (role === "manager" && !canGrantManagerRole(actor)) return "head_chef";
   return role;
 }

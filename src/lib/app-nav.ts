@@ -23,6 +23,9 @@
 import { hasCapability, type Capability } from "@/lib/permission-presets";
 import {
   canAccessWebPath,
+  canAdministerOrganization,
+  canAdministerOrganizationDirectly,
+  canManageWorkspace,
   hasFullWorkspaceAccess,
   isStaffRestrictedWebPath,
 } from "@/lib/role-access";
@@ -64,6 +67,11 @@ export type NavActor = {
    * наблюдатель, меню не режется (lib/observer-access.ts).
    */
   observerSections?: readonly string[] | null;
+  /**
+   * Партнёр в кабинете клиента (этап 3): «на просмотр» — не «Администратор»
+   * и не ведёт кабинет, с правкой — «Администратор» (`canAdministerOrganization`).
+   */
+  partnerAccess?: { level?: string | null } | null;
 };
 
 /** Наблюдателю закрыты разделы вне его списка (страница без раздела — не в счёт). */
@@ -99,7 +107,13 @@ export type NavFacts = {
  *   • `all`          — все правила сразу;
  *   • `fact`         — факт, посчитанный на сервере (`NavFacts`);
  *   • `notPointMode` — страница всей организации: в режиме точки закрыта
- *     (страница показывает «недоступно при выбранной точке»).
+ *     (страница показывает «недоступно при выбранной точке»);
+ *   • `orgAdmin`     — `canAdministerOrganization`: настройки уровня
+ *     организации («Администратор», этап 3 — AC16);
+ *   • `orgAdminDirect` — то же без партнёра (`canAdministerOrganizationDirectly`):
+ *     страницы, которые партнёру отклоняет `partner-guard`;
+ *   • `manage`       — `canManageWorkspace`: рабочие настройки руководства,
+ *     открытые и заведующему, но не тем, кто только смотрит.
  */
 export type NavAccess =
   | { kind: "staffPath" }
@@ -108,7 +122,10 @@ export type NavAccess =
   | { kind: "fullAccessOr"; capabilities: Capability[] }
   | { kind: "all"; rules: NavAccess[] }
   | { kind: "fact"; fact: Exclude<keyof NavFacts, "journalsPointMode"> }
-  | { kind: "notPointMode" };
+  | { kind: "notPointMode" }
+  | { kind: "orgAdmin" }
+  | { kind: "orgAdminDirect" }
+  | { kind: "manage" };
 
 /** Ключ подписи вкладки: `navigation.shell.tabs.<label>`. */
 export type NavTabLabel =
@@ -267,7 +284,11 @@ const fullAccessOr = (...capabilities: Capability[]): NavAccess => ({
   kind: "fullAccessOr",
   capabilities,
 });
-const ADMIN = anyOf("admin.full");
+// Два уровня настроек (этап 3, AC16): организацию ведёт «Администратор»,
+// рабочие настройки — руководство, которое не только смотрит (и заведующий).
+const ORG_ADMIN: NavAccess = { kind: "orgAdmin" };
+const ORG_ADMIN_DIRECT: NavAccess = { kind: "orgAdminDirect" };
+const MANAGE: NavAccess = { kind: "manage" };
 const CHECKLISTS_FACT: NavAccess = { kind: "fact", fact: "checklists" };
 // «Сеть» — владельцу аккаунта с двумя организациями и больше (страница — `forbidden()` остальным).
 const NETWORK_FACT: NavAccess = { kind: "fact", fact: "accountNetwork" };
@@ -276,7 +297,7 @@ const JOURNALS_TODAY: NavAccess = { kind: "all", rules: [anyOf("journals.view"),
 // «Журналы точек» и «Все журналы» — страницы всей организации: при выбранной
 // в шапке объекте их нет (владелец, 2026-10-28).
 const NOT_POINT_MODE: NavAccess = { kind: "notPointMode" };
-const JOURNALS_POINTS: NavAccess = { kind: "all", rules: [ADMIN, NOT_POINT_MODE] };
+const JOURNALS_POINTS: NavAccess = { kind: "all", rules: [MANAGE, NOT_POINT_MODE] };
 const JOURNALS_ALL: NavAccess = { kind: "all", rules: [anyOf("journals.view"), NOT_POINT_MODE] };
 
 /** Правило пункта реестра ППК — по виду доступа блока. */
@@ -327,18 +348,18 @@ const COMPANY_MENU: NavMenuGroup[] = [
     label: null,
     sections: ["office", "points"],
     items: [
-      { id: "master", icon: "Library", href: "/settings/master-cabinet", access: FULL_ACCESS, badge: "pro" },
+      { id: "master", icon: "Library", href: "/settings/master-cabinet", access: ORG_ADMIN, badge: "pro" },
       { id: "network", icon: "Map", href: "/settings/network", access: NETWORK_FACT },
       {
         // Реквизиты, блок сведений «в любом документе» и контакты — вкладки одного пункта.
         id: "organization",
         icon: "Building2",
         href: "/settings/organization",
-        access: ADMIN,
+        access: ORG_ADMIN,
         tabs: [
-          { id: "organization", href: "/settings/organization", access: ADMIN },
-          { id: "documents", href: "/settings/organization/documents", access: ADMIN },
-          { id: "contacts", href: "/settings/organization/contacts", access: ADMIN },
+          { id: "organization", href: "/settings/organization", access: ORG_ADMIN },
+          { id: "documents", href: "/settings/organization/documents", access: ORG_ADMIN },
+          { id: "contacts", href: "/settings/organization/contacts", access: ORG_ADMIN },
         ],
       },
     ],
@@ -363,7 +384,7 @@ const OFFICE_MENU: NavMenuGroup[] = [
   {
     label: null,
     items: [
-      { id: "office", icon: "BriefcaseBusiness", href: "/settings/organization/office", access: ADMIN },
+      { id: "office", icon: "BriefcaseBusiness", href: "/settings/organization/office", access: ORG_ADMIN },
       { id: "access", icon: "ShieldCheck", href: "/settings/access", access: FULL_ACCESS, match: ACCESS_EDITORS },
     ],
   },
@@ -394,9 +415,10 @@ const STAFF_MENU: NavMenuGroup[] = [
       { id: "team", icon: "UsersRound", href: "/team", access: anyOf("staff.view", "tasks.verify", "admin.full") },
       { id: "schedule", icon: "CalendarDays", href: "/settings/schedule", access: FULL_ACCESS },
       { id: "health", icon: "HeartPulse", href: "/settings/staff-health", access: FULL_ACCESS },
-      { id: "responsibles", icon: "UserCheck", href: "/settings/journal-responsibles", access: ADMIN },
+      // Ответственные — рабочая настройка (этап 3, AC16): и заведующему.
+      { id: "responsibles", icon: "UserCheck", href: "/settings/journal-responsibles", access: MANAGE },
       // «Иерархию» настраивает «Администратор» (AC15), как и её API.
-      { id: "hierarchy", icon: "Network", href: "/settings/staff-hierarchy", access: ADMIN },
+      { id: "hierarchy", icon: "Network", href: "/settings/staff-hierarchy", access: ORG_ADMIN },
       { id: "visibility", icon: "Eye", href: "/settings/position-staff-visibility", access: FULL_ACCESS },
       { id: "phone", icon: "Phone", href: "/settings/phone", access: STAFF_PATH },
     ],
@@ -455,10 +477,9 @@ const JOURNALS_MENU: NavMenuGroup[] = [
   {
     label: null,
     items: [
-      // Журналы всех точек: что ведётся на каждой, добавить/убрать журнал точке.
-      { id: "points", icon: "Store", href: "/journals/points", access: JOURNALS_POINTS },
-      { id: "today", icon: "CalendarCheck", href: "/dashboard", access: JOURNALS_TODAY, match: ["/dashboard/catch-up"] },
       // «Сегодня» заведующей — панель контроля (у управляющей есть своё «Сегодня»).
+      // Стоит первой: «Журналы точек» заведующей открыты (этап 3), но вход в
+      // раздел у неё по-прежнему панель контроля; у управляющей пункта нет.
       {
         id: "control",
         icon: "CalendarCheck",
@@ -466,6 +487,9 @@ const JOURNALS_MENU: NavMenuGroup[] = [
         access: anyOf("tasks.verify", "admin.full"),
         hideIfVisible: "today",
       },
+      // Журналы всех точек: что ведётся на каждой, добавить/убрать журнал точке.
+      { id: "points", icon: "Store", href: "/journals/points", access: JOURNALS_POINTS },
+      { id: "today", icon: "CalendarCheck", href: "/dashboard", access: JOURNALS_TODAY, match: ["/dashboard/catch-up"] },
       { id: "all", icon: "ClipboardList", href: "/journals", access: JOURNALS_ALL },
       // Свои журналы (конструктор, 2026-12-07): список в области человека, поэтому
       // открыт и при выбранном объекте; доступ — как у чек-листов, на которых они собраны.
@@ -499,7 +523,7 @@ const CHECKLISTS_MENU: NavMenuGroup[] = [
     items: [
       { id: "templates", icon: "LayoutTemplate", href: "/checklists/templates", access: CHECKLISTS_FACT },
       { id: "builder", icon: "ListChecks", href: "/checklists", access: CHECKLISTS_FACT },
-      { id: "assignments", icon: "CalendarRange", href: "/checklists/assignments", access: ADMIN },
+      { id: "assignments", icon: "CalendarRange", href: "/checklists/assignments", access: ORG_ADMIN },
       {
         id: "results",
         icon: "ClipboardCheck",
@@ -522,10 +546,10 @@ const BILLING_MENU: NavMenuGroup[] = [
     label: null,
     items: [
       // «Оборудование» ВИП (2026-12-17) — подстраница тарифа, пункт в меню профиля.
-      { id: "plan", icon: "CreditCard", href: "/settings/subscription", access: FULL_ACCESS, match: ["/settings/vip-equipment"] },
+      { id: "plan", icon: "CreditCard", href: "/settings/subscription", access: ORG_ADMIN_DIRECT, match: ["/settings/vip-equipment"] },
       { id: "balance", icon: "Wallet", href: "/settings/balance", access: STAFF_PATH },
       { id: "services", icon: "Handshake", href: "/settings/services", access: STAFF_PATH },
-      { id: "clientOrders", icon: "ClipboardList", href: "/settings/orders", access: FULL_ACCESS },
+      { id: "clientOrders", icon: "ClipboardList", href: "/settings/orders", access: ORG_ADMIN },
     ],
   },
 ];
@@ -535,11 +559,11 @@ const SETTINGS_MENU: NavMenuGroup[] = [
   {
     label: null,
     items: [
-      { id: "appearance", icon: "Palette", href: "/settings/appearance", access: ADMIN },
-      { id: "branding", icon: "SwatchBook", href: "/settings/organization/branding", access: ADMIN },
+      { id: "appearance", icon: "Palette", href: "/settings/appearance", access: ORG_ADMIN },
+      { id: "branding", icon: "SwatchBook", href: "/settings/organization/branding", access: ORG_ADMIN },
       { id: "names", icon: "PenLine", href: "/settings/names", access: FULL_ACCESS },
-      { id: "onboarding", icon: "Rocket", href: "/settings/onboarding", access: ADMIN },
-      { id: "template", icon: "LayoutTemplate", href: "/settings/onboarding-template", access: ADMIN },
+      { id: "onboarding", icon: "Rocket", href: "/settings/onboarding", access: ORG_ADMIN },
+      { id: "template", icon: "LayoutTemplate", href: "/settings/onboarding-template", access: ORG_ADMIN },
     ],
   },
 ];
@@ -562,11 +586,11 @@ const INSPECTION_MENU: NavMenuGroup[] = [
     items: [
       { id: "now", icon: "ShieldAlert", href: "/inspection", access: fullAccessOr("tasks.verify") },
       { id: "visits", icon: "ScrollText", href: "/inspection/visits", access: fullAccessOr("tasks.verify") },
-      { id: "readiness", icon: "Gauge", href: "/dashboard/compliance-audit", access: ADMIN },
+      { id: "readiness", icon: "Gauge", href: "/dashboard/compliance-audit", access: ORG_ADMIN },
       // Спецрежим (владелец, 2026-11-25): включить и настроить — пунктом
-      // меню раздела, но только руководству; сотрудники его не видят, а
+      // меню раздела, но только «Администратору» (этап 3); сотрудники его не видят, а
       // страница для просмотра им открыта, как раньше (тихая ссылка).
-      { id: "special", icon: "ShieldCheck", href: "/inspection/settings", access: ADMIN, pageAccess: fullAccessOr("tasks.verify") },
+      { id: "special", icon: "ShieldCheck", href: "/inspection/settings", access: ORG_ADMIN, pageAccess: fullAccessOr("tasks.verify") },
     ],
   },
 ];
@@ -580,12 +604,12 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     key: "company",
     icon: "Building2",
-    // Реквизиты и мастер-кабинет просят `admin.full` / руководство;
+    // Реквизиты и мастер-кабинет — дело «Администратора» (этап 3, AC16);
     // заведующей целый раздел ни к чему — её разделы поднимаются в главное меню.
-    access: ADMIN,
+    access: ORG_ADMIN,
     companyOnly: true,
     aliases: ["/settings"],
-    tabs: [{ id: "organization", label: "organization", href: "/settings/organization", access: ADMIN }],
+    tabs: [{ id: "organization", label: "organization", href: "/settings/organization", access: ORG_ADMIN }],
     menu: COMPANY_MENU,
   },
   {
@@ -597,7 +621,7 @@ export const NAV_SECTIONS: NavSection[] = [
     // на «Права и доступ».
     hiddenMatch: ["/settings/permissions"],
     tabs: [
-      { id: "office", label: "office", href: "/settings/organization/office", access: ADMIN },
+      { id: "office", label: "office", href: "/settings/organization/office", access: ORG_ADMIN },
       { id: "access", label: "access", href: "/settings/access", access: FULL_ACCESS },
     ],
     menu: OFFICE_MENU,
@@ -648,6 +672,17 @@ export const NAV_SECTIONS: NavSection[] = [
     renameHref: "/journals",
     hiddenMatch: ["/journals-progress", "/acknowledge"],
     tabs: [
+      {
+        // «Сегодня» заведующей — панель контроля: журналов как журналов
+        // она не видит. У управляющей вкладка не нужна — есть «Сегодня».
+        // Первая — корень раздела заведующей, хотя «Журналы точек» ей теперь
+        // открыты (этап 3); у управляющей корень — «Журналы точек».
+        id: "control",
+        label: "today",
+        href: "/control-board",
+        access: anyOf("tasks.verify", "admin.full"),
+        hideIfVisible: "today",
+      },
       { id: "points", label: "points", href: "/journals/points", access: JOURNALS_POINTS },
       {
         id: "today",
@@ -655,15 +690,6 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/dashboard",
         access: JOURNALS_TODAY,
         match: ["/dashboard/catch-up"],
-      },
-      {
-        // «Сегодня» заведующей — панель контроля: журналов как журналов
-        // она не видит. У управляющей вкладка не нужна — есть «Сегодня».
-        id: "control",
-        label: "today",
-        href: "/control-board",
-        access: anyOf("tasks.verify", "admin.full"),
-        hideIfVisible: "today",
       },
       { id: "all", label: "all", href: "/journals", access: JOURNALS_ALL },
       { id: "verify", label: "verify", href: "/verifications", access: anyOf("tasks.verify") },
@@ -705,10 +731,10 @@ export const NAV_SECTIONS: NavSection[] = [
     // Тариф и услуги — дело офиса; руководителю точки раздел не нужен.
     companyOnly: true,
     tabs: [
-      { id: "plan", label: "plan", href: "/settings/subscription", access: FULL_ACCESS },
+      { id: "plan", label: "plan", href: "/settings/subscription", access: ORG_ADMIN_DIRECT },
       { id: "balance", label: "balance", href: "/settings/balance", access: STAFF_PATH },
       { id: "services", label: "services", href: "/settings/services", access: STAFF_PATH },
-      { id: "clientOrders", label: "clientOrders", href: "/settings/orders", access: FULL_ACCESS },
+      { id: "clientOrders", label: "clientOrders", href: "/settings/orders", access: ORG_ADMIN },
     ],
     menu: BILLING_MENU,
   },
@@ -718,7 +744,7 @@ export const NAV_SECTIONS: NavSection[] = [
     access: FULL_ACCESS,
     companyOnly: true,
     tabs: [
-      { id: "appearance", label: "appearance", href: "/settings/appearance", access: ADMIN },
+      { id: "appearance", label: "appearance", href: "/settings/appearance", access: ORG_ADMIN },
       { id: "names", label: "names", href: "/settings/names", access: FULL_ACCESS },
     ],
     menu: SETTINGS_MENU,
@@ -754,7 +780,7 @@ export const NAV_SECTIONS: NavSection[] = [
         access: fullAccessOr("tasks.verify"),
       },
       { id: "portal", label: "portal", href: "/settings/inspector-portal", access: FULL_ACCESS },
-      { id: "readiness", label: "readiness", href: "/dashboard/compliance-audit", access: ADMIN },
+      { id: "readiness", label: "readiness", href: "/dashboard/compliance-audit", access: ORG_ADMIN },
     ],
     menu: INSPECTION_MENU,
   },
@@ -779,6 +805,12 @@ function ruleAllows(actor: NavActor, access: NavAccess, facts: NavFacts): boolea
       return facts[access.fact] === true;
     case "notPointMode":
       return facts.journalsPointMode !== true;
+    case "orgAdmin":
+      return canAdministerOrganization(actor);
+    case "orgAdminDirect":
+      return canAdministerOrganizationDirectly(actor);
+    case "manage":
+      return canManageWorkspace(actor);
   }
 }
 

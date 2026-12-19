@@ -338,6 +338,8 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
       return next;
     });
   const clearSelection = () => setSelected(new Set());
+  // Только смотрит (этап 3, AC17): ни одной кнопки, которую сервер отклонит.
+  const readOnly = props.viewer.readOnly;
   const addFlowPositions = useMemo(
     () => props.positions.filter((position) => position.categoryKey !== "commission"),
     [props.positions],
@@ -810,6 +812,11 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
   const firstSelected = anySelected
     ? props.employees.find((e) => selected.has(e.id)) ?? null
     : null;
+  // Массовое действие — только если его можно сделать с каждым выбранным
+  // (этап 3, AC17): архив и удаление — deactivate у всех.
+  const selectedEmployees = props.employees.filter((e) => selected.has(e.id));
+  const canDeactivateSelected =
+    selectedEmployees.length > 0 && selectedEmployees.every((e) => e.allowed.deactivate);
 
   const totalEmployees = props.employees.length;
   const totalPositions = props.positions.length;
@@ -868,24 +875,30 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                 {t("sickLeaveStat", { count: activeSickLeaves })}
               </PageHeaderStat>
             ) : null}
-            <StaffImportExport />
-            <StaffTimesheetImport organizationId={props.organization.id} scoped={props.canEditPositions===false} />
-            <button
-              type="button"
-              onClick={() => setBulkAddOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-            >
-              <Users className="size-4 text-[#5566f6]" />
-              {t("bulkAdd")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDlg({ kind: "qr-invite" })}
-              className="inline-flex h-10 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_12px_36px_-16px_rgba(85,102,246,0.65)] transition-colors hover:bg-[#4a5bf0]"
-            >
-              <QrCode className="size-4" />
-              {t("inviteQr")}
-            </button>
+            <StaffImportExport canImport={!readOnly} />
+            {/* Загрузка табеля, «Добавить списком» и приглашение по QR заводят и
+                меняют людей — тому, кто только смотрит, их нет. */}
+            {readOnly ? null : (
+              <>
+                <StaffTimesheetImport organizationId={props.organization.id} scoped={props.canEditPositions===false} />
+                <button
+                  type="button"
+                  onClick={() => setBulkAddOpen(true)}
+                  className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#dcdfed] bg-white px-4 text-[14px] font-medium text-[#0b1024] transition-colors hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+                >
+                  <Users className="size-4 text-[#5566f6]" />
+                  {t("bulkAdd")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDlg({ kind: "qr-invite" })}
+                  className="inline-flex h-10 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_12px_36px_-16px_rgba(85,102,246,0.65)] transition-colors hover:bg-[#4a5bf0]"
+                >
+                  <QrCode className="size-4" />
+                  {t("inviteQr")}
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setDlg({ kind: "instruction" })}
@@ -948,20 +961,22 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {selected.size === 1 && firstSelected ? (
               <>
-              <button
-                type="button"
-                onClick={() => {
-                  const position = props.positions.find((p) => p.id === firstSelected.jobPositionId);
-                  // Без должности — карточка сотрудника: должность назначают там (2026-12-01).
-                  // Должность «Комиссии» — служебная (её ведёт окно комиссии), правим человека.
-                  if (position && position.categoryKey !== "commission") setDlg({ kind: "edit-position", position });
-                  else openEditEmployee(firstSelected);
-                }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-              >
-                <Pencil className="size-4" />
-                {t("edit")}
-              </button>
+              {firstSelected.allowed.edit ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const position = props.positions.find((p) => p.id === firstSelected.jobPositionId);
+                    // Без должности — карточка сотрудника: должность назначают там (2026-12-01).
+                    // Должность «Комиссии» — служебная (её ведёт окно комиссии), правим человека.
+                    if (position && position.categoryKey !== "commission") setDlg({ kind: "edit-position", position });
+                    else openEditEmployee(firstSelected);
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+                >
+                  <Pencil className="size-4" />
+                  {t("edit")}
+                </button>
+              ) : null}
               {firstSelected.telegramLinked && props.telegramBotUrl ? (
                 <Link
                   href={props.telegramBotUrl}
@@ -972,7 +987,7 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                   <ExternalLink className="size-4" />
                   {t("openTelegram")}
                 </Link>
-              ) : (
+              ) : firstSelected.allowed.access ? (
                 <button
                   type="button"
                   onClick={() => void openTelegramInvite(firstSelected, "invite")}
@@ -981,18 +996,20 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                   <Send className="size-4" />
                   {t("inviteTelegram")}
                 </button>
-              )}
+              ) : null}
               {/* Вход по телефону — для тех, у кого Telegram нет или кто
                   работает через браузер и установленное приложение. */}
-              <button
-                type="button"
-                onClick={() => setPairEmployee(firstSelected)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-              >
-                <KeyRound className="size-4 text-[#5566f6]" />
-                {t("pairSignIn")}
-              </button>
-              {firstSelected.telegramLinked ? (
+              {firstSelected.allowed.access ? (
+                <button
+                  type="button"
+                  onClick={() => setPairEmployee(firstSelected)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+                >
+                  <KeyRound className="size-4 text-[#5566f6]" />
+                  {t("pairSignIn")}
+                </button>
+              ) : null}
+              {firstSelected.telegramLinked && firstSelected.allowed.access ? (
                 <>
                   <button
                     type="button"
@@ -1019,24 +1036,28 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
               ) : null}
               </>
             ) : null}
-            <button
-              type="button"
-              onClick={handleBulkArchive}
-              disabled={isPending}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60"
-            >
-              <Archive className="size-4" />
-              {t("archive")}
-            </button>
-            <button
-              type="button"
-              onClick={tryBulkDelete}
-              disabled={isPending}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#ffd2cd] bg-[#fff4f2] px-3 text-[13px] font-medium text-[#d2453d] hover:bg-[#ffecea] disabled:opacity-60"
-            >
-              <Trash2 className="size-4" />
-              {t("delete")}
-            </button>
+            {canDeactivateSelected ? (
+              <>
+              <button
+                type="button"
+                onClick={handleBulkArchive}
+                disabled={isPending}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] disabled:opacity-60"
+              >
+                <Archive className="size-4" />
+                {t("archive")}
+              </button>
+              <button
+                type="button"
+                onClick={tryBulkDelete}
+                disabled={isPending}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#ffd2cd] bg-[#fff4f2] px-3 text-[13px] font-medium text-[#d2453d] hover:bg-[#ffecea] disabled:opacity-60"
+              >
+                <Trash2 className="size-4" />
+                {t("delete")}
+              </button>
+              </>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -1099,27 +1120,33 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                 // не переименовывают — должность служебная; людей добавляет окно
                 // «Сторонняя бракеражная комиссия», то же, что в журнале бракеража
                 // («Добавить из сотрудников» / «Новый человек» с ПИН).
+                // Тот, кто только смотрит, не заводит ни должностей, ни людей (этап 3, AC17).
                 onAddPosition={
                   cat === "commission"
                     ? undefined
-                    : () =>
-                        setDlg({
-                          kind: "add-flow",
-                          initialStep: 1,
-                          categoryKey: cat,
-                          positionId: null,
-                        })
+                    : readOnly
+                      ? undefined
+                      : () =>
+                          setDlg({
+                            kind: "add-flow",
+                            initialStep: 1,
+                            categoryKey: cat,
+                            positionId: null,
+                          })
                 }
-                onAddEmployee={(position) =>
-                  position.categoryKey === "commission"
-                    ? setDlg({ kind: "commission" })
-                    : // Должность уже есть — открываем сразу шаг 2.
-                      setDlg({
-                        kind: "add-flow",
-                        initialStep: 2,
-                        categoryKey: position.categoryKey,
-                        positionId: position.id,
-                      })
+                onAddEmployee={
+                  readOnly
+                    ? undefined
+                    : (position) =>
+                        position.categoryKey === "commission"
+                          ? setDlg({ kind: "commission" })
+                          : // Должность уже есть — открываем сразу шаг 2.
+                            setDlg({
+                              kind: "add-flow",
+                              initialStep: 2,
+                              categoryKey: position.categoryKey,
+                              positionId: position.id,
+                            })
                 }
                 onEditPosition={
                   props.canEditPositions === false || cat === "commission"
@@ -1291,7 +1318,7 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
           <PeriodsTable
             rows={sortRows(props.dismissals)}
             kind="dismissal"
-            onAdd={() => setDlg({ kind: "add-period", periodKind: "dismissal" })}
+            onAdd={readOnly ? undefined : () => setDlg({ kind: "add-period", periodKind: "dismissal" })}
             onDelete={deletePeriodRow}
             onSort={cycleSort}
             sortField={sortField}
@@ -1305,11 +1332,14 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                 : sortRows(props.sickLeaves)
             }
             kind={tab === "vacations" ? "vacation" : "sick_leave"}
-            onAdd={() =>
-              setDlg({
-                kind: "add-period",
-                periodKind: tab === "vacations" ? "vacation" : "sick_leave",
-              })
+            onAdd={
+              readOnly
+                ? undefined
+                : () =>
+                    setDlg({
+                      kind: "add-period",
+                      periodKind: tab === "vacations" ? "vacation" : "sick_leave",
+                    })
             }
             onDelete={deletePeriodRow}
             onSort={cycleSort}
@@ -1334,6 +1364,7 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                 positions={addFlowPositions}
                 journalCatalog={props.journalCatalog}
                 canEditPositions={props.canEditPositions !== false}
+                canGrantManager={props.viewer.canGrantManager}
                 positionSuggestions={props.positionSuggestions[dlg.categoryKey]}
                 hasTasksflowIntegration={props.hasTasksflowIntegration}
                 buildings={props.buildings ?? []}
@@ -1396,6 +1427,7 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                 positions={props.positions}
                 journalCatalog={props.journalCatalog}
                 canEditPositions={props.canEditPositions !== false}
+                canGrantManager={props.viewer.canGrantManager}
                 pending={dlg.pending}
                 buildings={props.buildings ?? []}
                 perLocationJournals={props.perLocationJournals === true}
@@ -1410,7 +1442,12 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
                 // Диалоги не стекуем: редактирование закрывается, окно доступа
                 // открывается на его месте — два Radix-диалога друг над другом
                 // ловят фокус и закрываются одним Esc не в том порядке.
-                onOpenAccess={() => setDlg({ kind: "access", employee: dlg.employee })}
+                // Только с правом «вход» по человеку (этап 3, AC17).
+                onOpenAccess={
+                  dlg.employee.allowed.access
+                    ? () => setDlg({ kind: "access", employee: dlg.employee })
+                    : undefined
+                }
               />
             ) : null}
             {dlg?.kind === "access" ? (
@@ -1468,7 +1505,10 @@ export function StaffPageClient(props: StaffPageProps & {allowIikoMatching?:bool
               <StaffAddPeriodDialog
                 kind={dlg.periodKind}
                 positions={props.positions}
-                employees={props.employees}
+                // Уволить — deactivate, отпуск и больничный — правка карточки (как у маршрутов).
+                employees={props.employees.filter((e) =>
+                  dlg.periodKind === "dismissal" ? e.allowed.deactivate : e.allowed.edit
+                )}
                 open
                 onClose={() => setDlg(null)}
                 onConfirm={handlePeriodAdd}
@@ -1553,14 +1593,16 @@ function StaffSearch(props: {
                     <span className="block truncate text-[14px] font-medium text-[#0b1024]">{employee.name}</span>
                     {position ? <span className="block text-[12px] text-[#6f7282]">{position}</span> : null}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => props.onEdit(employee)}
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#3848c7] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-                  >
-                    <Pencil className="size-3.5" />
-                    {t("change")}
-                  </button>
+                  {employee.allowed.edit ? (
+                    <button
+                      type="button"
+                      onClick={() => props.onEdit(employee)}
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#dcdfed] bg-white px-3 text-[13px] font-medium text-[#3848c7] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+                    >
+                      <Pencil className="size-3.5" />
+                      {t("change")}
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -1569,6 +1611,11 @@ function StaffSearch(props: {
       ) : null}
     </div>
   );
+}
+
+/** Строку можно выбрать галочкой: с человеком можно сделать хоть что-то (этап 3, AC17). */
+function canSelectStaffRow(employee: StaffEmployee): boolean {
+  return employee.allowed.edit || employee.allowed.access || employee.allowed.deactivate;
 }
 
 function CategoryColumn(props: {
@@ -1594,9 +1641,10 @@ function CategoryColumn(props: {
   onEditEmployee: (employee: StaffEmployee) => void;
   /** Место работы сотрудника; null — объекты не делятся, пилюли нет. */
   placeOf?: (employee: StaffEmployee) => StaffPlace | null;
-  /** Нет — кнопки «+ Должность» у рубрики нет («Комиссия»). */
+  /** Нет — кнопки «+ Должность» у рубрики нет («Комиссия», только смотрит). */
   onAddPosition?: () => void;
-  onAddEmployee: (position: StaffPosition) => void;
+  /** Нет — «+» и «Добавить сотрудника» у должностей нет (только смотрит). */
+  onAddEmployee?: (position: StaffPosition) => void;
   /** Нет — карандаш должности не показываем (должности правит офис). */
   onEditPosition?: (position: StaffPosition) => void;
 }) {
@@ -1619,176 +1667,199 @@ function CategoryColumn(props: {
     ) + props.unpositioned.length;
 
   // Строка сотрудника — одна на должности и группу «Без должности» (2026-12-01).
-  const renderEmployee = (e: StaffEmployee) => (
-    <label
-      key={e.id}
-      className={cn(
-        "flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-[13px] transition-colors",
-        props.selected.has(e.id)
-          ? "bg-[#eef1ff] text-[#0b1024]"
-          : "text-[#0b1024] hover:bg-white"
-      )}
-    >
-      <input
-        type="checkbox"
-        checked={props.selected.has(e.id)}
-        onChange={() => props.toggleSelected(e.id)}
-        className="size-4 cursor-pointer rounded border-[#d0d4e6] text-[#5566f6] focus:ring-[#5566f6]"
-      />
-      <span className="min-w-0 flex-1">
-        <span className="block">
-          {e.name}
-          {e.isSelf ? (
-            <span className="ml-1.5 text-[11px] text-[#9b9fb3]">
-              {t("self")}
-            </span>
-          ) : null}
-          {e.pointAssignment ? (
-            <SubstituteBadge className="ml-1.5 align-middle" {...substituteBadge(e.pointAssignment)} />
-          ) : null}
-          {/* «Доступ к QR» выключили — человека нет в «Кто вы?» на QR-кодах (2026-12-15). */}
-          {e.qrAccess === false ? (
-            <span
-              data-testid="staff-row-qr-off"
-              className="ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#6f7282]"
-            >
-              <QrCode className="size-3 shrink-0" aria-hidden />
-              {tQr("offMark")}
-            </span>
-          ) : null}
-          {(() => {
-            const place = props.placeOf?.(e) ?? null;
-            if (!place) return null;
-            return (
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  props.onEditEmployee(e);
-                }}
-                title={place.title}
-                data-staff-place={e.id}
-                data-staff-place-none={place.none ? "" : undefined}
-                className="ml-1.5 inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#3c4053] transition-colors hover:bg-[var(--app-veil-hover)]"
-              >
-                <MapPin className="size-3 shrink-0" aria-hidden />
-                <span className="truncate">{place.label}</span>
-              </button>
-            );
-          })()}
-        </span>
-        {/* Контакты — сразу в строке: позвонить или написать
-            можно, не открывая карточку. */}
-        {e.phone || e.contactEmail ? (
-          <span
-            className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6f7282]"
-            data-testid="staff-row-contacts"
-          >
-            {e.phone ? (
-              <a
-                href={`tel:${e.phone}`}
-                onClick={(event) => event.stopPropagation()}
-                aria-label={`${t("phoneLabel")}: ${e.phone}`}
-                className="inline-flex items-center gap-1 tabular-nums transition-colors hover:text-[#3848c7]"
-              >
-                <Phone className="size-3 shrink-0" />
-                {formatPhone(e.phone)}
-              </a>
-            ) : null}
-            {e.contactEmail ? (
-              <a
-                href={`mailto:${e.contactEmail}`}
-                onClick={(event) => event.stopPropagation()}
-                aria-label={`${t("emailLabel")}: ${e.contactEmail}`}
-                className="inline-flex min-w-0 items-center gap-1 transition-colors hover:text-[#3848c7]"
-              >
-                <Mail className="size-3 shrink-0" />
-                <span className="truncate">{e.contactEmail}</span>
-              </a>
-            ) : null}
-          </span>
-        ) : null}
-      </span>
-      <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-        <button
-          type="button"
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            props.onEditEmployee(e);
-          }}
-          title={t("edit")}
-          aria-label={t("editEmployee")}
-          className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
-        >
-          <Pencil className="size-3.5" />
-          <span className="hidden sm:inline">{t("change")}</span>
-        </button>
-        {e.telegramLinked && props.telegramBotUrl ? (
-          <Link
-            href={props.telegramBotUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => event.stopPropagation()}
-            title={t("openTelegram")}
-            aria-label={t("openTelegram")}
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
-          >
-            <ExternalLink className="size-3.5" />
-            <span className="hidden sm:inline">{t("openTelegram")}</span>
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              props.onInviteTelegram(e);
-            }}
-            title={t("inviteTelegram")}
-            aria-label={t("inviteTelegram")}
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dbe1ff] bg-[#eef1ff] px-2 text-[11px] font-medium text-[#4054d8] hover:bg-[#e5e9ff]"
-          >
-            <Send className="size-3.5" />
-            <span className="hidden sm:inline">{t("inviteTelegram")}</span>
-          </button>
+  // Галочка — только у тех, с кем смотрящему можно что-то сделать (этап 3,
+  // AC17): тому, кто только смотрит, все `allowed` приходят false.
+  const renderEmployee = (e: StaffEmployee) => {
+    const selectable = canSelectStaffRow(e);
+    return (
+      <label
+        key={e.id}
+        className={cn(
+          "flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] transition-colors",
+          selectable && "cursor-pointer",
+          props.selected.has(e.id)
+            ? "bg-[#eef1ff] text-[#0b1024]"
+            : "text-[#0b1024] hover:bg-white"
         )}
-        {e.telegramLinked ? (
-          <>
-            <button
-            type="button"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              props.onRebindTelegram(e);
-            }}
-            title={t("rebindTelegram")}
-            aria-label={t("rebindTelegram")}
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
-          >
-            <RefreshCcw className="size-3.5" />
-            <span className="hidden sm:inline">{t("rebindTelegram")}</span>
-            </button>
+      >
+        {selectable ? (
+          <input
+            type="checkbox"
+            checked={props.selected.has(e.id)}
+            onChange={() => props.toggleSelected(e.id)}
+            className="size-4 cursor-pointer rounded border-[#d0d4e6] text-[#5566f6] focus:ring-[#5566f6]"
+          />
+        ) : null}
+        <span className="min-w-0 flex-1">
+          <span className="block">
+            {e.name}
+            {e.isSelf ? (
+              <span className="ml-1.5 text-[11px] text-[#9b9fb3]">
+                {t("self")}
+              </span>
+            ) : null}
+            {e.pointAssignment ? (
+              <SubstituteBadge className="ml-1.5 align-middle" {...substituteBadge(e.pointAssignment)} />
+            ) : null}
+            {/* «Доступ к QR» выключили — человека нет в «Кто вы?» на QR-кодах (2026-12-15). */}
+            {e.qrAccess === false ? (
+              <span
+                data-testid="staff-row-qr-off"
+                className="ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#6f7282]"
+              >
+                <QrCode className="size-3 shrink-0" aria-hidden />
+                {tQr("offMark")}
+              </span>
+            ) : null}
+            {(() => {
+              const place = props.placeOf?.(e) ?? null;
+              if (!place) return null;
+              // Без права правки — та же пилюля, но не кнопка: место видно, окна правки нет.
+              if (!e.allowed.edit) {
+                return (
+                  <span
+                    data-staff-place={e.id}
+                    data-staff-place-none={place.none ? "" : undefined}
+                    className="ml-1.5 inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#3c4053]"
+                  >
+                    <MapPin className="size-3 shrink-0" aria-hidden />
+                    <span className="truncate">{place.label}</span>
+                  </span>
+                );
+              }
+              return (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    props.onEditEmployee(e);
+                  }}
+                  title={place.title}
+                  data-staff-place={e.id}
+                  data-staff-place-none={place.none ? "" : undefined}
+                  className="ml-1.5 inline-flex max-w-[220px] items-center gap-1 rounded-full bg-[var(--app-veil)] px-2 py-0.5 align-middle text-[11.5px] font-medium text-[#3c4053] transition-colors hover:bg-[var(--app-veil-hover)]"
+                >
+                  <MapPin className="size-3 shrink-0" aria-hidden />
+                  <span className="truncate">{place.label}</span>
+                </button>
+              );
+            })()}
+          </span>
+          {/* Контакты — сразу в строке: позвонить или написать
+              можно, не открывая карточку. */}
+          {e.phone || e.contactEmail ? (
+            <span
+              className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6f7282]"
+              data-testid="staff-row-contacts"
+            >
+              {e.phone ? (
+                <a
+                  href={`tel:${e.phone}`}
+                  onClick={(event) => event.stopPropagation()}
+                  aria-label={`${t("phoneLabel")}: ${e.phone}`}
+                  className="inline-flex items-center gap-1 tabular-nums transition-colors hover:text-[#3848c7]"
+                >
+                  <Phone className="size-3 shrink-0" />
+                  {formatPhone(e.phone)}
+                </a>
+              ) : null}
+              {e.contactEmail ? (
+                <a
+                  href={`mailto:${e.contactEmail}`}
+                  onClick={(event) => event.stopPropagation()}
+                  aria-label={`${t("emailLabel")}: ${e.contactEmail}`}
+                  className="inline-flex min-w-0 items-center gap-1 transition-colors hover:text-[#3848c7]"
+                >
+                  <Mail className="size-3 shrink-0" />
+                  <span className="truncate">{e.contactEmail}</span>
+                </a>
+              ) : null}
+            </span>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+          {e.allowed.edit ? (
             <button
               type="button"
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
-                props.onUnlinkTelegram(e);
+                props.onEditEmployee(e);
               }}
-              title={t("unlinkTelegram")}
-              aria-label={t("unlinkTelegram")}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#ffd2cd] bg-[#fff4f2] px-2 text-[11px] font-medium text-[#d2453d] hover:bg-[#ffecea]"
+              title={t("edit")}
+              aria-label={t("editEmployee")}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
             >
-              <Unlink className="size-3.5" />
-              <span className="hidden sm:inline">{t("unlinkTelegram")}</span>
+              <Pencil className="size-3.5" />
+              <span className="hidden sm:inline">{t("change")}</span>
             </button>
-          </>
-        ) : null}
-      </span>
-    </label>
-  );
+          ) : null}
+          {e.telegramLinked && props.telegramBotUrl ? (
+            <Link
+              href={props.telegramBotUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              title={t("openTelegram")}
+              aria-label={t("openTelegram")}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#0b1024] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff]"
+            >
+              <ExternalLink className="size-3.5" />
+              <span className="hidden sm:inline">{t("openTelegram")}</span>
+            </Link>
+          ) : e.allowed.access ? (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                props.onInviteTelegram(e);
+              }}
+              title={t("inviteTelegram")}
+              aria-label={t("inviteTelegram")}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dbe1ff] bg-[#eef1ff] px-2 text-[11px] font-medium text-[#4054d8] hover:bg-[#e5e9ff]"
+            >
+              <Send className="size-3.5" />
+              <span className="hidden sm:inline">{t("inviteTelegram")}</span>
+            </button>
+          ) : null}
+          {e.telegramLinked && e.allowed.access ? (
+            <>
+              <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                props.onRebindTelegram(e);
+              }}
+              title={t("rebindTelegram")}
+              aria-label={t("rebindTelegram")}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#dcdfed] bg-white px-2 text-[11px] font-medium text-[#6f7282] hover:border-[#5566f6]/40 hover:bg-[#f5f6ff] hover:text-[#0b1024]"
+            >
+              <RefreshCcw className="size-3.5" />
+              <span className="hidden sm:inline">{t("rebindTelegram")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  props.onUnlinkTelegram(e);
+                }}
+                title={t("unlinkTelegram")}
+                aria-label={t("unlinkTelegram")}
+                className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#ffd2cd] bg-[#fff4f2] px-2 text-[11px] font-medium text-[#d2453d] hover:bg-[#ffecea]"
+              >
+                <Unlink className="size-3.5" />
+                <span className="hidden sm:inline">{t("unlinkTelegram")}</span>
+              </button>
+            </>
+          ) : null}
+        </span>
+      </label>
+    );
+  };
 
   return (
     <div className="space-y-3">
@@ -1868,19 +1939,21 @@ function CategoryColumn(props: {
                         {employees.length}
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => props.onAddEmployee(p)}
-                      title={t("addToPosition", { position: p.name })}
-                      aria-label={t("addToPosition", { position: p.name })}
-                      // На hover/фокусе — быстрый «+» прямо в шапке
-                      // должности: не надо раскрывать аккордеон, чтобы
-                      // добавить человека. На тач-устройствах hover нет,
-                      // поэтому там кнопка видна всегда.
-                      className="inline-flex size-7 items-center justify-center rounded-lg text-[#5566f6] transition-opacity hover:bg-[#eef1ff] focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/pos:opacity-100"
-                    >
-                      <Plus className="size-3.5" />
-                    </button>
+                    {props.onAddEmployee ? (
+                      <button
+                        type="button"
+                        onClick={() => props.onAddEmployee?.(p)}
+                        title={t("addToPosition", { position: p.name })}
+                        aria-label={t("addToPosition", { position: p.name })}
+                        // На hover/фокусе — быстрый «+» прямо в шапке
+                        // должности: не надо раскрывать аккордеон, чтобы
+                        // добавить человека. На тач-устройствах hover нет,
+                        // поэтому там кнопка видна всегда.
+                        className="inline-flex size-7 items-center justify-center rounded-lg text-[#5566f6] transition-opacity hover:bg-[#eef1ff] focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/pos:opacity-100"
+                      >
+                        <Plus className="size-3.5" />
+                      </button>
+                    ) : null}
                     {props.onEditPosition ? (
                       <button
                         type="button"
@@ -1914,14 +1987,16 @@ function CategoryColumn(props: {
                       ) : (
                         employees.map(renderEmployee)
                       )}
-                      <button
-                        type="button"
-                        onClick={() => props.onAddEmployee(p)}
-                        className="flex w-full items-center justify-center gap-1.5 border-t border-[#ececf4] bg-white px-4 py-2.5 text-[13px] font-medium text-[#5566f6] transition-colors hover:bg-[#eef1ff]"
-                      >
-                        <Plus className="size-3.5" />
-                        {t("addEmployee")}
-                      </button>
+                      {props.onAddEmployee ? (
+                        <button
+                          type="button"
+                          onClick={() => props.onAddEmployee?.(p)}
+                          className="flex w-full items-center justify-center gap-1.5 border-t border-[#ececf4] bg-white px-4 py-2.5 text-[13px] font-medium text-[#5566f6] transition-colors hover:bg-[#eef1ff]"
+                        >
+                          <Plus className="size-3.5" />
+                          {t("addEmployee")}
+                        </button>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -2173,6 +2248,9 @@ const WorkOffGrid = memo(function WorkOffGrid(props: {
   }
 
   function applyPaint(userId: string, iso: string, value: boolean) {
+    // Дни красит только тот, кому сервер даст их сохранить (этап 3, AC17):
+    // строки людей без права правки штрих и Shift-прямоугольник пропускают.
+    if (employeeById.get(userId)?.allowed.edit !== true) return;
     const key = dayOffOverrideKey(userId, iso);
     updateDraft((base) => {
       if (base.cells.get(key) === value) return base;
@@ -2251,7 +2329,7 @@ const WorkOffGrid = memo(function WorkOffGrid(props: {
           // вместо покраски.
           event.preventDefault();
           const employee = employeeById.get(cell.userId);
-          if (!employee) return;
+          if (!employee || !employee.allowed.edit) return;
           const value = !isChecked(employee, cell.date);
           if (event.shiftKey && anchorRef.current) {
             applyRect(anchorRef.current, cell, value);
@@ -2270,7 +2348,7 @@ const WorkOffGrid = memo(function WorkOffGrid(props: {
           if (!cell) return;
           event.preventDefault();
           const employee = employeeById.get(cell.userId);
-          if (!employee) return;
+          if (!employee || !employee.allowed.edit) return;
           const value = !isChecked(employee, cell.date);
           applyPaint(cell.userId, cell.date, value);
           void props.onPaint([{ userId: cell.userId, date: cell.date, enabled: value }]);
@@ -2369,6 +2447,7 @@ const WorkOffGrid = memo(function WorkOffGrid(props: {
                     weeklyKey={weekly.join(",")}
                     rowState={rowStateOf(e, weekly)}
                     days={days}
+                    editable={e.allowed.edit}
                     onWeeklyChange={changeWeekly}
                   />
                 );
@@ -2413,6 +2492,8 @@ const WorkOffRow = memo(function WorkOffRow(props: {
   /** По символу на день, см. `rowStateOf`. */
   rowState: string;
   days: WorkOffDay[];
+  /** Можно менять выходные этого человека (`allowed.edit`); нет — строка только для чтения. */
+  editable: boolean;
   onWeeklyChange: (userId: string, weeklyDaysOff: number[]) => void;
 }) {
   const t = useTranslations("staffManagement.page");
@@ -2444,6 +2525,7 @@ const WorkOffRow = memo(function WorkOffRow(props: {
           size="sm"
           value={weekly}
           ariaLabel={t("employeeDaysOff", { name: props.name })}
+          disabled={!props.editable}
           onChange={(next) => props.onWeeklyChange(props.employeeId, next)}
         />
       </td>
@@ -2463,6 +2545,7 @@ const WorkOffRow = memo(function WorkOffRow(props: {
               data-date={day.iso}
               data-print-mark={checked ? printMark : undefined}
               aria-pressed={checked}
+              aria-disabled={props.editable ? undefined : true}
               aria-label={`${props.name}, ${day.iso}`}
               title={byRule ? ruleTitle : checked ? dayOffTitle : workingDayTitle}
               className={WORK_OFF_CELL_BUTTON_CLASS}
@@ -2525,9 +2608,12 @@ function PeriodsTable(props: {
     dateFrom?: string;
     dateTo?: string;
     date?: string;
+    /** Удалить запись можно (этап 3, AC17); нет — корзины у строки нет. */
+    canDelete?: boolean;
   }>;
   kind: "vacation" | "sick_leave" | "dismissal";
-  onAdd: () => void;
+  /** Нет — кнопки «Добавить» нет (только смотрит). */
+  onAdd?: () => void;
   onDelete: (id: string, kind: "vacation" | "sick_leave" | "dismissal") => void;
   onSort: (field: SortField) => void;
   sortField: SortField;
@@ -2552,14 +2638,16 @@ function PeriodsTable(props: {
         : t("dismissalDate");
   return (
     <div className="space-y-4">
-      <Button
-        type="button"
-        onClick={props.onAdd}
-        className="h-10 gap-2 rounded-xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_8px_20px_-12px_rgba(85,102,246,0.6)] hover:bg-[#4a5bf0]"
-      >
-        <Plus className="size-4" />
-        {t("add")}
-      </Button>
+      {props.onAdd ? (
+        <Button
+          type="button"
+          onClick={props.onAdd}
+          className="h-10 gap-2 rounded-xl bg-[#5566f6] px-4 text-[14px] font-medium text-white shadow-[0_8px_20px_-12px_rgba(85,102,246,0.6)] hover:bg-[#4a5bf0]"
+        >
+          <Plus className="size-4" />
+          {t("add")}
+        </Button>
+      ) : null}
 
       <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible">
         <div className="min-w-[540px] overflow-hidden rounded-2xl border border-[#ececf4] bg-white shadow-[0_0_0_1px_rgba(240,240,250,0.45)]">
@@ -2620,14 +2708,16 @@ function PeriodsTable(props: {
                       : formatRange(r.dateFrom!, r.dateTo!, locale)}
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <button
-                      type="button"
-                      onClick={() => props.onDelete(r.id, props.kind)}
-                      aria-label={t("deleteRecord")}
-                      className="inline-flex size-8 items-center justify-center rounded-lg text-[#c7ccea] hover:bg-[#fff4f2] hover:text-[#d2453d]"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    {r.canDelete === true ? (
+                      <button
+                        type="button"
+                        onClick={() => props.onDelete(r.id, props.kind)}
+                        aria-label={t("deleteRecord")}
+                        className="inline-flex size-8 items-center justify-center rounded-lg text-[#c7ccea] hover:bg-[#fff4f2] hover:text-[#d2453d]"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    ) : null}
                   </td>
                 </tr>
               ))

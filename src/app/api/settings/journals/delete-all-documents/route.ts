@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { destructiveOpsRateLimiter } from "@/lib/rate-limit";
 import { snapshotBeforeDelete } from "@/lib/journal-versions.server";
@@ -16,8 +16,10 @@ export async function GET() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
-    return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+  // Удалить все документы организации — «Администратору» (этап 3, AC16):
+  // страница «Ответственных» открыта и заведующему, кнопка — нет.
+  if (!canAdministerOrganization(session.user)) {
+    return NextResponse.json({ error: "Это действие доступно администратору" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);
   const [docCount, entryCount] = await Promise.all([
@@ -55,8 +57,10 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasCapability(session.user, "admin.full")) {
-    return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+  // Удалить все документы организации — «Администратору» (этап 3, AC16):
+  // страница «Ответственных» открыта и заведующему, кнопка — нет.
+  if (!canAdministerOrganization(session.user)) {
+    return NextResponse.json({ error: "Это действие доступно администратору" }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);

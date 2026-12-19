@@ -58,6 +58,7 @@ import {
 } from "@/components/shared/position-select";
 import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-modal";
 import { localDayKey } from "@/lib/entry-defaults";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -188,7 +189,11 @@ function StaffTrainingDocumentEditor({
     autoPick: "none",
   });
 
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   // История отмены: только правки этого человека в этой вкладке.
   const undoStack = useJournalUndo({ enabled: status !== "closed" });
 
@@ -468,7 +473,7 @@ function StaffTrainingDocumentEditor({
         title={title}
         documentId={documentId}
         backHref="/journals/staff_training"
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={st("closedHint")}
         onSettings={!isClosed ? () => setSettingsOpen(true) : undefined}
         menuItems={

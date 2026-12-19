@@ -7,7 +7,7 @@ import {
   setDisabledPaperJournalIds,
   setJournalCodeEnabled,
 } from "@/lib/disabled-journals";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { checkJournalLimit, limitResponse } from "@/lib/billing.server";
 import { journalSettingsWriteTarget } from "@/lib/journal-settings-target";
 
@@ -35,7 +35,9 @@ export async function PATCH(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
   const session = auth.session;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Включать и выключать журналы — как переключатель в настройках: без
+  // наблюдателя и контрольной группы (этап 3, AC17).
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 

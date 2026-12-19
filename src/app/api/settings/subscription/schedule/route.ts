@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getActiveOrgId, isImpersonating, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { clientIp } from "@/lib/client-ip";
 import { formatMskDayAuto } from "@/lib/billing-period";
 import { cancelScheduledPlan, loadAccountBilling, scheduleDowngrade } from "@/lib/billing.server";
@@ -30,7 +30,7 @@ async function authorize() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth;
   const { session } = auth;
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return {
       ok: false as const,
       response: NextResponse.json({ error: "Тариф выбирает руководитель" }, { status: 403 }),

@@ -1,10 +1,9 @@
 import {createHash} from "node:crypto";
-import {canManageWorkspace} from "@/lib/role-access";
 import {isPointScoped} from "@/lib/point-scope";
 import { NextResponse } from "next/server";
 
 import { HrSyncError, runHrConnection } from "@/lib/hr1c/sync.server";
-import { guardSupply } from "@/lib/supply/guard.server";
+import { guardSupplySettings } from "@/lib/supply/guard.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,9 +14,9 @@ export const maxDuration = 120;
  * сотрудников из 1С (OData) и показать, что изменится, или применить.
  */
 export async function POST(request: Request) {
-  const { session, organizationId, denied } = await guardSupply();
+  const { session, organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
-  if(!canManageWorkspace(session.user)||isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
+  if(isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
   const body = (await request.json().catch(() => ({}))) as { mode?: unknown; version?:unknown };
   const mode = body.mode === "apply" ? "apply" : "preview";
   let version="",conflict=false;

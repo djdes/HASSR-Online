@@ -34,18 +34,18 @@ test("«Что делать сейчас»: инструкция, QR и архи
 test("спецрежим у руководителя — в «Пришла проверка» и в «Информации об организации», остальным — тихая ссылка", () => {
   const now = page("");
   // «Что делать сейчас»: карточка спецрежима тому, кто им управляет; остальным — ссылка «Настройки раздела».
-  assert.match(now, /const canManageSpecialMode = hasCapability\(session\.user, "admin\.full"\) && !isPointScoped\(session\.user\);/);
+  assert.match(now, /const canManageSpecialMode = canAdministerOrganization\(session\.user\) && !isPointScoped\(session\.user\);/);
   assert.match(now, /\{canManageSpecialMode \? \(\s*<InspectionSpecialModeCard canManage \/>\s*\) : \(/);
   assert.match(now, /href="\/inspection\/settings"[\s\S]*?\{t\("now\.settingsLink"\)\}/);
   // Инструкция по-прежнему без шага спецрежима.
   const guide = read("src/components/inspection/inspection-guide.tsx");
   assert.ok(!guide.includes("special"), "в инструкции нет шага спецрежима");
   assert.match(guide, /\{ n: 3, href: "\/inspection\/visits" \}/);
-  // Пункт меню раздела — только руководству; страница (как её guard) открыта
+  // Пункт меню раздела — только «Администратору» (этап 3, AC16); страница (как её guard) открыта
   // и тем, кто проверяет задачи, — с тем же заголовком «Спецрежим».
   assert.match(
     read("src/lib/app-nav.ts"),
-    /\{ id: "special", icon: "ShieldCheck", href: "\/inspection\/settings", access: ADMIN, pageAccess: fullAccessOr\("tasks\.verify"\) \}/,
+    /\{ id: "special", icon: "ShieldCheck", href: "\/inspection\/settings", access: ORG_ADMIN, pageAccess: fullAccessOr\("tasks\.verify"\) \}/,
   );
   assert.match(page("/settings"), /<SectionPageHeader title=\{tRoutes\("inspection_settings"\)\} description=\{t\("lead"\)\} \/>/);
   // «Информация об организации»: та же карточка, руководителю точки — только просмотр; тексты раздела подгружены.
@@ -62,10 +62,10 @@ test("права страниц — как у блоков на прежней �
   assert.match(page(""), /if \(!fullAccess && !hasCapability\(session\.user, "tasks\.verify"\)\) forbidden\(\);/);
   // Услуги — руководству, как карточка экспертов раньше.
   assert.match(page("/experts"), /if \(!hasFullWorkspaceAccess\(session\.user\)\) forbidden\(\);/);
-  // Скрывать посещения и переключать спецрежим — только admin.full; спецрежим —
-  // на всю компанию, руководителю точки — нет (аудит 2026-11-01).
-  assert.match(page("/visits"), /canHide=\{hasCapability\(session\.user, "admin\.full"\)\}/);
-  assert.match(page("/settings"), /canManage=\{hasCapability\(session\.user, "admin\.full"\) && !isPointScoped\(session\.user\)\}/);
+  // Скрывать посещения — только admin.full; переключать спецрежим — «Администратору»
+  // (этап 3, AC16); спецрежим — на всю компанию, руководителю точки — нет (аудит 2026-11-01).
+  assert.match(page("/visits"), /canHide=\{canAdministerOrganization\(session\.user\)\}/);
+  assert.match(page("/settings"), /canManage=\{canAdministerOrganization\(session\.user\) && !isPointScoped\(session\.user\)\}/);
 });
 
 test("«Нормативка» открывает файлы напрямую, без перехода в меню ППК", () => {

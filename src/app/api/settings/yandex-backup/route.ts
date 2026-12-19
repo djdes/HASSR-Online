@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { pingDisk } from "@/lib/yandex-disk";
 
 export const runtime = "nodejs";
@@ -18,7 +18,7 @@ const PutSchema = z.object({
  */
 export async function GET() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "YANDEX_BACKUP_FORBIDDEN" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -45,7 +45,7 @@ export async function GET() {
  */
 export async function PUT(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "YANDEX_BACKUP_FORBIDDEN" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);
@@ -91,7 +91,7 @@ export async function PUT(request: Request) {
  */
 export async function DELETE() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "YANDEX_BACKUP_FORBIDDEN" }, { status: 403 });
   }
   const orgId = getActiveOrgId(session);

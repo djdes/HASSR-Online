@@ -8,7 +8,7 @@ import { loadTopupBlockConfig } from "@/lib/balance/topup";
 import { BalanceClient } from "@/components/balance/balance-client";
 import { isMobileAppRequest } from "@/lib/mobile-app-payments";
 import { isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { getTranslations } from "next-intl/server";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 
@@ -19,11 +19,13 @@ export const dynamic = "force-dynamic";
  *
  * Доступ у любого сотрудника организации: отзыв пишет и повар, и ему
  * важно видеть, сколько за это начислят. Баланс и историю списаний
- * внутри показываем только `admin.full` — это решает
+ * внутри показываем только «Администратору» — это решает
  * `loadBalanceOverview`, а не страница.
  *
- * «Пополнить баланс» — только руководителю, который видит баланс, не ROOT
- * в режиме «войти как» (чужие деньги) и не в приложении WeSetup.
+ * «Пополнить баланс» и «Баланс по аккаунту» — только «Администратору» без
+ * партнёра (этап 3, те же правила, что у маршрутов оплаты), который видит
+ * баланс, не ROOT в режиме «войти как» (чужие деньги) и не в приложении
+ * WeSetup. Шеф видит только отзыв и «как заработать».
  */
 export default async function BalanceSettingsPage() {
   const t = await getTranslations("settingsManagement.balance");
@@ -36,7 +38,7 @@ export default async function BalanceSettingsPage() {
   const canTopUp =
     !inApp &&
     overview.canSeeBalance &&
-    hasFullWorkspaceAccess(session.user) &&
+    canAdministerOrganizationDirectly(session.user) &&
     !isImpersonating(session);
   const topup = canTopUp
     ? await loadTopupBlockConfig(organizationId).catch((error) => {
@@ -49,7 +51,7 @@ export default async function BalanceSettingsPage() {
   const account =
     !inApp &&
     overview.canSeeBalance &&
-    hasFullWorkspaceAccess(session.user) &&
+    canAdministerOrganizationDirectly(session.user) &&
     !isImpersonating(session) &&
     !isPointScoped(session.user)
       ? await accountBalancesForPage(session.user.id, organizationId)

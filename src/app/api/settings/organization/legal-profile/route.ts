@@ -3,7 +3,7 @@ import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { innDigits, isValidInn } from "@/lib/inn";
 import { refreshOrganizationLegalProfile } from "@/lib/org-legal-profile";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { innLookupRateLimiter } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ ok: false, error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(auth.session);

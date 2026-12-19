@@ -554,7 +554,10 @@ export function PointAssignmentSection(props: {
                   })
                 : t("activeExtra", { point: active.buildingName, date: shortDateLabel(active.returnKey) })}
             </p>
-            <EndAssignmentButton employee={employee} assignment={active} onEnded={props.onChanged} />
+            {/* Завершить замену — правка человека (DELETE проверяет edit, этап 3, AC17). */}
+            {employee.allowed.edit ? (
+              <EndAssignmentButton employee={employee} assignment={active} onEnded={props.onChanged} />
+            ) : null}
           </div>
           <p className="text-[11.5px] leading-snug text-[#6f7282]">{t("editHint")}</p>
         </div>

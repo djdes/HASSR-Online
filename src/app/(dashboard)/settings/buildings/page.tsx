@@ -1,6 +1,8 @@
 import { forbidden } from "next/navigation";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
+import { staffTargetPermissions } from "@/lib/staff-target-guard";
+import { loadStaffTargetFactsMany } from "@/lib/staff-target-guard.server";
 import { db } from "@/lib/db";
 import { BuildingsClient } from "./buildings-client";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
@@ -22,11 +24,17 @@ export default async function BuildingsPage() {
   const orgId = getActiveOrgId(session);
   const tPoint = await getTranslations("navigation.shell.point");
   const t = await getTranslations("settingsUi.buildingsPage");
-  // Консультант уровня «просмотр» видит точки, но не меняет их:
-  // отказ по клику выглядел бы как поломка.
-  const readOnly = session.user.partnerAccess?.level === "view";
+  // Кто только смотрит (наблюдатель, контроль-группа, консультант уровня
+  // «просмотр»), видит точки, но не меняет их: отказ по клику выглядел бы
+  // как поломка (этап 3: то же правило, что у прокси).
+  const readOnly = !canManageWorkspace(session.user);
   // Руководитель точки (фаза 2 «Офис и точки») ведёт только свои точки.
   const pointManager = isPointScoped(session.user);
+  // Завести и удалить точку, включить журналы по точкам — «Администратор» всей
+  // компании (этап 3, AC16; то же правило у POST/PATCH/DELETE точек).
+  const canCreate = canAdministerOrganization(session.user) && !pointManager;
+  // Страница офиса — раздел «Администратора»: остальным строку офиса не открываем.
+  const canOpenOffice = canAdministerOrganization(session.user);
 
   const [allBuildings, users, organization, personBuildings] = await Promise.all([
     db.building.findMany({
@@ -72,6 +80,7 @@ export default async function BuildingsPage() {
         name: true,
         role: true,
         isRoot: true,
+        canManageSettings: true,
         positionTitle: true,
         jobPosition: { select: { name: true } },
         // Точки: кто где работает — для блока «Сотрудники точки».
@@ -93,6 +102,16 @@ export default async function BuildingsPage() {
   // Офис с заведёнными помещениями остаётся: править их больше негде
   // (страница точки для офиса уводит на «Офис»).
   const buildings = allBuildings.filter((building) => !isOfficeBuilding(building) || building.rooms.length > 0);
+  const officeIds = new Set(allBuildings.filter(isOfficeBuilding).map((building) => building.id));
+  // Карандаш у сотрудника точки — только если его карточку можно менять
+  // (этап 3, AC17): шеф-повар не видит «Изменить» у руководителя.
+  const staffFacts = await loadStaffTargetFactsMany(readOnly ? [] : users);
+  const editableUserIds = users
+    .filter((user) => {
+      const facts = staffFacts.get(user.id);
+      return facts ? staffTargetPermissions(session.user, facts).edit : false;
+    })
+    .map((user) => user.id);
 
   return (
     <div className="space-y-5">
@@ -115,7 +134,7 @@ export default async function BuildingsPage() {
         />
       ) : null}
       {/* Мастер новой точки — главное действие страницы (меню: «+ Добавить точку»). */}
-      {readOnly || pointManager ? null : (
+      {readOnly || !canCreate ? null : (
         <Link
           href="/settings/buildings/new"
           data-add-point-header
@@ -155,8 +174,11 @@ export default async function BuildingsPage() {
         canSplitJournals={allBuildings.length >= 2 && !allBuildings.some(isOfficeBuilding)}
         userBuildingIds={Object.fromEntries(users.map((u) => [u.id, u.buildingIds]))}
         readOnly={readOnly}
-        pointManager={pointManager}
-        openableIds={personBuildings.map((building) => building.id)}
+        editableUserIds={editableUserIds}
+        canCreate={canCreate}
+        openableIds={personBuildings
+          .filter((building) => canOpenOffice || !officeIds.has(building.id))
+          .map((building) => building.id)}
         unnamedCount={buildings.filter((b) => /^Точка \d+$/.test(b.name)).length}
       />
       </DomainMessagesBoundary>

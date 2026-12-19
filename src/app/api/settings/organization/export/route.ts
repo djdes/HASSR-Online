@@ -3,8 +3,7 @@ import JSZip from "jszip";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { isObserverMember } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,8 +30,9 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  // Выгрузка всех данных и людей — не наблюдателю (ревью 2026-12-16).
-  if (!hasFullWorkspaceAccess(auth.session.user) || isObserverMember(auth.session.user)) {
+  // Выгрузка всех данных и людей — Администратору, как кнопка на странице
+  // компании (этап 3, AC17): не шеф, не наблюдатель, не контрольная группа.
+  if (!canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   // Выгрузка всей компании — офису (аудит 2026-11-01): proxy закрывает

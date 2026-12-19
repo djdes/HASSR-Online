@@ -51,6 +51,7 @@ import { GRID_CELL_CLASS, GRID_HEAD_CELL_CLASS } from "@/components/journals/jou
 import { toast } from "sonner";
 import { confirmAsync } from "@/components/ui/confirm-async";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -469,7 +470,11 @@ export function BreakdownHistoryDocumentClient(props: Props) {
   const rowName = (row: BreakdownRow) =>
     resolveEquipmentRowName(row, directory);
   const allSelected = rows.length > 0 && selectedRowIds.length === rows.length;
-  const isActive = props.status === "active";
+  // Открыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentActive = props.status === "active";
+  const isActive = documentActive && canWrite;
 
   const cardItems: RecordCardItem[] = rows.map((row, index) => ({
     id: row.id,
@@ -649,7 +654,7 @@ export function BreakdownHistoryDocumentClient(props: Props) {
           documentId={props.documentId}
           backHref="/journals/breakdown_history"
           onSettings={() => setSettingsOpen(true)}
-          closed={!isActive}
+          closed={!documentActive}
           closedHint={t("finish.closedHint")}
           menuItems={
             isActive
@@ -673,7 +678,7 @@ export function BreakdownHistoryDocumentClient(props: Props) {
               orgName={props.organizationName || t("organization")}
               title={t("title")}
               startedAt={dateFrom}
-              finishedAt={isActive ? null : new Date()}
+              finishedAt={documentActive ? null : new Date()}
             />
           }
           sheetTitle={t("title")}

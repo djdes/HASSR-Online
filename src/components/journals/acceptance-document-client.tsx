@@ -137,6 +137,7 @@ import { RecognizeFromPhoto, type RecognizeResult } from "@/components/ai/recogn
 import type { VisionRawItem } from "@/lib/ai-vision/shared";
 import { JournalEmpty } from "@/components/journals/journal-empty";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type User = { id: string; name: string; role: string };
 
 /**
@@ -2272,7 +2273,11 @@ function AcceptanceDocumentEditor(props: Props) {
     [config.showPackagingCompliance, t]
   );
   const allSelected = rows.length > 0 && selectedRowIds.length === rows.length;
-  const isClosed = props.status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = props.status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const responsibleTitle = config.defaultResponsibleTitle || "";
   const responsibleUserId = config.defaultResponsibleUserId || "";
   // «Скопированные строки» — свои у приёмки продукции и у входного
@@ -2906,7 +2911,7 @@ function AcceptanceDocumentEditor(props: Props) {
               orgName={organizationLabel}
               title={journalHeaderTitle}
               startedAt={dateFrom}
-              finishedAt={isClosed ? props.dateTo : null}
+              finishedAt={documentClosed ? props.dateTo : null}
               controlPeriodicity={props.controlPeriodicity}
               orgCellClass="w-[220px]"
               sideCellClass="w-[200px]"
@@ -2917,7 +2922,7 @@ function AcceptanceDocumentEditor(props: Props) {
 
         <div className={`${DOC_CAPS_TITLE_CLASS} text-center text-[16px] font-semibold leading-tight sm:text-[20px]`}>{journalHeaderTitle}</div>
 
-        {isClosed ? (
+        {documentClosed ? (
           <div className="mb-5">
             <JournalClosedBanner hint={t("journalAcceptance.screen.closedHint")} documentId={props.documentId} />
           </div>

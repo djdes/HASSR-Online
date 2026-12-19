@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { freezeLegacyPositionJournalModes, resetOrganizationJournalAcl } from "@/lib/position-journals.server";
 import {
@@ -61,7 +61,10 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Должности и журналы по набору — рабочая настройка (этап 3, AC16): кнопку
+  // зовёт и страница «Журналы по должностям», открытая заведующему; тем, кто
+  // только смотрит, — нет.
+  if (!canManageWorkspace(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const organizationId = getActiveOrgId(session);
@@ -89,7 +92,9 @@ export async function POST(request: Request) {
   // и переигрывали друг друга. Пресет — про должности.
   const applyDisabledJournals = body.data.applyDisabledJournals ?? false;
   const applyAutoJournals = body.data.applyAutoJournals ?? true;
-  const updateOrgType = body.data.updateOrgType ?? false;
+  // Сфера организации — настройка всей организации: меняет её только
+  // «Администратор», у остальных флаг молча не действует (этап 3, P3-R4).
+  const updateOrgType = (body.data.updateOrgType ?? false) && canAdministerOrganization(session.user);
 
   // 0. Optionally update org-level fields from preset: type, disabled
   // journals (so dashboard isn't cluttered with 35 cards), auto-journals

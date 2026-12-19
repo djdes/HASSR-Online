@@ -60,6 +60,7 @@ import {
   presentAuditPlanRoleLabel, presentAuditPlanItem, presentAuditPlanApproverTitle,
   presentAuditPlanApprovalDate, type AuditPlanDisplayProvenance,
 } from "@/lib/audit-plan-presentation";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = { id: string; name: string; role: string };
 
 type Props = {
@@ -723,7 +724,11 @@ export function AuditPlanDocumentClient({
   const displayColumn = (column: AuditPlanConfig["columns"][number]) => presentAuditPlanItem("columns", column, origin, pdf);
   // «УТВЕРЖДАЮ»: должность и ФИО одного человека — из его карточки.
   const approver = resolveApprover(normalized, users);
-  const readOnly = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const readOnly = documentClosed || !canWrite;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manageSectionsOpen, setManageSectionsOpen] = useState(false);
   const [addSectionOpen, setAddSectionOpen] = useState(false);
@@ -939,7 +944,7 @@ export function AuditPlanDocumentClient({
         documentId={documentId}
         backHref="/journals/audit_plan"
         onSettings={!readOnly ? () => setSettingsOpen(true) : undefined}
-        closed={readOnly}
+        closed={documentClosed}
         closedHint={ap("document.closedHint")}
         mobileView={mobileView}
         onMobileView={switchMobileView}

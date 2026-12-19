@@ -9,7 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { runComplianceAudit } from "@/lib/compliance-audit";
 import { MoreText } from "@/components/ui/more-text";
 
@@ -40,7 +40,7 @@ export default async function ComplianceAuditPage() {
     productionControl: t("categoryProductionControl"),
   };
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const report = await runComplianceAudit(organizationId);
 

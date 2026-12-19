@@ -66,10 +66,10 @@ describe("способ оплаты списком и счёт на страни
     assert.match(read("src/lib/invoices/service.ts"), /name: org\.legalFullName\?\.trim\(\) \|\| org\.name,/);
   });
 
-  it("«Отправить на другую почту»: гостю — по подписи ссылки, организации — её руководителю; только действующий счёт", () => {
+  it("«Отправить на другую почту»: гостю — по подписи ссылки, организации — её «Администратору»; только действующий счёт", () => {
     const route = read("src/app/api/payments/invoice/[id]/send/route.ts");
     assert.match(route, /verifyGuestInvoice\(orderId, order\.email, signature\)/);
-    assert.match(route, /!isImpersonating\(session!\) &&\s*hasFullWorkspaceAccess\(session!\.user\) &&\s*getActiveOrgId\(session!\) === order\.organizationId/);
+    assert.match(route, /!isImpersonating\(session!\) &&\s*canAdministerOrganizationDirectly\(session!\.user\) &&\s*getActiveOrgId\(session!\) === order\.organizationId/);
     assert.match(route, /if \(order\.status !== "pending"\) return NextResponse\.json\(\{ error: "Счёт уже не действует" \}, \{ status: 410 \}\);/);
     assert.match(route, /invoiceSendRateLimiter\.consume/);
     const panel = read("src/app/order/invoice-panel.tsx");

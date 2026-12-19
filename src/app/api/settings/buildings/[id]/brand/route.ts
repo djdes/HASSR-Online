@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { normalizeWebsite } from "@/lib/print-brand";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  *   PATCH { brandColor?, brandColor2?, brandColor3?, website?, logoUrl?, qrBrandFrame?, qrCenterLogo?, brandCabinet? }
  *         — a key that is absent stays; null or "" — back to the organization's value → { brand }.
  *   DELETE — «Сделать как у всех»: every own field and file goes → { brand }.
- * Logo and QR icon files — `./[kind]`. Rights — as «Фирменный стиль»: `admin.full`, not a point manager.
+ * Logo and QR icon files — `./[kind]`. Rights — as «Фирменный стиль»: `canAdministerOrganization`, not a point manager.
  */
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -31,7 +31,7 @@ const ERROR_TEXT = {
 async function authorize(ctx: Ctx) {
   const auth = await requireApiAuth();
   if (!auth.ok) return { response: auth.response } as const;
-  if (!hasCapability(auth.session.user, "admin.full")) {
+  if (!canAdministerOrganization(auth.session.user)) {
     return { response: NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 }) } as const;
   }
   // As «Фирменный стиль» of the organization: company-wide, not a point manager's —

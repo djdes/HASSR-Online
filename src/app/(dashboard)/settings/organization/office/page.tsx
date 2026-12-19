@@ -3,7 +3,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AlertTriangle, ArrowRight, MapPin, Pencil, Plus, Refrigerator, Store } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { listOrganizationBuildings } from "@/lib/active-building";
 import { isOfficeBuilding } from "@/lib/building-scope";
@@ -44,7 +44,7 @@ function initialsOf(name: string): string {
  */
 export default async function OrganizationOfficePage() {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const readOnly = session.user.partnerAccess?.level === "view";
 

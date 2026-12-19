@@ -68,6 +68,7 @@ import { formatPositionWithName } from "@/lib/position-name-label";
 import { resolveApprover } from "@/lib/approver-display";
 import { JournalEmpty } from "@/components/journals/journal-empty";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -197,7 +198,11 @@ export function EquipmentMaintenanceDocumentClient({
     Object.fromEntries(MONTH_KEYS.map((k) => [k, ""]))
   );
 
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const organizationLabel = presentMaintenanceValue(organizationName, !organizationName, t("organizationFallback"));
   const displayTitle = presentMaintenanceValue(title, !title, t("title"));
   // Stored/custom roles remain raw, including values identical to standard Russian labels.
@@ -563,7 +568,7 @@ export function EquipmentMaintenanceDocumentClient({
         documentId={documentId}
         backHref="/journals/equipment_maintenance"
         onSettings={openSettings}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={t("closedHint")}
         menuItems={
           !isClosed
@@ -589,7 +594,7 @@ export function EquipmentMaintenanceDocumentClient({
               orgName={organizationLabel}
               title={t("header")}
               startedAt={dateFrom}
-              finishedAt={isClosed ? config.documentDate : null}
+              finishedAt={documentClosed ? config.documentDate : null}
             />
 
             {/* "УТВЕРЖДАЮ" block */}

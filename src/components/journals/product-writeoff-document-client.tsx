@@ -53,6 +53,7 @@ import { useNameSuggestions } from "@/components/journals/use-name-suggestions";
 import { ReceiptPicker } from "@/components/journals/receipt-picker";
 import { receiptToWriteoffFields } from "@/lib/incoming-receipts";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 // Должность из карточки (как в UserLike) — должность члена комиссии.
 type UserItem = {
   id: string;
@@ -129,7 +130,11 @@ export function ProductWriteoffDocumentClient({
   const tc = useTranslations("common");
   const locale = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const { mobileView, switchMobileView } = useMobileView("product_writeoff");
   const [config, setConfig] = useState(() => normalizeProductWriteoffConfig(initialConfig));
   const [saving, setSaving] = useState(false);
@@ -472,7 +477,7 @@ export function ProductWriteoffDocumentClient({
           ) : undefined
         }
         onSettings={isClosed ? undefined : () => setSettingsOpen(true)}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={t("closedHint")}
         menuItems={
           isClosed

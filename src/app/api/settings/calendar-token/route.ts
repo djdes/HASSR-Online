@@ -4,14 +4,14 @@ import { recordAuditLog } from "@/lib/audit-log";
 import { requireAuth } from "@/lib/auth-helpers";
 import { calendarFeedUrl, revokeCalendarToken, rotateCalendarToken } from "@/lib/calendar/token";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function guard() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     return { session, denied: NextResponse.json({ error: "Доступно руководителям" }, { status: 403 }) };
   }
   return { session, denied: null };

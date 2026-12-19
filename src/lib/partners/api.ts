@@ -2,7 +2,7 @@ import type { Session } from "next-auth";
 import { NextResponse } from "next/server";
 
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 
 import { partnerErrorResponse } from "./errors";
 import { getPartnerMembership, requireActivePartner, type PartnerMembership } from "./service";
@@ -56,7 +56,8 @@ export async function requireOrgAdminApi(): Promise<
       ),
     };
   }
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Консультант и партнёр организации — «Администратор» в своём кабинете (этап 3).
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return { ok: false, response: NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 }) };
   }
   return { ok: true, session, organizationId: getActiveOrgId(session) };

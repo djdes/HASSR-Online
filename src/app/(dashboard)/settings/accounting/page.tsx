@@ -2,7 +2,7 @@ import { MoreText } from "@/components/ui/more-text";
 import { forbidden } from "next/navigation";
 import { FileSpreadsheet } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { AccountingClient } from "./accounting-client";
 import { getTranslations } from "next-intl/server";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function AccountingSettingsPage() {
   const t = await getTranslations("settingsManagement.accounting");
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  if (!canAdministerOrganization(session.user)) {
     forbidden();
   }
   const orgId = getActiveOrgId(session);

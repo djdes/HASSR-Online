@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { hasPlanFeature } from "@/lib/billing.server";
 import { hasMercuryApiAccess } from "@/lib/mercury/client";
 import { resolveTransportMode } from "@/lib/mercury/transport";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 import { MercurySettingsClient } from "./mercury-settings-client";
 
@@ -28,7 +28,7 @@ export const revalidate = 0;
 export default async function MercurySettingsPage() {
   const t = await getTranslations("settingsUi.mercuryPage");
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
 
   const organizationId = getActiveOrgId(session);
   const [org, integration, buildings, users] = await Promise.all([

@@ -98,7 +98,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { formatDate as formatLocalizedDate, formatNumber, type Locale } from "@/i18n/locales";
-import { useCanManageJournalDocument, useDocumentDisplayTitle } from "@/components/journals/journal-header-edit";
+import { useCanManageJournalDocument, useCanWriteJournalDocument, useDocumentDisplayTitle } from "@/components/journals/journal-header-edit";
 import {
   createColdEquipmentConfigItem,
   coldEquipmentSlotKeys,
@@ -1342,6 +1342,12 @@ export function ColdEquipmentDocumentClient({
   pastDays = null,
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
+  const closedT = useTranslations("journalWidgets.closed");
   const t = useTranslations("coldEquipment");
   const journalT = useTranslations("journals");
   const locale = useLocale() as Locale;
@@ -1401,7 +1407,7 @@ export function ColdEquipmentDocumentClient({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const copyYesterday = useCopyYesterdayAction(documentId);
   // История отмены (Ctrl+Z) — только правки этого человека в этой вкладке.
-  const undoStack = useJournalUndo({ enabled: status === "active" });
+  const undoStack = useJournalUndo({ enabled: editable });
 
   // Считаем из текущих строк: исправленная температура убирает запись
   // сразу, без перезагрузки страницы.
@@ -2081,7 +2087,7 @@ export function ColdEquipmentDocumentClient({
    * с днями (`DOC_ADD_ROW_IN_SHEET_CLASS`).
    */
   const equipmentAddBar =
-    status === "active" ? (
+    editable ? (
       <div className={DOC_ADD_ROW_IN_SHEET_CLASS}>
         <div className="flex items-stretch overflow-hidden rounded-lg">
          <Button
@@ -2131,7 +2137,7 @@ export function ColdEquipmentDocumentClient({
     ) : null;
 
   const selectionBar =
-    status === "active" ? (
+    editable ? (
       <JournalSelectionBar
         count={selectedEquipmentIds.length}
         onClear={() => setSelectedEquipmentIds([])}
@@ -2162,7 +2168,7 @@ export function ColdEquipmentDocumentClient({
           backHref="/journals/cold_equipment_control"
           documentId={documentId}
           heading={<h1 className={DOC_HEADING_CLASS}>{displayedDocumentTitle}</h1>}
-          onSettings={status === "active" ? () => setSettingsOpen(true) : undefined}
+          onSettings={editable ? () => setSettingsOpen(true) : undefined}
           undo={{
             canUndo: !sensorAutoFillEnabled && undoStack.canUndo,
             canRedo: !sensorAutoFillEnabled && undoStack.canRedo,
@@ -2171,7 +2177,7 @@ export function ColdEquipmentDocumentClient({
             undoCount: sensorAutoFillEnabled ? 0 : undoStack.undoCount,
           }}
           menuItems={
-            status === "active"
+            editable
               ? [
                   ...(!sensorAutoFillEnabled
                     ? [
@@ -2240,7 +2246,7 @@ export function ColdEquipmentDocumentClient({
           <Switch
             checked={checkedAutoFill}
             onCheckedChange={handleAutoFillChange}
-            disabled={status !== "active" || isSwitching}
+            disabled={!editable || isSwitching}
             className="data-[state=unchecked]:bg-[#d6d9ee]"
           />
           <span className={DOC_AUTOFILL_LABEL_CLASS}>
@@ -2269,9 +2275,9 @@ export function ColdEquipmentDocumentClient({
                 <button
                   key={item.id}
                   type="button"
-                  disabled={status !== "active"}
+                  disabled={!editable}
                   onClick={() => {
-                    if (status !== "active") return;
+                    if (!editable) return;
                     setEditingEquipment(item);
                     setEquipmentDialogOpen(true);
                   }}
@@ -2300,7 +2306,7 @@ export function ColdEquipmentDocumentClient({
                 </span>
                 <Select
                   value={responsibleUserId || "__empty__"}
-                  disabled={status !== "active" || isSwitching}
+                  disabled={!editable || isSwitching}
                   onValueChange={(value) => {
                     void handleResponsibleUserChange(
                       value === "__empty__" ? null : value
@@ -2404,13 +2410,15 @@ export function ColdEquipmentDocumentClient({
                   disabledReason:
                     status !== "active"
                       ? jt("closedLower")
-                      : sensorAutoFillEnabled
+                      : !canWrite
+                        ? closedT("noWriteAccess")
+                        : sensorAutoFillEnabled
                         ? t("sensorAutoFill.activeBadge")
                         : undefined,
                   // Карандаш — то же окно строки (название, норма, QR),
                   // что и клик по названию в таблице.
                   onEdit:
-                    status === "active"
+                    editable
                       ? () => {
                           setEditingEquipment(item);
                           setEquipmentDialogOpen(true);
@@ -2418,7 +2426,7 @@ export function ColdEquipmentDocumentClient({
                       : undefined,
                   editLabel: `${t("actions.editNameAndNorm")}: ${item.name}`,
                   trailing:
-                    status === "active" && !sensorAutoFillEnabled ? (
+                    editable && !sensorAutoFillEnabled ? (
                       // На телефоне управление стоит отдельной строкой (см. day-first-cards) —
                       // отдаём ему всю ширину. В 190px поле с ± и кнопками сжималось до
                       // ~55 px и число за «°C» не было видно: теперь 260px (кнопки строкой
@@ -2448,7 +2456,7 @@ export function ColdEquipmentDocumentClient({
               })}
               emptyLabel={t("ui.emptyEquipment")}
             />
-            {status === "active" && !sensorAutoFillEnabled && config.equipment.length > 1 ? (
+            {editable && !sensorAutoFillEnabled && config.equipment.length > 1 ? (
               <button
                 type="button"
                 onClick={() => setRunnerOpen(true)}
@@ -2494,7 +2502,7 @@ export function ColdEquipmentDocumentClient({
                               : current.filter((value) => value !== item.id)
                           )
                         }
-                        disabled={status !== "active"}
+                        disabled={!editable}
                         className="size-5"
                       />
                     </span>
@@ -2523,7 +2531,7 @@ export function ColdEquipmentDocumentClient({
                         }`}
                       />
                     </button>
-                    {status === "active" ? (
+                    {editable ? (
                       // Тап по названию раскрывает дни; карандаш — окно
                       // строки с нормой и QR (как клик по названию в таблице).
                       <button
@@ -2558,7 +2566,7 @@ export function ColdEquipmentDocumentClient({
                               {formatGridDay(dateKey, locale).day}{" "}
                               {formatGridDay(dateKey, locale).weekday}.
                             </span>
-                            {status === "active" && !dayLockReason(dateKey) ? (
+                            {editable && !dayLockReason(dateKey) ? (
                               <ColdTemperatureCell
                                 inputId={`temp-${item.slotKey}-${dateKey}`}
                                 value={value ?? ""}
@@ -2695,7 +2703,7 @@ export function ColdEquipmentDocumentClient({
                         checked === true ? config.equipment.map((item) => item.id) : []
                       )
                     }
-                    disabled={status !== "active" || config.equipment.length === 0}
+                    disabled={!editable || config.equipment.length === 0}
                   />
                 </th>
                 <th
@@ -2780,7 +2788,7 @@ export function ColdEquipmentDocumentClient({
                             : current.filter((value) => value !== item.id)
                         )
                       }
-                      disabled={status !== "active"}
+                      disabled={!editable}
                     />
                   </td>
 
@@ -2791,9 +2799,9 @@ export function ColdEquipmentDocumentClient({
                         печатается как обычный текст. */}
                     <button
                       type="button"
-                      disabled={status !== "active"}
+                      disabled={!editable}
                       onClick={() => {
-                        if (status !== "active") return;
+                        if (!editable) return;
                         setEditingEquipment(item);
                         setEquipmentDialogOpen(true);
                       }}
@@ -2819,7 +2827,7 @@ export function ColdEquipmentDocumentClient({
                           </span>
                         ) : null}
                       </span>
-                      {status === "active" ? (
+                      {editable ? (
                         <span className="flex shrink-0 items-center gap-1 text-[#9b9fb3] transition-colors duration-150 group-hover:text-[#5566f6] print:hidden">
                           {item.sourceEquipmentId ? <QrCode className="size-3.5" /> : null}
                           <Pencil className="size-3.5" />
@@ -2850,7 +2858,7 @@ export function ColdEquipmentDocumentClient({
                             className="absolute -right-px -top-px z-[1]"
                           />
                         ) : null}
-                        {status === "active" && !dayLockReason(dateKey) ? (
+                        {editable && !dayLockReason(dateKey) ? (
                           // Текст, а не number: в ячейку можно вписать «обсл» или «рем».
                           <Input
                             key={cellText}
@@ -2904,7 +2912,7 @@ export function ColdEquipmentDocumentClient({
                   столбец записи), trailing=dateKeys.length (пустые клетки
                   дней) — сумма 1+1+dateKeys.length та же, что и прежний
                   colSpan (dateKeys.length + 2). */}
-              {status === "active" ? (
+              {editable ? (
                 <JournalAddRow
                   leading={1}
                   labelSpan={1}
@@ -3024,7 +3032,7 @@ export function ColdEquipmentDocumentClient({
                           <JournalCellInput
                             defaultValue={d.comment}
                             placeholder={t("ui.correctionPlaceholder")}
-                            disabled={status !== "active"}
+                            disabled={!editable}
                             onBlur={(event) =>
                               void saveCorrection(
                                 d.date,

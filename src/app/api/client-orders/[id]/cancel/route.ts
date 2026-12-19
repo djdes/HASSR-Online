@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getActiveOrgId, isImpersonating, requireAuth } from "@/lib/auth-helpers";
 import { cancelPendingOrder } from "@/lib/client-orders/orders.server";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,10 +12,13 @@ export const dynamic = "force-dynamic";
  * POST /api/client-orders/[id]/cancel — клиент отменяет свой заказ «Ждёт
  * оплаты» («Заказы» в кабинете): счёт аннулируется, списанное с баланса —
  * обратно. Оплаченный заказ так не отменить — только через поддержку.
+ *
+ * Этап 3: отменяет «Администратор» без партнёра и не ROOT «под видом» — то
+ * же правило у кнопки «Отменить» на странице «Заказы».
  */
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user) || isImpersonating(session)) {
+  if (!canAdministerOrganizationDirectly(session.user) || isImpersonating(session)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
   const { id: raw } = await ctx.params;

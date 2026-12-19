@@ -113,7 +113,7 @@ import {
   JournalColumnsSettings,
   useColumnHeaderMenu,
 } from "@/components/journals/journal-columns-settings";
-import { useJournalHeaderEdit } from "@/components/journals/journal-header-edit";
+import { useCanWriteJournalDocument, useJournalHeaderEdit } from "@/components/journals/journal-header-edit";
 import { useCloseAfterBlur } from "@/components/journals/use-close-after-blur";
 import {
   legacyFlagsFromColumns,
@@ -487,7 +487,11 @@ export function FinishedProductDocumentClient({
   /** Время изготовления до подстановки из меню — вернуть, если блюдо сменили на блюдо без времени. */
   const productionTimeBase = useRef<string>("");
   const [guideOpen, setGuideOpen] = useState(false);
-  const readOnly = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const readOnly = documentClosed || !canWrite;
   // «Ответственные = исполнитель + комиссия» (владелец, 2026-09-21).
   const responsibleName = responsibleUserId ? users.find((user) => user.id === responsibleUserId)?.name ?? "" : "";
   const fallbackSignatureName = commissionDeclined && !hasCommission(config) ? responsibleName : "";
@@ -1742,7 +1746,7 @@ export function FinishedProductDocumentClient({
         </div>
       ) : null}
 
-      {readOnly ? (
+      {documentClosed ? (
         <div className="mb-6">
           <JournalClosedBanner hint={t("empty.closed")} documentId={documentId} />
         </div>
@@ -1884,7 +1888,7 @@ export function FinishedProductDocumentClient({
                 orgName={organizationName}
                 title={t("title").toLocaleUpperCase(locale)}
                 startedAt={dateFrom}
-                finishedAt={readOnly ? dateTo : null}
+                finishedAt={documentClosed ? dateTo : null}
                 controlPeriodicity={controlPeriodicity}
                 orgCellClass="w-[18%]"
                 sideCellClass="w-[20%]"

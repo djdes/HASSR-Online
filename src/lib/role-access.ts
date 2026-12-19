@@ -1,4 +1,4 @@
-import { hasCapability, isObserverMember, isReadOnlyMember } from "@/lib/permission-presets";
+import { hasCapability, isReadOnlyMember } from "@/lib/permission-presets";
 import { isManagementRole } from "@/lib/user-roles";
 
 export type RoleAccessActor = {
@@ -57,22 +57,47 @@ export function hasFullWorkspaceAccess(actor: RoleAccessActor): boolean {
   return actor.isRoot === true || isManagementRole(actor.role);
 }
 
+/** Партнёр в кабинете клиента: уровень «Просмотр» или «Просмотр и редактирование». */
+type PartnerAccessLike = { level?: string | null } | null;
+
+/** Кто действует: роль, ROOT, «Роль» и (на сайте) партнёрский доступ. */
+export type WorkspaceActor = RoleAccessActor & {
+  permissionPreset?: string | null;
+  partnerAccess?: PartnerAccessLike;
+};
+
 /**
- * Руководство, которое меняет кабинет (2026-12-17): полный доступ, но не
- * «Наблюдатель» — тот читает как руководство (роль сессии `owner`), а
- * кнопок управления и создания не получает.
+ * Только смотрит (этап 3, 2026-12-19): наблюдатель, контроль-группа и
+ * партнёр с уровнем «Просмотр». ROOT — никогда. Один помощник для кнопок,
+ * страниц и маршрутов: кнопку, которую сервер отклонит, не показываем.
  */
-export function canManageWorkspace(actor: RoleAccessActor & { permissionPreset?: string | null }): boolean {
-  return hasFullWorkspaceAccess(actor) && !isObserverMember(actor);
+export function isReadOnlyViewer(actor: {
+  isRoot?: boolean | null;
+  permissionPreset?: string | null;
+  partnerAccess?: PartnerAccessLike;
+}): boolean {
+  if (actor.isRoot === true) return false;
+  if (isReadOnlyMember(actor)) return true;
+  return actor.partnerAccess != null && actor.partnerAccess.level !== "edit";
 }
 
 /**
- * Руководство, которое ведёт кабинет, а не только смотрит: наблюдатель и
- * контроль-группа — нет (2026-12-18). Одно правило для ключей API, MAX,
- * бота и Mini App.
+ * Руководство, которое меняет кабинет: полный доступ и не «только
+ * смотрит» (`isReadOnlyViewer`) — наблюдатель, контроль-группа и партнёр
+ * «на просмотр» читают как руководство (роль сессии `owner`), а кнопок
+ * управления и создания не получают (этап 3, 2026-12-19).
  */
-export function isWorkspaceManager(actor: RoleAccessActor & { permissionPreset?: string | null }): boolean {
-  return hasFullWorkspaceAccess(actor) && !isReadOnlyMember(actor);
+export function canManageWorkspace(actor: WorkspaceActor): boolean {
+  return hasFullWorkspaceAccess(actor) && !isReadOnlyViewer(actor);
+}
+
+/**
+ * Руководство, которое ведёт кабинет, а не только смотрит — то же правило,
+ * что `canManageWorkspace`. Одно правило для сайта, ключей API, MAX, бота
+ * и Mini App (у каналов без сессии партнёрского доступа нет).
+ */
+export function isWorkspaceManager(actor: WorkspaceActor): boolean {
+  return canManageWorkspace(actor);
 }
 
 /**
@@ -90,6 +115,18 @@ export function canAdministerOrganization(
   if (actor.isRoot === true) return true;
   if (actor.partnerAccess) return actor.partnerAccess.level === "edit";
   return hasCapability(actor, "admin.full") && !isReadOnlyMember(actor);
+}
+
+/**
+ * «Администратор» без партнёра (этап 3): удаление организации, тариф и
+ * оплата, анкета компании, партнёрский и консультантский кабинеты.
+ * Партнёру (и с правкой) их отклоняет `partner-guard` — значит, и кнопок
+ * этих он не видит.
+ */
+export function canAdministerOrganizationDirectly(
+  actor: Parameters<typeof canAdministerOrganization>[0]
+): boolean {
+  return canAdministerOrganization(actor) && !actor.partnerAccess;
 }
 
 export function canAccessWebPath(

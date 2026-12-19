@@ -8,7 +8,7 @@ import { checkSeatsForActivation, seatLimitResponse } from "@/lib/billing.server
 import { resolveJournalAccessBootstrap } from "@/lib/staff-journal-bootstrap";
 import { positionGrantCodes } from "@/lib/position-journals";
 import { computePointScope } from "@/lib/point-scope.server";
-import { isManagementRole } from "@/lib/user-roles";
+import { memberPresetFor } from "@/lib/effective-actor";
 import { canEnterClientCabinetsAsUser } from "@/lib/platform-access";
 import { JOIN_MANAGEMENT_POSITION_ERROR, joinPositionAllowed, joinRoleFor, joinablePositions } from "@/lib/join-position";
 
@@ -246,16 +246,17 @@ export async function POST(request: Request, ctx: Ctx) {
       role: true,
       isActive: true,
       archivedAt: true,
-      canManageSettings: true,
+      permissionPreset: true,
       platformSections: true,
       canEditTranslations: true,
       platformRole: { select: { scope: true } },
     },
   });
   // Должность «Руководства» даёт роль руководителя, только если выписавший
-  // ссылку сам может её выдавать; иначе — главный повар (как в карточке).
-  // Владелец сети и приглашённый руководитель выписывают ссылку в чужой для
-  // себя организации — там они руководство по членству (как в сессии).
+  // ссылку сам может её выдавать («Администратор»); иначе — главный повар
+  // (как в карточке). Владелец сети и приглашённый руководитель выписывают
+  // ссылку в чужой для себя организации — там они руководство по членству,
+  // а ранг — по домашней «Роли» (как в сессии, P2-A).
   const creatorMember =
     creator && !creator.isRoot && creator.organizationId !== r.row.organizationId
       ? await db.organizationMember.findUnique({
@@ -273,11 +274,15 @@ export async function POST(request: Request, ctx: Ctx) {
     position,
     creator && (creator.isRoot || creator.organizationId === r.row.organizationId || creatorMember || creatorElevated)
       ? {
-          role: creatorElevated || (creatorMember && isManagementRole(creator.role)) ? "manager" : creator.role,
+          role: creatorElevated ? "manager" : creator.role,
           isRoot: creator.isRoot === true,
           isActive: creator.isActive === true,
           archivedAt: creator.archivedAt,
-          canManageSettings: creator.canManageSettings === true,
+          permissionPreset: creatorElevated
+            ? null
+            : creatorMember
+              ? memberPresetFor({ permissionPreset: creator.permissionPreset, homeRole: creator.role })
+              : creator.permissionPreset,
         }
       : null,
   );

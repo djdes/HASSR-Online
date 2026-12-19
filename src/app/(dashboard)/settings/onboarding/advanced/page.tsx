@@ -24,7 +24,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { OFFICE_BUILDING_KIND } from "@/lib/building-scope";
 import { applyOrgJournalOverrides } from "@/lib/org-journal-settings";
@@ -45,7 +45,7 @@ export const dynamic = "force-dynamic";
 export default async function OnboardingAdvancedPage() {
   const t = await getTranslations("settingsUi.onboardingAdvancedPage");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
 
   const [

@@ -3,7 +3,7 @@ import { isPointScoped } from "@/lib/point-scope";
 import { getTranslations } from "next-intl/server";
 
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { findOrderTemplate } from "@/lib/orders/catalog";
 import { toOrderOrgSnapshot } from "@/lib/document-org-block";
 import { loadDocumentOrgBlock } from "@/lib/document-org-block.server";
@@ -59,7 +59,8 @@ export default async function OrderPage({
   // Приказы компании — руководителю точки закрыты (2026-11-01), как и в proxy.
   if (isPointScoped(session.user)) redirect("/dashboard");
   const organizationId = getActiveOrgId(session);
-  const canManage = hasFullWorkspaceAccess(session.user);
+  // Как `/api/orders`: наблюдатель и партнёр «на просмотр» приказ только читают.
+  const canManage = canManageWorkspace(session.user);
 
   const existingId = typeof query.id === "string" ? query.id : null;
   // Пришли из фазы «Документы» быстрого старта — после сохранения вернём

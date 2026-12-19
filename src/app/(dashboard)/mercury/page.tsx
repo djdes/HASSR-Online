@@ -13,8 +13,7 @@ import { describeDeadline } from "@/lib/mercury/deadline";
 import { mercuryPageAllowed } from "@/lib/mercury/page-access";
 import { aclActorFromSession, getAllowedJournalCodes } from "@/lib/journal-acl";
 import { resolveTransportMode } from "@/lib/mercury/transport";
-import { isControlGroupMember } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace, hasFullWorkspaceAccess } from "@/lib/role-access";
 
 import { IncomingVsdClient } from "./incoming-vsd-client";
 
@@ -93,11 +92,11 @@ export default async function MercuryPage() {
     : [];
   const journalCode = new Map(journals.map((doc) => [doc.id, doc.template.code]));
   // «Погасить в Меркурии» — руководству и не в режиме «Только читать».
+  // Тот, кто только смотрит (наблюдатель, контроль-группа, партнёр на
+  // просмотр), не гасит и не принимает — как и API (этап 3, AC17).
+  const canProcess = canManageWorkspace(session.user);
   const withdrawEnabled =
-    Boolean(integration?.enabled) &&
-    integration?.autoProcessMode !== "off" &&
-    hasFullWorkspaceAccess(session.user) &&
-    !isControlGroupMember(session.user);
+    Boolean(integration?.enabled) && integration?.autoProcessMode !== "off" && canProcess;
 
   const now = new Date();
   const documents = rows.map((row) => ({
@@ -196,6 +195,7 @@ export default async function MercuryPage() {
         documents={documents}
         enabled={integration?.enabled ?? false}
         withdrawEnabled={withdrawEnabled}
+        canProcess={canProcess}
         demoMode={resolveTransportMode({}) === "mock"}
       />
     </div>

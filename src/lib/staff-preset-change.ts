@@ -5,6 +5,7 @@ import {
   isValidPreset,
   type PermissionPreset,
 } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { canGrantManagerRole, clampGrantedRole, MANAGER_ROLE_GRANT_ERROR } from "@/lib/role-grant";
 import {
   MANAGEMENT_LOSS_ERRORS,
@@ -19,7 +20,8 @@ import { isManagementRole, normalizeUserRole, toCanonicalUserRole, type UserRole
  * Роль»). Роль в базе (`User.role`, её читают страницы, уведомления, боты
  * и ключи API) идёт следом за выбранной «Ролью» — `roleForPreset`:
  *
- *   • менять может только администратор (`admin.full`);
+ *   • менять может только администратор (`canAdministerOrganization`:
+ *     не наблюдатель, не контроль-группа, партнёр — только «с правкой»);
  *   • `null` — «по должности (автоматически)»: роль из рубрики должности;
  *   • себе нельзя поставить роль без «Администратора» — руководитель
  *     заперся бы снаружи настроек, а вернуть права было бы некому;
@@ -35,6 +37,7 @@ export type PresetChangeActor = {
   isRoot?: boolean | null;
   permissionPreset?: string | null;
   orgPresetOverrides?: Record<string, string[]> | null;
+  partnerAccess?: { level?: string | null } | null;
 };
 
 export type PresetChangeTarget = {
@@ -156,7 +159,7 @@ export function decidePresetChange(input: {
   preset: string | null;
 }): PresetChangeDecision {
   const { actor, target } = input;
-  if (!hasCapability(actor, "admin.full")) {
+  if (!canAdministerOrganization(actor)) {
     return { ok: false, status: 403, code: "NOT_ADMIN", error: "Роль меняет администратор" };
   }
   if (input.preset !== null && !isValidPreset(input.preset)) {

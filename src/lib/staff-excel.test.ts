@@ -7,6 +7,7 @@ import {
   INHERIT_JOURNALS_LABEL,
   STAFF_COLUMNS,
   buildStaffExportRow,
+  importUpdateTargetKind,
   isSyntheticLogin,
   parseStaffSheet,
 } from "@/lib/staff-excel";
@@ -169,4 +170,23 @@ test("импорт обновляет выходные, только если к
   const route = readFileSync(path.join(process.cwd(), "src/app/api/staff/import/route.ts"), "utf8");
   assert.match(route, /weeklyDaysOff: row\.weeklyDaysOff \?\? undefined,/);
   assert.doesNotMatch(route, /weeklyDaysOff: row\.weeklyDaysOff,/);
+});
+
+test("обновление строкой файла: вид действия над сотрудником как у карточки", () => {
+  assert.equal(importUpdateTargetKind({ phoneChanges: true, journalsChange: true }), "deactivate");
+  assert.equal(importUpdateTargetKind({ phoneChanges: true, journalsChange: false }), "deactivate");
+  assert.equal(importUpdateTargetKind({ phoneChanges: false, journalsChange: true }), "access");
+  assert.equal(importUpdateTargetKind({ phoneChanges: false, journalsChange: false }), "edit");
+});
+
+test("импорт в режиме обновления проверяет цель и пускает только тех, кто ведёт кабинет (AC17)", () => {
+  const route = readFileSync(path.join(process.cwd(), "src/app/api/staff/import/route.ts"), "utf8");
+  assert.match(route, /if \(!canManageWorkspace\(session\.user\)\)/);
+  assert.doesNotMatch(route, /isManagementRole/);
+  const check = route.indexOf("decideStaffTargetAction(session.user, targetFacts, targetKind)");
+  const update = route.indexOf("await db.user.update({\n        where: { id: existing.id }");
+  assert.ok(check > 0 && update > check, "проверка цели — до обновления");
+  assert.match(route, /loadStaffTargetFactsMany\(\[existing\]\)/);
+  assert.match(route, /phoneChanges: phone !== null && phone !== existing\.phone/);
+  assert.match(route, /journalsChange: explicitCodes !== null/);
 });

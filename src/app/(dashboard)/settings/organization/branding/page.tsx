@@ -3,7 +3,7 @@ import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Layers } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { getViewedPointId } from "@/lib/active-building";
 import { DOCUMENT_ORG_SELECT, buildDocumentOrgBlock } from "@/lib/document-org-block";
@@ -43,7 +43,7 @@ export default async function OrganizationBrandingPage({
   searchParams: Promise<{ [name: string]: string | string[] | undefined }>;
 }) {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const query = await searchParams;
   const requested = typeof query.object === "string" ? query.object : null;

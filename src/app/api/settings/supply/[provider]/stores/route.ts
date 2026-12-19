@@ -1,4 +1,3 @@
-import {canManageWorkspace} from "@/lib/role-access";
 import {isPointScoped} from "@/lib/point-scope";
 import {recordImport,fingerprint} from "@/lib/imports/history.server";
 import { NextResponse } from "next/server";
@@ -9,7 +8,7 @@ import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/integration-crypto";
 import type { IikoStoredCredentials, PosterStoredCredentials } from "@/lib/supply/connections";
-import { guardSupply } from "@/lib/supply/guard.server";
+import { guardSupplySettings } from "@/lib/supply/guard.server";
 import { createIikoClient, IikoError } from "@/lib/supply/iiko";
 import { createPosterClient, PosterError } from "@/lib/supply/poster";
 import { assertPublicServerUrl, UnsafeUrlError } from "@/lib/supply/safe-url";
@@ -39,9 +38,9 @@ function storeProvider(value: string): StoreProvider | null {
 const NOT_CONNECTED: Record<StoreProvider, string> = { iiko: "Сначала подключите iiko", poster: "Сначала подключите Poster" };
 
 export async function GET(_request: Request, { params }: { params: Promise<{ provider: string }> }) {
-  const { session,organizationId, denied } = await guardSupply();
+  const { session,organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
-  if(!canManageWorkspace(session.user)||isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
+  if(isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
   const provider = storeProvider((await params).provider);
   if (!provider) return NextResponse.json({ error: "Склады есть только у iiko и Poster" }, { status: 404 });
   const row = await db.supplyConnection.findUnique({
@@ -82,9 +81,9 @@ const putSchema = z.object({
 });
 
 export async function PUT(request: Request, { params }: { params: Promise<{ provider: string }> }) {
-  const { session, organizationId, denied } = await guardSupply();
+  const { session, organizationId, denied } = await guardSupplySettings();
   if (denied) return denied;
-  if(!canManageWorkspace(session.user)||isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
+  if(isPointScoped(session.user))return NextResponse.json({ok:false},{status:403});
   const provider = storeProvider((await params).provider);
   if (!provider) return NextResponse.json({ error: "Склады есть только у iiko и Poster" }, { status: 404 });
   const parsed = putSchema.safeParse(await request.json().catch(() => null));

@@ -78,6 +78,7 @@ import { receiptToIncomingFields } from "@/lib/incoming-receipts";
 import { FinishedOutputPicker } from "@/components/journals/finished-output-picker";
 import { ReceiptPicker } from "@/components/journals/receipt-picker";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 // Должность из карточки (как в UserLike) — её пишем в строку и показываем.
 type PersonItem = {
   id: string;
@@ -852,7 +853,11 @@ export function TraceabilityDocumentClient(props: Props) {
   // «Скопированные строки» журнала — общие для всех его документов.
   const clipboard = useRowClipboard(TRACEABILITY_DOCUMENT_TEMPLATE_CODE, parseClipboardRow);
 
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   // История отмены: только правки строк, сделанные этим человеком в
   // этой вкладке. Настройки документа и списки в неё не идут.
   const undoStack = useJournalUndo({ enabled: !isClosed });
@@ -1176,7 +1181,7 @@ export function TraceabilityDocumentClient(props: Props) {
         backHref={props.routeCode ? `/journals/${props.routeCode}` : undefined}
         onSettings={!isClosed ? () => setSettingsOpen(true) : undefined}
         settingsLabel={ui("documentSettings")}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={ui("closedHint")}
         menuItems={
           !isClosed

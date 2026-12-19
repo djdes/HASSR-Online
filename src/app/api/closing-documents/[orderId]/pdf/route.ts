@@ -5,7 +5,7 @@ import { getActiveOrgId } from "@/lib/auth-helpers";
 import { ensureClosingDocument, renderPdf } from "@/lib/closing-documents/service";
 import { closingDocumentFilename } from "@/lib/closing-documents/types";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { isPointScoped } from "@/lib/point-scope";
 import { getServerSession } from "@/lib/server-session";
 
@@ -43,7 +43,8 @@ export async function GET(_request: Request, ctx: { params: Promise<{ orderId: s
   const own =
     order.organizationId !== null &&
     order.organizationId === getActiveOrgId(session) &&
-    hasFullWorkspaceAccess(session.user) &&
+    // Документы об оплате — «Администратор» без партнёра (этап 3).
+    canAdministerOrganizationDirectly(session.user) &&
     // УПД — документ компании: руководителю точки закрыт (2026-11-01).
     !isPointScoped(session.user);
   if (!own && !session.user.isRoot) {

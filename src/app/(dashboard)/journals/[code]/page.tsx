@@ -29,12 +29,12 @@ import { buildingWhere, isOfficeBuilding, viewedPointId } from "@/lib/building-s
 import { journalEntryPointWhere } from "@/lib/point-filters";
 import { sharedDocumentFlag } from "@/lib/journal-document-shared";
 import { syncUvDocumentPoints } from "@/lib/uv-document-points";
-import { aclActorFromSession, hasJournalAccess } from "@/lib/journal-acl";
+import { aclActorFromSession, canWriteJournal, hasJournalAccess } from "@/lib/journal-acl";
 import { db } from "@/lib/db";
 import { HygieneDocumentsClient } from "@/components/journals/hygiene-documents-client";
 import { HealthDocumentsClient } from "@/components/journals/health-documents-client";
 import { readControlPeriodicity } from "@/lib/control-periodicity";
-import { canManageWorkspace } from "@/lib/role-access";
+import { canAdministerOrganization, canManageWorkspace, isReadOnlyViewer } from "@/lib/role-access";
 import {
   JournalEnabledIndicator,
   JournalToggleProvider,
@@ -73,7 +73,7 @@ import {
 } from "@/lib/cold-equipment-document";
 import { ColdEquipmentDocumentsClient } from "@/components/journals/cold-equipment-documents-client";
 import { getColdSensorAutoFillStatus } from "@/lib/cold-sensor-autofill.server";
-import { isControlGroupMember, isObserverMember, isReadOnlyMember } from "@/lib/permission-presets";
+import { isControlGroupMember, isReadOnlyMember } from "@/lib/permission-presets";
 import { isPointScoped } from "@/lib/point-scope";
 import {
   CLEANING_DOCUMENT_TEMPLATE_CODE,
@@ -1527,7 +1527,9 @@ export default async function JournalDocumentsPage({
           options: buildingContext.buildings
             .filter((building) => !isOfficeBuilding(building))
             .map((building) => ({ id: building.id, name: building.name })),
-          createHref: canManageWorkspace(session.user) ? "/settings/buildings/new" : null,
+          // Создать объект — «Администратор» компании, как POST /api/settings/buildings (этап 3).
+          createHref:
+            canAdministerOrganization(session.user) && !isPointScoped(session.user) ? "/settings/buildings/new" : null,
         }
       : null;
   const journalCreateDefaults = {
@@ -1572,7 +1574,11 @@ export default async function JournalDocumentsPage({
         {/* Плашка — у всех журналов со списком документов, и у тех, что со
             своим экраном (жалобы, реестры, протокол и отчёт аудита). */}
         {pointChoice && hasDocumentFillUi(resolvedCode) ? (
-          <JournalPointNotice options={pointChoice.options} createHref={pointChoice.createHref} />
+          <JournalPointNotice
+            options={pointChoice.options}
+            createHref={pointChoice.createHref}
+            canManagePoints={canManageWorkspace(session.user)}
+          />
         ) : null}
         {canManageAutomation && isDocumentTemplate(resolvedCode) ? (
           <JournalAutoCreateToggle
@@ -4338,6 +4344,11 @@ export default async function JournalDocumentsPage({
       },
     },
   });
+  // «Новая запись» — тому, кому сервер даст записать: право записи в журнал
+  // (POST /api/journals и /new проверяют canWriteJournal) и не «только
+  // смотрит» — наблюдатель, контроль-группа, партнёр на просмотр (этап 3, AC17).
+  const canCreateEntry =
+    !isReadOnlyViewer(session.user) && (await canWriteJournal(aclActorFromSession(session), resolvedCode));
 
   return withBanner(
     <div className="space-y-8">
@@ -4364,13 +4375,12 @@ export default async function JournalDocumentsPage({
               journalName={template.name}
               canManage={canManageWorkspace(session.user)}
               create={
-                // Наблюдатель только смотрит — «Новая запись» ему не нужна (2026-12-17).
-                isObserverMember(session.user) ? null : (
-                <Link href={`/journals/${resolvedCode}/new`} className={JOURNAL_ACTION_CREATE_CLASS}>
-                  <Plus className="size-4" />
-                  {t("newEntry")}
-                </Link>
-                )
+                canCreateEntry ? (
+                  <Link href={`/journals/${resolvedCode}/new`} className={JOURNAL_ACTION_CREATE_CLASS}>
+                    <Plus className="size-4" />
+                    {t("newEntry")}
+                  </Link>
+                ) : null
               }
             />
           </>
@@ -4385,7 +4395,7 @@ export default async function JournalDocumentsPage({
           <p className="mx-auto mt-1.5 max-w-[360px] text-[13px] text-[#6f7282]">
             {t("emptyDescription")}
           </p>
-          {isObserverMember(session.user) ? null : (
+          {canCreateEntry ? (
           <Link
             href={`/journals/${resolvedCode}/new`}
             className="mt-5 inline-flex h-10 items-center gap-2 rounded-2xl bg-[#5566f6] px-4 text-[13px] font-medium text-white shadow-[0_10px_30px_-12px_rgba(85,102,246,0.55)] transition-colors hover:bg-[#4a5bf0]"
@@ -4393,7 +4403,7 @@ export default async function JournalDocumentsPage({
             <Plus className="size-4" />
             {t("createEntry")}
           </Link>
-          )}
+          ) : null}
         </div>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">

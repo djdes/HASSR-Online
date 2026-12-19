@@ -196,6 +196,6 @@ test("маршрут смены роли применяет правила на�
   assert.match(preset, /observerPresetEffects\(/);
   assert.match(preset, /observer_sections_required/);
   const role = readFileSync("src/app/api/settings/role-presets/observer-sections/route.ts", "utf8");
-  assert.match(role, /hasCapability\(session\.user, "admin\.full"\)/);
+  assert.match(role, /canAdministerOrganization\(session\.user\)/);
   assert.match(role, /observerSectionsInput\(/);
 });

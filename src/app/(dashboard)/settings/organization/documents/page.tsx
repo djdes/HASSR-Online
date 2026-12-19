@@ -1,7 +1,7 @@
 import { forbidden, notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { loadBuildingContext } from "@/lib/active-building";
 import { readLegalProfile } from "@/lib/org-legal-profile";
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function OrganizationDocumentsPage() {
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
 
   const [org, points, context, t] = await Promise.all([

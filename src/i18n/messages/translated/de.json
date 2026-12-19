@@ -6627,7 +6627,6 @@
         "legacyUserAccess": "Der Zugriff auf alle Journale bleibt bis zur ersten Änderung bestehen",
         "legacyPositionAccess": "Kompatibilität: Ist kein Zugriff gewählt, erhält der Mitarbeiter alle Journale",
         "emptyUsers": "Keine Mitarbeitenden entsprechen diesem Filter",
-        "emptyPositions": "Keine Positionen entsprechen diesem Filter. Legen Sie Positionen in der <hierarchy>Positionshierarchie</hierarchy> an.",
         "managementCategory": "Leitung",
         "staffCategory": "Mitarbeitende",
         "activeUsers": "{count, number} {count, plural, one {Mitarbeiter} other {Mitarbeiter}}"
@@ -6937,8 +6936,7 @@
       },
       "categories": {
         "management": {
-          "title": "Leitung",
-          "hint": "Führungskräfte, Schichtleiter, Technologen – voller Zugriff auf den Arbeitsbereich."
+          "title": "Leitung"
         },
         "staff": {
           "title": "Personal",
@@ -9730,7 +9728,6 @@
       "error": "Fehler",
       "message": "Die Organisation wird am <b>{when}</b> samt allen Journalen und dem Personal gelöscht.",
       "canCancel": "Bis dahin kann die Löschung abgebrochen werden.",
-      "cannotCancel": "Nur eine Führungskraft kann sie abbrechen.",
       "cancelling": "Wird abgebrochen…",
       "cancel": "Löschung abbrechen"
     },

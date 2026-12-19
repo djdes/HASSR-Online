@@ -9,7 +9,7 @@ import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasCapability, isReadOnlyMember, isValidPreset } from "@/lib/permission-presets";
+import { isReadOnlyMember, isValidPreset } from "@/lib/permission-presets";
 import { getServerSession } from "@/lib/server-session";
 import {
   isManagementRole,
@@ -18,7 +18,7 @@ import {
   normalizeUserRole,
   toCanonicalUserRole,
 } from "@/lib/user-roles";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { normalizePhone } from "@/lib/phone";
 import { tryAutolinkTasksflowByPhone } from "@/lib/tasksflow-autolink";
 import { performOffboarding } from "@/lib/offboarding";
@@ -239,7 +239,7 @@ export async function PUT(
     // Явную «Роль» выдаёт и снимает только администратор (как в окне
     // «Роль»): иначе заведующий ролью в теле запроса выводил бы наблюдателя
     // или контроль-группу в руководство (ревью 2026-12-18).
-    if (clearsExplicitPreset && !hasCapability(session.user, "admin.full")) {
+    if (clearsExplicitPreset && !canAdministerOrganization(session.user)) {
       return NextResponse.json({ error: "Роль меняет администратор" }, { status: 403 });
     }
     // Себя и владельца аккаунта из руководства не убрать — ни должностью, ни

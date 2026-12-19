@@ -2,7 +2,7 @@ import { MoreText } from "@/components/ui/more-text";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { ORG_TEMPLATES, parseQuickSetupDone } from "@/lib/onboarding-templates";
 import { OnboardingTemplateClient } from "@/components/settings/onboarding-template-client";
 import { PageHeader } from "@/components/ui/page-header";
@@ -16,7 +16,7 @@ export default async function OnboardingTemplatePage({
 }) {
   const t = await getTranslations("settingsUi.onboardingTemplatePage");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   // Итог «Применить» из адреса: переживает новую область данных (первая
   // настройка включает точки, и страница монтируется заново).
   const initialResult = parseQuickSetupDone((await searchParams).done);

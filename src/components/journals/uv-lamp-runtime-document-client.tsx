@@ -76,7 +76,7 @@ import { JournalSelectionBar } from "@/components/journals/journal-selection-bar
 import { JournalAddRow } from "@/components/journals/journal-add-row";
 import { FocusTodayScroller } from "@/components/journals/focus-today-scroller";
 import { JournalClosedBanner } from "@/components/journals/journal-closed-banner";
-import { useCanManageJournalDocument } from "@/components/journals/journal-header-edit";
+import { useCanManageJournalDocument, useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 import { toDateKey } from "@/lib/hygiene-document";
 import { useMobileView } from "@/lib/use-mobile-view";
 import {
@@ -1138,6 +1138,11 @@ function rowSaveErrorMessage(error: unknown, noEmployee: string, fallback: strin
 }
 
 export function UvLampRuntimeDocumentClient(props: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = props.status === "active" && canWrite;
   const t = useTranslations("uvLampRuntime");
   const journalNames = useTranslations("journals.names");
   const format = useFormatter();
@@ -1181,7 +1186,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
   }
   const savedRows = savedRowsRef.current;
   // История отмены: только правки этого человека в этой вкладке.
-  const undoStack = useJournalUndo({ enabled: props.status === "active" });
+  const undoStack = useJournalUndo({ enabled: editable });
 
   const userMap = useMemo(() => Object.fromEntries(props.users.map((user) => [user.id, user.name])), [props.users]);
 
@@ -1553,7 +1558,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
     <div className={DOC_BODY_STACK_CLASS}>
       <FocusTodayScroller
         onCreate={
-          props.status === "active" ? () => setAddRowOpen(true) : undefined
+          editable ? () => setAddRowOpen(true) : undefined
         }
       />
       <DocumentActionsBar
@@ -1571,9 +1576,9 @@ export function UvLampRuntimeDocumentClient(props: Props) {
             {t(props.status === "active" ? "headingActive" : "headingClosed")}
           </h1>
         }
-        onSettings={props.status === "active" ? () => setSettingsOpen(true) : undefined}
+        onSettings={editable ? () => setSettingsOpen(true) : undefined}
         menuItems={
-          props.status === "active"
+          editable
             ? [
                 {
                   key: "close-journal",
@@ -1608,7 +1613,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
 
       {/* Полоса автозаполнения — сразу под строкой заголовка (эталон). */}
       {/* Настройка документа — право руководителя (сервер отвечал 403). */}
-      {props.status === "active" && canManageDocument && automationOn(journalControls, "autoFill") && (
+      {editable && canManageDocument && automationOn(journalControls, "autoFill") && (
         <div className={DOC_AUTOFILL_STRIP_CLASS}>
           <Switch checked={autoFill} onCheckedChange={(checked) => void handleAutoFillChange(checked)} />
           <span className={DOC_AUTOFILL_LABEL_CLASS}>{t("autofillLabel")}</span>
@@ -1695,7 +1700,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
         <SpecificationTable
           config={config}
           onEdit={() => setSpecEditOpen(true)}
-          editable={props.status === "active"}
+          editable={editable}
         />
       </div>
 
@@ -1721,7 +1726,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                   {t("durationMinutes", { count: duration })}
                 </span>
               ) : undefined,
-              leading: props.status === "active" ? (
+              leading: editable ? (
                 <Checkbox
                   checked={selectedRowIds.includes(row.id)}
                   onCheckedChange={(checked) =>
@@ -1735,7 +1740,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                 />
               ) : null,
               actions:
-                props.status === "active" ? (
+                editable ? (
                   <button
                     type="button"
                     onClick={() => void addSession(row.id)}
@@ -1752,7 +1757,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                       <span>
                         {session.startTime || "—"} — {session.endTime || "—"}
                       </span>
-                      {props.status === "active" ? (
+                      {editable ? (
                         <>
                           <button
                             type="button"
@@ -1796,7 +1801,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
 
       {/* «Добавить» — слева непосредственно над таблицей (эталон).
           Раньше кнопка стояла выше mobile-переключателя и карточек. */}
-      {props.status === "active" && (
+      {editable && (
         <div className={DOC_ADD_ROW_CLASS}>
           <Button
             type="button"
@@ -1826,7 +1831,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
             {/* Q2-6: `<th>`/`<td>` выделения печатались скрытыми, а
                 `<col>` — нет, и при table-fixed колонка «Дата»
                 получала 40px («01-/08-/202»). */}
-            {props.status === "active" && <col className="w-[40px] print:hidden" />}
+            {editable && <col className="w-[40px] print:hidden" />}
             {/* A12 аудита: ширины пересчитаны как ДОЛИ (table-fixed +
                 w-full раздаёт свободное место пропорционально, поэтому
                 важна не абсолютная величина, а отношение).
@@ -1843,7 +1848,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
           </colgroup>
           <thead>
             <tr className="bg-[#f6f7fb] print:bg-[#f0f0f0]">
-              {props.status === "active" && (
+              {editable && (
                 <th className="w-[40px] border border-[#eceef5] px-2 py-1 print:hidden leading-tight">
                   <Checkbox
                     checked={allSelected}
@@ -1882,7 +1887,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                       }
                       className="hover:bg-[#fafbff] print:hover:bg-transparent"
                     >
-                      {sessionIndex === 0 && props.status === "active" && (
+                      {sessionIndex === 0 && editable && (
                         <td
                           rowSpan={sessions.length}
                           className="border border-[#eceef5] px-2 py-1 text-center align-middle print:hidden leading-tight"
@@ -1911,7 +1916,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                         </td>
                       )}
                       <td className="border border-[#eceef5] px-2 py-1 text-center print:border-[#ccc] leading-tight">
-                        {props.status === "active" ? (
+                        {editable ? (
                           <Input
                             type="time"
                             // Q2-2: пустой time-инпут печатает браузерную «рыбу»
@@ -1933,7 +1938,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                       </td>
                       <td className="border border-[#eceef5] px-2 py-1 text-center print:border-[#ccc] leading-tight">
                         <div className="flex items-center justify-center gap-1">
-                          {props.status === "active" ? (
+                          {editable ? (
                             <Input
                               type="time"
                               data-empty={session.endTime ? undefined : "true"}
@@ -1950,7 +1955,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                           ) : (
                             <span className="text-[14px] text-black">{session.endTime || "—"}</span>
                           )}
-                          {props.status === "active" && sessions.length > 1 && (
+                          {editable && sessions.length > 1 && (
                             <button
                               type="button"
                               title={t("deleteSessionTitle")}
@@ -1969,7 +1974,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                           className="border border-[#eceef5] px-2 py-1 text-center align-middle print:border-[#ccc] leading-tight"
                         >
                           <span className="text-[14px] text-black">{duration !== null ? duration : "—"}</span>
-                          {props.status === "active" && (
+                          {editable && (
                             <button
                               type="button"
                               onClick={() => void addSession(row.id)}
@@ -1985,7 +1990,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                           rowSpan={sessions.length}
                           className="border border-[#eceef5] px-2 py-1 align-middle print:border-[#ccc] leading-tight"
                         >
-                          {props.status === "active" ? (
+                          {editable ? (
                             <Select
                               value={row.employeeId || fallbackEmployeeId}
                               onValueChange={(value) => {
@@ -2030,7 +2035,7 @@ export function UvLampRuntimeDocumentClient(props: Props) {
                 ФИО — данные, которые появятся только после заполнения.
                 trailing=4 (Время ВКЛ, Время ВЫКЛ, Итого, ФИО). Сумма
                 1+1+4=6 — тот же colSpan, что был раньше. */}
-            {props.status === "active" ? (
+            {editable ? (
               <JournalAddRow
                 leading={1}
                 labelSpan={1}

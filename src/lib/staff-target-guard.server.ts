@@ -34,6 +34,39 @@ export async function loadStaffTargetFacts(
 }
 
 /**
+ * Факты сразу о многих сотрудниках (этап 3, AC17): строки уже загружены
+ * страницей (роль, ROOT, галка настроек), владельцы аккаунта — одним
+ * запросом. Ключ — id сотрудника. Для кнопок `staffTargetPermissions`.
+ */
+export async function loadStaffTargetFactsMany(
+  rows: readonly {
+    id: string;
+    role?: string | null;
+    isRoot?: boolean | null;
+    canManageSettings?: boolean | null;
+  }[]
+): Promise<Map<string, StaffTargetFacts>> {
+  const facts = new Map<string, StaffTargetFacts>();
+  if (rows.length === 0) return facts;
+  const ids = [...new Set(rows.map((row) => row.id))];
+  const owned = await db.account.findMany({
+    where: { ownerUserId: { in: ids } },
+    select: { ownerUserId: true },
+  });
+  const owners = new Set(owned.map((account) => account.ownerUserId));
+  for (const row of rows) {
+    facts.set(row.id, {
+      id: row.id,
+      role: row.role ?? null,
+      isRoot: row.isRoot === true,
+      canManageSettings: row.canManageSettings === true,
+      isAccountOwner: owners.has(row.id),
+    });
+  }
+  return facts;
+}
+
+/**
  * Ответ 403, если действующему нельзя так поступать с сотрудником
  * (`decideStaffTargetAction`); иначе null. Сотрудника нет в активной
  * организации — тоже null: «не найден» отвечает сам маршрут.

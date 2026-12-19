@@ -29,6 +29,7 @@ import {
 } from "@/lib/own-journal-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { OwnJournalPageClient } from "@/components/own-journals/own-journal-page-client";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const dynamic = "force-dynamic";
 
@@ -231,7 +232,7 @@ export default async function OwnJournalPage({
           today: schedule.today,
           form: schedule.form,
           clock: schedule.clock,
-          canSchedule: hasCapability(session.user, "admin.full"),
+          canSchedule: canAdministerOrganization(session.user),
         }}
       />
     </div>

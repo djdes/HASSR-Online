@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 import { recordAuditLog } from "@/lib/audit-log";
 import { clientIp } from "@/lib/client-ip";
 import { OFFER_REVISION } from "@/lib/recurring-consent";
@@ -27,7 +27,8 @@ const REVOKE_STATEMENT =
 
 export async function DELETE(request: Request) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) {
+  // Деньги организации — «Администратор» без партнёра (этап 3).
+  if (!canAdministerOrganizationDirectly(session.user)) {
     return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   }
 

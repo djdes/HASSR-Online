@@ -65,6 +65,7 @@ import {
 import { localDayKey } from "@/lib/entry-defaults";
 import { resolveApprover } from "@/lib/approver-display";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type Props = {
   documentId: string;
   title: string;
@@ -161,7 +162,11 @@ export function EquipmentCalibrationDocumentClient({
   const [editLastDate, setEditLastDate] = useState("");
   const [editNote, setEditNote] = useState("");
 
-  const isClosed = status === "closed";
+  // Закрыт ли документ — подписи и даты; править — ещё и с правом записи
+  // в журнал (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const documentClosed = status === "closed";
+  const isClosed = documentClosed || !canWrite;
   const organizationLabel = organizationName || t("organizationFallback");
   const { mobileView, switchMobileView } = useMobileView("equipment_calibration");
   const { closeDocument, isClosing } = useDocumentCloseAction({ documentId, title: documentTitle(title, config.year) });
@@ -473,7 +478,7 @@ export function EquipmentCalibrationDocumentClient({
         documentId={documentId}
         backHref="/journals/equipment_calibration"
         onSettings={openSettings}
-        closed={isClosed}
+        closed={documentClosed}
         closedHint={t("closedHint")}
         /* «Закончить журнал» был в ППР и поломках, а в поверке отсутствовал —
            закрыть график поверки было нечем. */
@@ -501,7 +506,7 @@ export function EquipmentCalibrationDocumentClient({
               orgName={organizationLabel}
               title={t("pageTitle").toUpperCase()}
               startedAt={dateFrom}
-              finishedAt={isClosed ? config.documentDate : null}
+              finishedAt={documentClosed ? config.documentDate : null}
             />
 
             {/* УТВЕРЖДАЮ block */}

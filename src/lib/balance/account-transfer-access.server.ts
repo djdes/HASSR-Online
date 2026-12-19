@@ -3,14 +3,15 @@ import type { Session } from "next-auth";
 
 import { getActiveOrgId, isImpersonating, requireApiAuth } from "@/lib/auth-helpers";
 import { isPointScoped } from "@/lib/point-scope";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganizationDirectly } from "@/lib/role-access";
 
 import { ACCOUNT_OWNER_ONLY_MESSAGE, AccountTransferError } from "./account-transfer.server";
 
 /**
- * Доступ к `/api/balance/account` и `/api/balance/transfer` (Р10.1): человек
- * с полным доступом, не в режиме «войти как» (чужие деньги) и не
- * руководитель точки. Что он владелец аккаунта активной организации или
+ * Доступ к `/api/balance/account` и `/api/balance/transfer` (Р10.1): сам
+ * «Администратор» организации (`canAdministerOrganizationDirectly`, без
+ * партнёра — деньги партнёрский прокси и так не пускает), не в режиме
+ * «войти как» (чужие деньги) и не руководитель точки. Что он владелец аккаунта активной организации или
  * управляющий сетью (серия E, Р5), проверяют сами функции перевода (403).
  */
 export async function requireAccountTransferSession(): Promise<
@@ -19,7 +20,7 @@ export async function requireAccountTransferSession(): Promise<
   const auth = await requireApiAuth();
   if (!auth.ok) return auth;
   const { session } = auth;
-  if (!hasFullWorkspaceAccess(session.user) || isImpersonating(session) || isPointScoped(session.user)) {
+  if (!canAdministerOrganizationDirectly(session.user) || isImpersonating(session) || isPointScoped(session.user)) {
     return {
       ok: false,
       response: NextResponse.json({ error: ACCOUNT_OWNER_ONLY_MESSAGE, code: "not_owner" }, { status: 403 }),

@@ -58,6 +58,7 @@ import { localDayKey } from "@/lib/entry-defaults";
 import { useRosterViewerId } from "@/components/journals/use-roster-viewer";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { JournalEmpty } from "@/components/journals/journal-empty";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type EmployeeItem = {
   id: string;
   name: string;
@@ -150,6 +151,11 @@ function TrackedDocumentClientImpl({
   organizationName,
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const router = useRouter();
   const [entries, setEntries] = useState(sortedEntries(initialEntries));
   const [isCreating, setIsCreating] = useState(false);
@@ -197,7 +203,7 @@ function TrackedDocumentClientImpl({
   /** Правка выделенных строк по очереди — тем же листом. */
   const seq = useSequentialEdit({
     open: (id) => {
-      if (status !== "active" || !entries.some((item) => item.id === id)) return false;
+      if (!editable || !entries.some((item) => item.id === id)) return false;
       setEditingEntryId(id);
       return true;
     },
@@ -214,10 +220,10 @@ function TrackedDocumentClientImpl({
     id: entry.id,
     title: formatDateLabel(entry.date),
     subtitle: employeeMap[entry.employeeId]?.name || "",
-    onClick: status === "active" ? () => setEditingEntryId(entry.id) : undefined,
+    onClick: editable ? () => setEditingEntryId(entry.id) : undefined,
     // Без чекбокса строку нельзя было выделить и удалить с телефона.
     leading:
-      status === "active" ? (
+      editable ? (
         <Checkbox
           checked={selectedRowIds.includes(entry.id)}
           onCheckedChange={(checked) =>
@@ -242,7 +248,7 @@ function TrackedDocumentClientImpl({
   }));
   const allSelected = entries.length > 0 && selectedRowIds.length === entries.length;
   // История отмены: только правки этого человека в этой вкладке.
-  const undoStack = useJournalUndo({ enabled: status === "active" });
+  const undoStack = useJournalUndo({ enabled: editable });
 
   /**
    * Запись строки. Отмена (Ctrl+Z) — это повторная запись прежнего
@@ -519,7 +525,7 @@ function TrackedDocumentClientImpl({
 
   return (
     <div className="space-y-5">
-      {status === "active" ? (
+      {editable ? (
         <JournalSelectionBar
           count={selectedRowIds.length}
           onClear={() => setSelectedRowIds([])}
@@ -544,7 +550,7 @@ function TrackedDocumentClientImpl({
         closed={status !== "active"}
         closedHint={tk("closedHint")}
         undo={
-          status === "active"
+          editable
             ? {
                 canUndo: undoStack.canUndo,
                 canRedo: undoStack.canRedo,
@@ -568,7 +574,7 @@ function TrackedDocumentClientImpl({
         sheetTitle={title}
         sheetMinWidth={1200}
         toolbar={
-          status === "active" ? (
+          editable ? (
             <>
               <ResponsiveMenu
                 title={common("add")}
@@ -628,7 +634,7 @@ function TrackedDocumentClientImpl({
         <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="bg-[#f7f8fd]">
-              {status === "active" && (
+              {editable && (
                 <th className="w-[52px] border border-[#eceef5] px-2 py-3 text-center">
                   <Checkbox
                     checked={allSelected}
@@ -653,7 +659,7 @@ function TrackedDocumentClientImpl({
                   {field.label}
                 </th>
               ))}
-              {status === "active" && (
+              {editable && (
                 <th className="border border-[#eceef5] px-4 py-3 text-center font-medium text-[#5b6075]">
                   {tk("actions")}
                 </th>
@@ -663,7 +669,7 @@ function TrackedDocumentClientImpl({
           <tbody>
             {entries.map((entry) => (
               <tr key={entry.id} className="hover:bg-[#fbfbfe]">
-                {status === "active" && (
+                {editable && (
                   <td className="border border-[#eceef5] p-2 text-center align-top">
                     <div className="flex h-10 items-center justify-center">
                       <Checkbox
@@ -680,7 +686,7 @@ function TrackedDocumentClientImpl({
                   </td>
                 )}
                 <td className="border border-[#eceef5] p-2 align-top">
-                  {status === "active" ? (
+                  {editable ? (
                     <Input
                       type="date"
                       defaultValue={entry.date}
@@ -709,7 +715,7 @@ function TrackedDocumentClientImpl({
                 </td>
 
                 <td className="border border-[#eceef5] p-2 align-top">
-                  {status === "active" ? (
+                  {editable ? (
                     <Select
                       value={entry.employeeId}
                       onValueChange={(value) => {
@@ -747,7 +753,7 @@ function TrackedDocumentClientImpl({
                       key={`${entry.id}:${field.key}`}
                       className="border border-[#eceef5] p-2 align-top"
                     >
-                      {status !== "active" ? (
+                      {!editable ? (
                         <div className="px-2 py-2 text-[15px] text-black">
                           {stringValue || "-"}
                         </div>
@@ -828,7 +834,7 @@ function TrackedDocumentClientImpl({
                   );
                 })}
 
-                {status === "active" && (
+                {editable && (
                   <td className="border border-[#eceef5] p-2 text-center align-top">
                     <Button
                       type="button"
@@ -847,7 +853,7 @@ function TrackedDocumentClientImpl({
             {entries.length === 0 && (
               <tr>
                 <td
-                  colSpan={status === "active" ? fields.length + 4 : fields.length + 2}
+                  colSpan={editable ? fields.length + 4 : fields.length + 2}
                   className="border border-[#eceef5] p-8 text-center text-[16px] text-[#7d8196]"
                 >
                   <JournalEmpty variant="cell">{tk("noRowsYet")}</JournalEmpty>

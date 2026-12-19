@@ -49,7 +49,7 @@ test("bot CTA copy and mini app root follow the same home rule", () => {
 
 test("isWorkspaceManager и canAdministerOrganization — одна матрица для всех каналов (2026-12-18)", async () => {
   const { isWorkspaceManager, canAdministerOrganization } = await import("./role-access");
-  // Партнёр «на просмотр» и `canManageWorkspace` — этап 3 (AC17); здесь только «Администратор».
+  // Партнёры и `canManageWorkspace` — в матрице этапа 3 ниже.
   const cases: Array<[string, Record<string, unknown>, boolean | null, boolean]> = [
     ["ROOT", { role: "cook", isRoot: true }, true, true],
     ["ROOT с наблюдателем", { role: "manager", isRoot: true, permissionPreset: "observer" }, true, true],
@@ -73,5 +73,50 @@ test("isWorkspaceManager и canAdministerOrganization — одна матриц�
   for (const [label, actor, manages, admin] of cases) {
     if (manages !== null) assert.equal(isWorkspaceManager(actor as never), manages, `${label}: ведёт кабинет`);
     assert.equal(canAdministerOrganization(actor as never), admin, `${label}: Администратор`);
+  }
+});
+
+test("этап 3 (AC16, AC17): кто только смотрит, кто ведёт кабинет и кто «Администратор» без партнёра", async () => {
+  const {
+    canAdministerOrganization,
+    canAdministerOrganizationDirectly,
+    canManageWorkspace,
+    isReadOnlyViewer,
+    isWorkspaceManager,
+  } = await import("./role-access");
+  // [кто, действующий, только смотрит, ведёт кабинет, «Администратор», «Администратор» без партнёра]
+  const cases: Array<[string, Record<string, unknown>, boolean, boolean, boolean, boolean]> = [
+    ["администратор", { role: "manager" }, false, true, true, true],
+    ["ROOT", { role: "owner", isRoot: true }, false, true, true, true],
+    ["ROOT с «Наблюдателем»", { role: "owner", isRoot: true, permissionPreset: "observer" }, false, true, true, true],
+    ["заведующий по должности", { role: "head_chef" }, false, true, false, false],
+    ["заведующий явно", { role: "head_chef", permissionPreset: "head_chef" }, false, true, false, false],
+    ["наблюдатель", { role: "owner", permissionPreset: "observer" }, true, false, false, false],
+    ["контроль-группа с ролью руководства", { role: "manager", permissionPreset: "control_group" }, true, false, false, false],
+    [
+      "партнёр на просмотр",
+      { role: "owner", permissionPreset: "admin", partnerAccess: { level: "view" } },
+      true,
+      false,
+      false,
+      false,
+    ],
+    [
+      "партнёр с правкой",
+      { role: "owner", permissionPreset: "admin", partnerAccess: { level: "edit" } },
+      false,
+      true,
+      true,
+      false,
+    ],
+    ["участник сети, дома заведующий", { role: "owner", permissionPreset: "head_chef" }, false, true, false, false],
+    ["повар", { role: "cook" }, false, false, false, false],
+  ];
+  for (const [label, actor, readOnly, manages, admin, direct] of cases) {
+    assert.equal(isReadOnlyViewer(actor as never), readOnly, `${label}: только смотрит`);
+    assert.equal(canManageWorkspace(actor as never), manages, `${label}: ведёт кабинет`);
+    assert.equal(isWorkspaceManager(actor as never), manages, `${label}: то же правило для каналов`);
+    assert.equal(canAdministerOrganization(actor as never), admin, `${label}: Администратор`);
+    assert.equal(canAdministerOrganizationDirectly(actor as never), direct, `${label}: Администратор без партнёра`);
   }
 });

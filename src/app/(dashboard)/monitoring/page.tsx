@@ -3,8 +3,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { PPK_OVERVIEW_HREF } from "@/lib/ppk/registry";
 import { loadMonitoring } from "@/lib/monitoring.server";
 import { metricPercent, type MonitoringMetric } from "@/lib/monitoring";
@@ -106,7 +105,7 @@ export default async function MonitoringPage() {
   // сверху»); «Вся организация» в шапке — сумма по всем точкам.
   const [data, t] = await Promise.all([loadMonitoring(session, null), getTranslations("monitoringPage")]);
 
-  const canAssign = hasCapability(session.user, "admin.full");
+  const canAssign = canAdministerOrganization(session.user);
   const counts = (metric: MonitoringMetric) => ({ done: String(metric.done), total: String(metric.total) });
 
   return (
@@ -135,7 +134,8 @@ export default async function MonitoringPage() {
           countText={t("checklists.count", counts(data.checklists))}
           emptyText={t("checklists.empty")}
           hint={t("checklists.hint")}
-          // Назначать чек-листы может только `admin.full`; остальным — результаты.
+          // Назначать чек-листы может только администратор (`canAdministerOrganization`,
+          // как API назначений); остальным — результаты.
           href={data.checklists.total === 0 && canAssign ? "/checklists/assignments" : "/checklists/results"}
           linkText={data.checklists.total === 0 && canAssign ? t("setUp") : t("open")}
         />

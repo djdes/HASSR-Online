@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveOrgId, requireApiAuth } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canAdministerOrganization, canManageWorkspace } from "@/lib/role-access";
 import { COMPANY_ONLY_API_ERROR, isPointScoped } from "@/lib/point-scope";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getJournalControls, updateJournalControls } from "@/lib/journal-controls.server";
@@ -38,9 +38,15 @@ export async function GET() {
 export async function PATCH(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+  if (!canManageWorkspace(auth.session.user)) return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   const body = schema.safeParse(await request.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "Проверьте настройки" }, { status: 400 });
+  // Два уровня (этап 3, AC16): спецрежим и камера датчика — на всю компанию,
+  // их меняет «Администратор»; отказ от мастера бракеража (`setup`) — рабочая
+  // настройка, его даёт и заведующий (окно мастера ему открыто).
+  if ((body.data.automation || body.data.camera) && !canAdministerOrganization(auth.session.user)) {
+    return NextResponse.json({ error: "Это действие доступно администратору" }, { status: 403 });
+  }
   // Спецрежим и камера датчика — одни на всю компанию (аудит 2026-11-01):
   // руководитель точки их не меняет. Отказ от мастера бракеража (`setup`)
   // ему по-прежнему можно — бракераж настраивается отдельно.

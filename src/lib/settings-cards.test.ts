@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { SETTINGS_CARDS, settingsCardsFor } from "./settings-cards";
-import { NAV_SECTIONS } from "./app-nav";
+import { NAV_SECTIONS, navAllows, visibleSettingsCards, type NavActor, type NavFacts } from "./app-nav";
 
 /**
  * Карточки бывшего хаба `/settings` (до 2026-10-16). Хаб растворился в
@@ -184,4 +184,80 @@ test("карточки сотрудников и точек стали пунк�
     [...new Set(SETTINGS_CARDS.map((card) => card.section))].sort(),
     ["journals", "more"],
   );
+});
+
+// ---- Два уровня настроек (этап 3, AC16) -----------------------------------
+
+const owner: NavActor = { role: "owner", permissionPreset: "admin" };
+const headChef: NavActor = { role: "head_chef", permissionPreset: "head_chef" };
+const viewPartner: NavActor = { role: "owner", permissionPreset: "admin", partnerAccess: { level: "view" } };
+const editPartner: NavActor = { role: "owner", permissionPreset: "admin", partnerAccess: { level: "edit" } };
+const facts: NavFacts = { checklists: true };
+
+/** Карточки настроек всей организации — только «Администратору». */
+const ORG_ADMIN_CARD_HREFS = [
+  "/settings/integrations/tasksflow",
+  "/settings/integrations/mercury",
+  "/settings/integrations/edo",
+  "/settings/integrations/iiko",
+  "/settings/integrations/poster",
+  "/settings/integrations/1c",
+  "/settings/webhooks",
+  "/settings/calendar",
+  "/settings/backup",
+  "/settings/accounting",
+  "/settings/audit",
+  "/settings/experimental",
+];
+
+/** Рабочие настройки журналов и задач — и заведующей. */
+const OPERATIONAL_CARD_HREFS = [
+  "/settings/journal-pipelines",
+  "/settings/journal-checklists",
+  "/settings/journal-flow",
+  "/settings/task-visibility",
+];
+
+function cardOf(href: string) {
+  const card = SETTINGS_CARDS.find((item) => item.href === href);
+  assert.ok(card, href);
+  return card;
+}
+
+function sees(actor: NavActor, href: string): boolean {
+  const card = cardOf(href);
+  return navAllows(actor, card.href, card.access, facts);
+}
+
+test("12 карточек «Администратора»: заведующей и партнёру на просмотр — нет", () => {
+  for (const href of ORG_ADMIN_CARD_HREFS) {
+    assert.deepEqual(cardOf(href).access, { kind: "orgAdmin" }, href);
+    assert.equal(sees(owner, href), true, `владелец: ${href}`);
+    assert.equal(sees(editPartner, href), true, `партнёр с правкой: ${href}`);
+    assert.equal(sees(headChef, href), false, `заведующая: ${href}`);
+    assert.equal(sees(viewPartner, href), false, `партнёр на просмотр: ${href}`);
+  }
+});
+
+test("4 рабочие карточки: заведующей — да, партнёру на просмотр — нет", () => {
+  for (const href of OPERATIONAL_CARD_HREFS) {
+    assert.deepEqual(cardOf(href).access, { kind: "manage" }, href);
+    assert.equal(sees(owner, href), true, `владелец: ${href}`);
+    assert.equal(sees(headChef, href), true, `заведующая: ${href}`);
+    assert.equal(sees(editPartner, href), true, `партнёр с правкой: ${href}`);
+    assert.equal(sees(viewPartner, href), false, `партнёр на просмотр: ${href}`);
+  }
+  const headChefCards = visibleSettingsCards(headChef, facts).map((card) => card.href);
+  for (const href of OPERATIONAL_CARD_HREFS) assert.ok(headChefCards.includes(href), href);
+  for (const href of ORG_ADMIN_CARD_HREFS) assert.ok(!headChefCards.includes(href), href);
+});
+
+test("«Партнёрская программа» и «Консультант» — только прямому «Администратору», не партнёру", () => {
+  for (const href of ["/settings/partner", "/settings/consultant"]) {
+    assert.deepEqual(cardOf(href).access, { kind: "orgAdminDirect" }, href);
+    assert.equal(sees(owner, href), true, `владелец: ${href}`);
+    assert.equal(sees(viewPartner, href), false, `партнёр на просмотр: ${href}`);
+    assert.equal(sees(editPartner, href), false, `партнёр с правкой: ${href}`);
+    assert.equal(sees(headChef, href), false, `заведующая: ${href}`);
+  }
 });

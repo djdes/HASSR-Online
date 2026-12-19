@@ -18,8 +18,7 @@ import { cookies } from "next/headers";
 import { BILLING_ANNOUNCEMENT_COOKIE, isAnnouncementDismissed } from "@/lib/billing-announcement-cookie";
 import { hasPendingInvoice, loadAccountBilling, type BillingUnit } from "@/lib/billing.server";
 import { BILLING_TEST_MODE, planLabel } from "@/lib/plan-limits";
-import { hasFullWorkspaceAccess, type RoleAccessActor } from "@/lib/role-access";
-import { isControlGroupMember, isObserverMember } from "@/lib/permission-presets";
+import { canAdministerOrganizationDirectly, type RoleAccessActor } from "@/lib/role-access";
 import { isPointScoped, type PointScopeActor } from "@/lib/point-scope";
 import { planMonthlyRub, type PlanRates } from "@/lib/tariff-plans";
 import { readPlanPricing, type PlanPricing } from "@/lib/tariffs";
@@ -97,7 +96,12 @@ function paidLabel(state: AccountBillingState): string {
 
 export async function loadBillingView(args: {
   organizationId: string;
-  user: RoleAccessActor & PointScopeActor & { permissionPreset?: string | null };
+  user: RoleAccessActor &
+    PointScopeActor & {
+      permissionPreset?: string | null;
+      orgPresetOverrides?: Record<string, string[]> | null;
+      partnerAccess?: { level?: string | null } | null;
+    };
   impersonating: boolean;
   partnerAccess: boolean;
   inMobileApp: boolean;
@@ -109,9 +113,11 @@ export async function loadBillingView(args: {
   const { state, settings, unit } = loaded;
   // Тариф выбирает компания: руководителю точки — как сотруднику (фаза 2
   // «Офис и точки»), иначе окно выбора тарифа звало бы его на закрытую страницу.
-  // «Наблюдатель» и контроль-группа читают как руководство, но тариф не
-  // выбирают и не платят (их изменения закрыты — ревью ролей 2026-12-17).
-  const fullAccess = hasFullWorkspaceAccess(args.user) && !isObserverMember(args.user) && !isControlGroupMember(args.user) && !isPointScoped(args.user);
+  // Тариф и оплата — у «Администратора» (этап 3, AC16, P3-R15), как и API
+  // оплаты: заведующему, наблюдателю и контроль-группе — плашка сотрудника,
+  // а не окно решения. Без партнёра (P3-R18): оплату партнёрский прокси
+  // отклоняет и партнёру с правкой — ему тоже плашка, а не кнопки оплаты.
+  const fullAccess = canAdministerOrganizationDirectly(args.user) && !isPointScoped(args.user);
   const canDecide = fullAccess && !args.impersonating && !args.partnerAccess;
   const needsDecision = state.kind === "needs_decision" && !state.inactive;
 

@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, Gauge, Handshake, Settings2, type LucideIcon } fr
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { hasCapability } from "@/lib/permission-presets";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization, hasFullWorkspaceAccess } from "@/lib/role-access";
 import { isPointScoped, parsePointScope } from "@/lib/point-scope";
 import { findOrCreateOrgInspectorQr, inspectorQrSvg, inspectorQrUrl, loadCabinetInspectorData } from "@/lib/inspector-qr-service";
 import { inspectorPointName, resolveInspectorIssuePointForSession } from "@/lib/inspector-point.server";
@@ -32,7 +32,7 @@ const OPEN_LINK =
  * порядку и то, что нужно прямо в дверях, — ② QR на экране и ④ архив
  * документов. Журнал посещений (③) стал своим пунктом меню: здесь от него —
  * коротко, со ссылкой «Открыть». Спецрежим (с 2026-11-25): в самом низу —
- * его карточка у того, кто им управляет (`admin.full`, не руководитель
+ * его карточка у того, кто им управляет («Администратор», не руководитель
  * точки); остальным — тихая ссылка «Настройки раздела» на страницу
  * спецрежима (только просмотр).
  *
@@ -45,10 +45,11 @@ export default async function InspectionPage() {
   const fullAccess = hasFullWorkspaceAccess(session.user);
   if (!fullAccess && !hasCapability(session.user, "tasks.verify")) forbidden();
   const organizationId = getActiveOrgId(session);
-  const showReadiness = hasCapability(session.user, "admin.full");
+  // Готовность и спецрежим — «Администратору» (этап 3, AC16), как их пункты меню.
+  const showReadiness = canAdministerOrganization(session.user);
   // Спецрежим (владелец, 2026-11-25): тот, кто им управляет, включает и
   // настраивает его прямо здесь; остальным — прежняя тихая ссылка.
-  const canManageSpecialMode = hasCapability(session.user, "admin.full") && !isPointScoped(session.user);
+  const canManageSpecialMode = canAdministerOrganization(session.user) && !isPointScoped(session.user);
   // QR проверяющего — на точку из шапки (руководителю точки — его точку),
   // в «Вся организация» — на всю организацию (2026-11-01).
   const issuePoint = await resolveInspectorIssuePointForSession(session, organizationId, undefined);

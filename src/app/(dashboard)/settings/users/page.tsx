@@ -5,6 +5,9 @@ import { resolvePlaceFilter } from "@/lib/place-filter";
 import { positionSuggestionOptionsFor } from "@/lib/sphere-positions";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { canManageWorkspace } from "@/lib/role-access";
+import { canGrantManagerRole } from "@/lib/role-grant";
+import { staffTargetPermissions, type StaffAllowed, type StaffTargetFacts } from "@/lib/staff-target-guard";
+import { loadStaffTargetFactsMany } from "@/lib/staff-target-guard.server";
 import { db } from "@/lib/db";
 import { isManagementRole } from "@/lib/user-roles";
 import { StaffPageClient } from "@/components/staff/staff-page-client";
@@ -55,6 +58,12 @@ export default async function StaffPage({
   }
 
   const orgId = getActiveOrgId(session);
+  // Наблюдатель, контроль-группа и партнёр «на просмотр» открывают список, но
+  // только смотрят (этап 3, AC17): ни одной кнопки, которую сервер отклонит.
+  const readOnly = !canManageWorkspace(session.user);
+  // Роль руководителя выдаёт только «Администратор» (`canGrantManagerRole`);
+  // в организации сети сессия уже несёт домашнюю «Роль» (P2-A).
+  const canGrantManager = !readOnly && canGrantManagerRole(session.user);
   // Руководитель точки (фаза 2 «Офис и точки») видит людей своих точек.
   const inScope = staffScopeWhere(session.user);
   const pointScoped = isPointScoped(session.user);
@@ -127,21 +136,21 @@ export default async function StaffPage({
         where: { user: { organizationId: orgId, ...inScope } },
         orderBy: { dateFrom: "asc" },
         include: {
-          user: { select: { name: true, jobPositionId: true, positionTitle: true, role: true } },
+          user: { select: { name: true, jobPositionId: true, positionTitle: true, role: true, isRoot: true, canManageSettings: true } },
         },
       }),
       db.staffSickLeave.findMany({
         where: { user: { organizationId: orgId, ...inScope } },
         orderBy: { dateFrom: "asc" },
         include: {
-          user: { select: { name: true, jobPositionId: true, positionTitle: true, role: true } },
+          user: { select: { name: true, jobPositionId: true, positionTitle: true, role: true, isRoot: true, canManageSettings: true } },
         },
       }),
       db.staffDismissal.findMany({
         where: { user: { organizationId: orgId, ...inScope } },
         orderBy: { date: "desc" },
         include: {
-          user: { select: { name: true, jobPositionId: true, positionTitle: true, role: true } },
+          user: { select: { name: true, jobPositionId: true, positionTitle: true, role: true, isRoot: true, canManageSettings: true } },
         },
       }),
       // Промо TasksFlow в форме добавления сотрудника показываем только
@@ -151,6 +160,25 @@ export default async function StaffPage({
         select: { id: true },
       }),
     ]);
+
+  // Кнопки у каждого человека — по тому же правилу, что у маршрутов (этап 3,
+  // AC17, `staffTargetPermissions`): шеф не видит «Изменить», Telegram, ПИН и
+  // увольнение у руководителя, никто, кроме самого владельца аккаунта, — его
+  // вход и увольнение. Владельцы аккаунта — одним запросом.
+  const staffFacts: Map<string, StaffTargetFacts> = await loadStaffTargetFactsMany([
+    ...employees,
+    ...[...vacations, ...sickLeaves, ...dismissals].map((row) => ({
+      id: row.userId,
+      role: row.user.role,
+      isRoot: row.user.isRoot,
+      canManageSettings: row.user.canManageSettings,
+    })),
+  ]);
+  const NO_ACTIONS: StaffAllowed = { edit: false, access: false, deactivate: false };
+  const allowedFor = (userId: string): StaffAllowed => {
+    const facts = staffFacts.get(userId);
+    return readOnly || !facts ? NO_ACTIONS : staffTargetPermissions(session.user, facts);
+  };
 
   // Подсказки должностей — свои для каждой сферы (ресторану «Су-шеф» и
   // «Бариста», производству «Оператор линии»), минус те, что уже
@@ -233,6 +261,8 @@ export default async function StaffPage({
     canManageSettings: u.canManageSettings,
     qrAccess: u.qrAccess,
     permissionPreset: u.permissionPreset,
+    isAccountOwner: staffFacts.get(u.id)?.isAccountOwner ?? false,
+    allowed: allowedFor(u.id),
   });
 
   const positionSuggestions = {
@@ -253,7 +283,9 @@ export default async function StaffPage({
   // делят тариф и лимит мест. Приглашённому руководителю кнопку даже не
   // показываем — отказ по клику выглядел бы как поломка.
   // Запросы PIN с QR-страниц: сотрудник придумал PIN, руководитель одобряет.
-  const pinRequests = await listPendingQrPinRequests(orgId, session.user);
+  // Смотрящему панели нет; «Одобрить» и «Отклонить» — у тех, кому сервер даст
+  // выдать PIN (`canApprove`, право «вход» по человеку).
+  const pendingPinRequests = readOnly ? [] : await listPendingQrPinRequests(orgId, session.user);
 
   const ownedAccount = await db.account.findUnique({
     where: { ownerUserId: session.user.id },
@@ -273,11 +305,24 @@ export default async function StaffPage({
         positionTitle: true,
         archivedAt: true,
         jobPosition: { select: { name: true } },
+        role: true,
+        isRoot: true,
+        canManageSettings: true,
       },
     }),
     loadAccountBilling(orgId).catch(() => null),
     isMobileAppRequest(),
   ]);
+  // Архив и запросы PIN — те же факты (роль, владелец аккаунта) для кнопок.
+  const extraFacts = await loadStaffTargetFactsMany([
+    ...archived,
+    ...pendingPinRequests.map((request) => request.requester),
+  ]);
+  for (const [id, facts] of extraFacts) staffFacts.set(id, facts);
+  const pinRequests = pendingPinRequests.map(({ requester: _requester, ...request }) => ({
+    ...request,
+    canApprove: allowedFor(request.userId).access,
+  }));
   const seatsFull =
     billing?.state.seatLimit != null && billing.state.activeUsers >= billing.state.seatLimit;
   // Места заняты — следующий тариф; у «Премиума» — больше по согласованию.
@@ -320,7 +365,7 @@ export default async function StaffPage({
   return (
     <DomainMessagesBoundary namespaces={["staffManagement", "journals","importCenter"]}>
     <>
-    <PinRequestsPanel initial={pinRequests} />
+    {readOnly ? null : <PinRequestsPanel initial={pinRequests} />}
     {/* Чипы «Где работает» и список сотрудников — одна область: нажатие на
         чип — скелет списка до прихода данных места (2026-10-29). */}
     <PlaceFilterScope>
@@ -329,7 +374,8 @@ export default async function StaffPage({
     ) : null}
     <StaffPageClient
       initialAdd={initialAdd}
-      initialEdit={editTarget ? toStaffEmployee(editTarget) : null}
+      // `?edit=` открывает окно правки только тому, кому сервер даст её сохранить.
+      initialEdit={editTarget && allowedFor(editTarget.id).edit ? toStaffEmployee(editTarget) : null}
       seatsBanner={seatsBanner}
       positionSuggestions={positionSuggestions}
       buildings={staffBuildings}
@@ -338,7 +384,8 @@ export default async function StaffPage({
       todayKey={todayKey}
       hasTasksflowIntegration={Boolean(tasksflowIntegration)}
       allowIikoMatching={allowIikoMatching}
-      canEditPositions={!pointScoped}
+      canEditPositions={!pointScoped && !readOnly}
+      viewer={{ readOnly, canGrantManager }}
       commissionCodes={commissionCodes}
       journalCatalog={journalCatalog}
       organization={{
@@ -373,6 +420,7 @@ export default async function StaffPage({
         positionRoleCode: v.user.positionTitle ? null : v.user.role,
         dateFrom: v.dateFrom.toISOString().slice(0, 10),
         dateTo: v.dateTo.toISOString().slice(0, 10),
+        canDelete: allowedFor(v.userId).edit,
       }))}
       sickLeaves={sickLeaves.map((s) => ({
         id: s.id,
@@ -383,6 +431,7 @@ export default async function StaffPage({
         positionRoleCode: s.user.positionTitle ? null : s.user.role,
         dateFrom: s.dateFrom.toISOString().slice(0, 10),
         dateTo: s.dateTo.toISOString().slice(0, 10),
+        canDelete: allowedFor(s.userId).edit,
       }))}
       dismissals={dismissals.map((d) => ({
         id: d.id,
@@ -392,6 +441,7 @@ export default async function StaffPage({
         positionLabel: d.user.positionTitle || "—",
         positionRoleCode: d.user.positionTitle ? null : d.user.role,
         date: d.date.toISOString().slice(0, 10),
+        canDelete: allowedFor(d.userId).deactivate,
       }))}
     />
     </PlaceFilterScope>
@@ -401,7 +451,9 @@ export default async function StaffPage({
         name: u.name,
         position: u.jobPosition?.name?.trim() || u.positionTitle?.trim() || null,
         archivedAt: (u.archivedAt ?? new Date()).toISOString(),
+        canRestore: allowedFor(u.id).deactivate,
       }))}
+      readOnly={readOnly}
       seatsNote={
         seatsFull && billing?.state.seatLimit != null
           ? inMobileApp

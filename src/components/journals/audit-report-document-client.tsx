@@ -42,6 +42,7 @@ import { toast } from "sonner";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { serverDocumentTitle } from "@/lib/journal-document-retitle";
 
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 function useAuditReportCopy() {
   const text = useTranslations();
   const locale = useLocale();
@@ -159,6 +160,11 @@ export function AuditReportDocumentClient({
   protocolSources = [],
   useV2 = false,
 }: Props) {
+  // Править документ — пока он открыт и есть право записи в журнал (этап 3,
+  // AC17): без него сервер отклонил бы любую правку. Подпись «закрыт» и даты
+  // по-прежнему смотрят на сам статус.
+  const canWrite = useCanWriteJournalDocument();
+  const editable = status === "active" && canWrite;
   const { text, committed } = useAuditReportCopy();
   const closeCopy = useTranslations("journalControls.closeDocument");
   const [failureRegistry] = useState(createAuditReportFailureRegistry);
@@ -283,11 +289,11 @@ export function AuditReportDocumentClient({
         title={<>{displayTitle}</>}
         documentId={documentId}
         backHref="/journals/audit_report"
-        onSettings={status === "active" ? () => setSettingsOpen(true) : undefined}
+        onSettings={editable ? () => setSettingsOpen(true) : undefined}
         closed={status !== "active"}
         closedHint={text("journalAuditReport.closedHint")}
         menuItems={
-          status === "active"
+          editable
             ? [
                 {
                   key: "close-journal",
@@ -338,14 +344,14 @@ export function AuditReportDocumentClient({
 
           <div className="space-y-2">
             <div className="text-[24px] font-semibold">{text("journalAuditReport.auditResults")}</div>
-            {status === "active" ? (
+            {editable ? (
               <Textarea value={config.summary} aria-label={text("journalAuditReport.auditResults")} onChange={(e) => setConfig({ ...config, summary: e.target.value })} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="min-h-[140px] rounded-[18px] border-[#dfe1ec] px-5 py-4 text-[18px]" />
             ) : (
               <div className="whitespace-pre-wrap text-[18px]">{config.summary}</div>
             )}
           </div>
 
-          {status === "active" && (
+          {editable && (
             <div className="flex flex-wrap gap-3 print:hidden">
               <Button type="button" onClick={() => { setEditingFinding(null); setFindingOpen(true); }} className={DOC_PRIMARY_BUTTON_CLASS}>
                 <Plus className="size-5" />
@@ -364,7 +370,7 @@ export function AuditReportDocumentClient({
                 <div className="border-b border-black/70 px-5 py-4 text-[20px] font-semibold">
                   {text("journalAuditReport.findingNumber", { number: auditReportText(index + 1) })}
                 </div>
-                {status === "active" ? (
+                {editable ? (
                   <div className="border-b border-black/70 px-5 py-3">
                     <Button
                       type="button"
@@ -392,9 +398,9 @@ export function AuditReportDocumentClient({
                       <div className="border-r border-black/70 px-5 py-4 font-medium">{label}</div>
                       <button
                         type="button"
-                        disabled={status !== "active"}
+                        disabled={!editable}
                         onClick={() => {
-                          if (status !== "active") return;
+                          if (!editable) return;
                           setEditingFinding(finding);
                           setFindingOpen(true);
                         }}
@@ -411,7 +417,7 @@ export function AuditReportDocumentClient({
 
           <div className="space-y-2">
             <div className="text-[24px] font-semibold">{text("journalAuditReport.recommendations")}</div>
-            {status === "active" ? (
+            {editable ? (
               <Textarea value={config.recommendations} aria-label={text("journalAuditReport.recommendations")} onChange={(e) => setConfig({ ...config, recommendations: e.target.value })} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="min-h-[140px] rounded-[18px] border-[#dfe1ec] px-5 py-4 text-[18px]" />
             ) : (
               <div className="whitespace-pre-wrap text-[18px]">{config.recommendations}</div>
@@ -422,13 +428,13 @@ export function AuditReportDocumentClient({
             <div className="text-[24px] font-semibold">{text("journalAuditReport.signatures")}</div>
             {config.signatures.map((signature, index) => (
               <div key={signature.id} className="grid grid-cols-1 gap-3 sm:grid-cols-[180px_1fr_220px_180px]">
-                <Input value={signature.role} aria-label={text("journalAuditReport.signatureRole")} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, role: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
-                <Input value={signature.name} aria-label={text("journalAuditReport.signatureName")} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, name: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
-                <Input value={signature.position} aria-label={text("journalAuditReport.signaturePosition")} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, position: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
-                <Input type="date" value={signature.signedAt} aria-label={text("journalAuditReport.signatureDate")} disabled={status !== "active"} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, signedAt: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                <Input value={signature.role} aria-label={text("journalAuditReport.signatureRole")} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, role: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                <Input value={signature.name} aria-label={text("journalAuditReport.signatureName")} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, name: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                <Input value={signature.position} aria-label={text("journalAuditReport.signaturePosition")} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, position: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
+                <Input type="date" value={signature.signedAt} aria-label={text("journalAuditReport.signatureDate")} disabled={!editable} onChange={(e) => setConfig((current) => ({ ...current, signatures: current.signatures.map((item, idx) => idx === index ? { ...item, signedAt: e.target.value } : item) }))} onBlur={() => persist(documentTitle, config).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))} className="h-12 rounded-xl border-[#d8dae6] px-4 text-[16px]" />
               </div>
             ))}
-            {status === "active" && (
+            {editable && (
               <Button type="button" variant="outline" disabled={isPending} onClick={() => persist(documentTitle, { ...config, signatures: [...config.signatures, createAuditReportSignature()] }).catch((error) => toast.error(presentSaveError(error, "journalAuditReport.saveOperationFailed")))}>
                 {text("journalAuditReport.addSignature")}
               </Button>

@@ -2,7 +2,7 @@ import { forbidden, redirect } from "next/navigation";
 import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { loadGuideTree } from "@/lib/journal-guide-tree";
 import { GuideTreeEditorClient } from "./tree-editor";
@@ -24,7 +24,7 @@ export default async function JournalGuideTreePage({
   const { code } = await params;
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
 
   const organizationId = getActiveOrgId(session);
   const journalTemplate = await db.journalTemplate.findUnique({

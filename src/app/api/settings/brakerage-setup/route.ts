@@ -5,7 +5,7 @@ import { staffAtBuildingWhere } from "@/lib/building-settings";
 import { journalSettingsPointId, journalSettingsWriteTarget } from "@/lib/journal-settings-target";
 import { effectiveJournalSlots } from "@/lib/journal-responsibles-points";
 import { db } from "@/lib/db";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { ORG_SIGNER_WHERE } from "@/lib/journal-roster";
 import { cascadeResponsibleToActiveDocuments } from "@/lib/journal-responsibles-cascade";
 import { readOrgCommission, saveOrgCommission } from "@/lib/brakerage-commission-org";
@@ -18,7 +18,7 @@ const schema = z.object({ responsibleUserId: z.string().min(1), memberIds: z.arr
 export async function GET() {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+  if (!canManageWorkspace(auth.session.user)) return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   const organizationId = getActiveOrgId(auth.session);
   // Ответственный, комиссия и люди — точки, на которую смотрит руководитель
   // (2026-10-31); «Вся организация» — организации.
@@ -34,7 +34,7 @@ export async function GET() {
 export async function PUT(request: Request) {
   const auth = await requireApiAuth();
   if (!auth.ok) return auth.response;
-  if (!hasCapability(auth.session.user, "admin.full")) return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
+  if (!canManageWorkspace(auth.session.user)) return NextResponse.json({ error: "Это действие доступно руководителю" }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Выберите ответственного и хотя бы одного члена комиссии" }, { status: 400 });
   const organizationId = getActiveOrgId(auth.session);

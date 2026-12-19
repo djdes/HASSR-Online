@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Handshake } from "lucide-react";
 
 import { requireAuth } from "@/lib/auth-helpers";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { isPartnerAccessLevel } from "@/lib/partners/access-guard";
 import { validateSlug } from "@/lib/partners/validation";
 import { ConsultantSettingsClient } from "./consultant-client";
@@ -28,7 +28,7 @@ export default async function ConsultantSettingsPage({
   const session = await requireAuth();
   const t = await getTranslations("settingsUi.consultantPage");
   if (session.user.partnerAccess) redirect("/partner/denied?reason=" + encodeURIComponent(t("clientOnly")));
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
 
   const { attach, level } = await searchParams;
   const slugCheck = attach ? validateSlug(attach) : null;

@@ -9,7 +9,7 @@ import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { buildingTargets } from "@/lib/building-targets";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/integration-crypto";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { connectionView, readIikoOptions } from "@/lib/supply/connections";
 import { readIikoStorePoints } from "@/lib/supply/supply-points";
 
@@ -31,7 +31,7 @@ const LINK =
  */
 export default async function IikoSettingsPage() {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) forbidden();
+  if (!canAdministerOrganization(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
   const [t, organization, row, targets, positions] = await Promise.all([
     getTranslations("supplyEdo.iiko"),

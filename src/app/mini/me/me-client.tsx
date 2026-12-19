@@ -18,7 +18,6 @@ import type { MiniRoleGroup } from "@/lib/mini-role";
 import { getTelegramWebApp, requestTelegramContact } from "../_components/telegram-web-app";
 
 import { hasFullWorkspaceAccess } from "@/lib/role-access";
-import { hasCapability } from "@/lib/permission-presets";
 import { PLATFORM_PANEL_ENTRY } from "@/lib/platform-access";
 import { miniHomeHref } from "@/app/mini/_lib/nav-items";
 import { getUserRoleLabel } from "@/lib/user-roles";
@@ -102,7 +101,16 @@ export function MiniMeClient({
   billingAnnouncement = null,
   billingStaffNotice = false,
   platformPanel = false,
+  orgAdmin = false,
+  canManagePlan = false,
 }: {
+  /**
+   * «Администратор» компании (`canAdministerOrganization`, считает сервер):
+   * ссылка «Логотип и цвета» в настройки организации (этап 3, AC16).
+   */
+  orgAdmin?: boolean;
+  /** Тариф и оплата — «Администратор», не руководитель точки (как на сайте). */
+  canManagePlan?: boolean;
   /**
    * Строка «Панель платформы»: владелец, человек с разделами или переводчик
    * (переводы интерфейса — вкладка панели, 2026-11-09).
@@ -378,10 +386,10 @@ export function MiniMeClient({
   const formattedPhone = formatPhone(currentPhone) || currentPhone;
 
   const fullAccess = hasFullWorkspaceAccess(u);
-  // Логотип и цвет организации — в её настройках, куда пускают только с
-  // `admin.full`: то же условие, что у ссылки в меню профиля сайта
+  // Логотип и цвет организации — в её настройках, куда пускают только
+  // «Администратора»: то же условие, что у ссылки в меню профиля сайта
   // (`canEditBranding`). Шеф полного доступа к кабинету не получает.
-  const canEditBranding = hasCapability(u, "admin.full");
+  const canEditBranding = orgAdmin;
   // Домашний адрес — тот же, что у первой вкладки меню, иначе кнопка
   // «На главную» вела бы туда, откуда сразу перекидывает.
   const homeHref = miniHomeHref(u);
@@ -666,8 +674,9 @@ export function MiniMeClient({
         {fullAccess ? (
           <>
             {/* В приложении оплату не показываем: правила App Store и
-                Google Play запрещают вести на оплату мимо магазина. */}
-            {appPlatform ? null : (
+                Google Play запрещают вести на оплату мимо магазина. Тариф —
+                у «Администратора» (этап 3), как карточка тарифа на сайте. */}
+            {appPlatform || !canManagePlan ? null : (
               <Link href="/settings/subscription" className="mini-item mini-press">
                 <ProfileRow
                   icon={CreditCard}

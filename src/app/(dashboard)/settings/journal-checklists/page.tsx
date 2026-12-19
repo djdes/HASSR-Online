@@ -4,7 +4,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, ListChecks } from "lucide-react";
 import { requireAuth, getActiveOrgId } from "@/lib/auth-helpers";
-import { hasCapability } from "@/lib/permission-presets";
+import { canManageWorkspace } from "@/lib/role-access";
 import { db } from "@/lib/db";
 import { ACTIVE_JOURNAL_CATALOG } from "@/lib/journal-catalog";
 import { sortJournalsByName } from "@/lib/journal-sort";
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export default async function JournalChecklistsHubPage() {
   const t = await getTranslations("settingsUi.journalChecklistsPage");
   const session = await requireAuth();
-  if (!hasCapability(session.user, "admin.full")) forbidden();
+  if (!canManageWorkspace(session.user)) forbidden();
   const organizationId = getActiveOrgId(session);
 
   // Считаем пункты per-journal для отображения «N в чек-листе».

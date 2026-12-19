@@ -15,7 +15,7 @@ function fixture(run: boolean, options: Options = {}) {
   vm.runInNewContext(code, { module: fixtureModule, exports: fixtureModule.exports, Date, Request, Response, Error,
     require: (id: string) => {
       if (id === "@/lib/auth-helpers") return { requireAuth: async () => ({ user: { id: "user", name: "Original user", organizationId: "home-org" } }), getActiveOrgId: () => "active-org" };
-      if (id === "@/lib/role-access") return { hasFullWorkspaceAccess: () => options.allowed !== false };
+      if (id === "@/lib/role-access") return { canAdministerOrganization: () => options.allowed !== false };
       if (id === "@/lib/db") return { db: { organization: {
         findUnique: async (input: unknown) => { calls.push({ name: "find", input }); return { yandexDiskToken: options.connected === false ? null : "stored-secret", yandexDiskFolder: "/Original-folder", yandexDiskLastBackupAt: null }; },
         update: record("update"),

@@ -12,6 +12,7 @@ import { checklistAssignmentAtPoint } from "@/lib/point-filters";
 import { DomainMessagesBoundary } from "@/components/i18n/domain-messages-boundary";
 import { ResultsPageClient } from "@/components/checklists/results-page-client";
 import { CHECKLIST_KIND } from "@/lib/own-journals";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,8 @@ export default async function ChecklistResultsPage({ searchParams }: { searchPar
     db.organization.findUnique({ where: { id: organizationId }, select: { timezone: true } }),
   ]);
   const context = rows.some((row) => row.assignment) ? await loadAssignmentContext(organizationId) : null;
-  const isAdmin = hasCapability(session.user, "admin.full");
+  // Как `POST /api/checklists/inspections/[id]/review`: партнёру «на просмотр» — нет.
+  const isAdmin = canAdministerOrganization(session.user);
   // Точка из шапки (2026-10-31): проверки по назначениям на другую точку или
   // на сотрудника другой точки на этой точке не показываем.
   const pointId = await getViewedPointId(session);

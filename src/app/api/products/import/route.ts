@@ -3,7 +3,7 @@ import { getServerSession } from "@/lib/server-session";
 import { authOptions } from "@/lib/auth";
 import { getActiveOrgId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { isManagementRole } from "@/lib/user-roles";
+import { canManageWorkspace } from "@/lib/role-access";
 import * as XLSX from "xlsx";
 import {
   DEFAULT_PRODUCT_KIND,
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     // схемы "cook"/"waiter"/"cleaner" могли импортировать каталог
     // (overwrite product DB всей организации). Теперь проверяем
     // management role (manager + head_chef + legacy owner/technologist).
-    if (!isManagementRole(session.user.role) && !session.user.isRoot) {
+    if (!canManageWorkspace(session.user)) {
       return NextResponse.json({ error: "Это действие доступно руководителю", errorCode: "PRODUCT_IMPORT_MANAGEMENT_REQUIRED" }, { status: 403 });
     }
 

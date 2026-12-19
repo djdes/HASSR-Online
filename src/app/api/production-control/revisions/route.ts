@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog } from "@/lib/audit-log";
 import { requirePpkAccess } from "@/lib/ppk/access.server";
-import { hasCapability } from "@/lib/permission-presets";
 import { isPointScoped } from "@/lib/point-scope";
 import { approveRevision, loadRevisionRegister, loadRevisionStates, resolveRevisionDocs } from "@/lib/ppk/revisions.server";
+import { canAdministerOrganization } from "@/lib/role-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Неверный запрос", code: "bad_request" }, { status: 400 });
   // Документ базы знаний утверждает тот, кто управляет базой знаний (spec, Р5).
   const doc = (await resolveRevisionDocs(auth.scope, [parsed.data.docKey])).get(parsed.data.docKey);
-  if (doc?.knowledgeBase && !hasCapability(auth.session.user, "admin.full")) {
+  if (doc?.knowledgeBase && !canAdministerOrganization(auth.session.user)) {
     return NextResponse.json({ error: "Утверждать документы базы знаний может тот, кто ею управляет", code: "kb_forbidden" }, { status: 403 });
   }
   const actor = { id: auth.session.user.id, name: auth.session.user.name ?? "" };

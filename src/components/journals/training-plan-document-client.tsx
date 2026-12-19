@@ -58,6 +58,7 @@ import { JournalSettingsModal } from "@/components/journals/v2/journal-settings-
 import { localDayKey } from "@/lib/entry-defaults";
 import { humanizeFetchError } from "@/lib/humanize-fetch-error";
 import { resolveApprover } from "@/lib/approver-display";
+import { useCanWriteJournalDocument } from "@/components/journals/journal-header-edit";
 type UserItem = { id: string; name: string; role: string };
 
 type Props = {
@@ -556,7 +557,10 @@ export function TrainingPlanDocumentClient({
   const displayPosition = (row: TrainingPlanConfig["rows"][number]) => presentTrainingItem("rows", row, origin, pdf);
   // «УТВЕРЖДАЮ»: должность и ФИО одного человека — из его карточки.
   const approver = resolveApprover(normalized, users);
-  const readOnly = status === "closed";
+  // Править — только пока документ открыт и есть право записи в журнал
+  // (этап 3, AC17): без него сервер отклонил бы любую правку.
+  const canWrite = useCanWriteJournalDocument();
+  const readOnly = status === "closed" || !canWrite;
 
   const settingsState: SettingsState = {
     title,

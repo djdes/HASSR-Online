@@ -4,7 +4,7 @@ import { serializeWebhook } from "@/lib/webhooks/serialize";
 import { recordAuditLog } from "@/lib/audit-log";
 import { getActiveOrgId, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
-import { hasFullWorkspaceAccess } from "@/lib/role-access";
+import { canAdministerOrganization } from "@/lib/role-access";
 import { deliverOne } from "@/lib/webhooks/dispatch";
 import { generateWebhookSecret, isValidWebhookUrl, isWebhookEvent, type WebhookEvent } from "@/lib/webhooks/sign";
 
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 async function guard(id: string) {
   const session = await requireAuth();
-  if (!hasFullWorkspaceAccess(session.user)) return { session, webhook: null, denied: NextResponse.json({ error: "Доступно руководителям", errorCode: "WEBHOOK_FORBIDDEN" }, { status: 403 }) };
+  if (!canAdministerOrganization(session.user)) return { session, webhook: null, denied: NextResponse.json({ error: "Доступно руководителям", errorCode: "WEBHOOK_FORBIDDEN" }, { status: 403 }) };
   const webhook = await db.webhook.findFirst({ where: { id, organizationId: getActiveOrgId(session) } });
   if (!webhook) return { session, webhook: null, denied: NextResponse.json({ error: "Подписка не найдена", errorCode: "WEBHOOK_NOT_FOUND" }, { status: 404 }) };
   return { session, webhook, denied: null };
